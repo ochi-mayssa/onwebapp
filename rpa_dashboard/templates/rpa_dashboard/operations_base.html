@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Internal RPA Operations" %} | OnWebApp{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'rpa_dashboard:rpa_dashboard' %}">Internal RPA</a></li>
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="d-flex flex-wrap gap-2 mb-4">
+  <a class="btn btn-sm btn-primary" href="{% url 'rpa_dashboard:rpa_dashboard' %}">Operations overview</a>
+  <a class="btn btn-sm btn-outline-primary" href="{% url 'rpa_dashboard:internal_workflow_list' %}">Internal workflows</a>
+  <a class="btn btn-sm btn-outline-primary" href="{% url 'rpa_dashboard:internal_execution_list' %}">Executions</a>
+  <a class="btn btn-sm btn-outline-primary" href="{% url 'rpa_dashboard:internal_execution_start' %}">Start execution</a>
+  <a class="btn btn-sm btn-outline-secondary" href="{% url 'rpa_dashboard:export_executions_csv' %}">Export CSV</a>
+  <a class="btn btn-sm btn-outline-secondary" href="{% url 'rpa_dashboard:legacy_dashboard' %}">Legacy simulation</a>
+</div>
+
+<div class="alert alert-light border small mb-4">
+  <strong>Internal operations only.</strong>
+  Figures below come from real <code>AutomationExecution</code> records with internal context.
+  Historical simulated runs are excluded and available only from the legacy simulation page.
+  Customer-facing automations and their data are not part of this console.
+</div>
+
+{% if messages %}
+  {% for message in messages %}
+    <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+  {% endfor %}
+{% endif %}
+
+{% block operations_content %}{% endblock %}
+{% endblock %}

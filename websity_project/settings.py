@@ -13,7 +13,9 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 from pathlib import Path
 import os
 import sys
+
 import dj_database_url
+from django.core.exceptions import ImproperlyConfigured
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -49,20 +51,53 @@ LEGACY_PROJECT_AUTO_INVOICE = os.environ.get(
     'LEGACY_PROJECT_AUTO_INVOICE', 'False'
 ).lower() in ('1', 'true', 'yes', 'on')
 
+def _env_bool(name, default=False):
+    """Parse a boolean environment variable with a safe, explicit default."""
+    value = os.environ.get(name)
+    if value is None:
+        return bool(default)
+    return value.strip().lower() in ('1', 'true', 'yes', 'on')
+
+
+def _env_list(name, default=''):
+    """Parse a comma-separated environment variable into a clean list."""
+    value = os.environ.get(name, default)
+    return [item.strip() for item in value.split(',') if item.strip()]
+
+
+# Deployment mode is explicit when DJANGO_ENV is set. Otherwise DEBUG=False is
+# treated as a production-like deployment so the fail-safe checks below run.
+DJANGO_ENV = os.environ.get('DJANGO_ENV', '').strip().lower()
+PRODUCTION = DJANGO_ENV in {'production', 'prod', 'staging'} or (
+    not DJANGO_ENV and not _env_bool('DEBUG', True)
+)
+DEBUG = _env_bool('DEBUG', not PRODUCTION)
+
+if PRODUCTION and DEBUG:
+    raise ImproperlyConfigured('DEBUG must be false when DJANGO_ENV is a production environment.')
+if not PRODUCTION and not DEBUG:
+    raise ImproperlyConfigured(
+        'DEBUG=False requires DJANGO_ENV=production, prod or staging; '
+        'use DEBUG=True for local development.'
+    )
+
 # SECURITY WARNING: keep the secret key used in production secret!
-# Read from environment; fallback to insecure key only in development
-SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-bhg@b&btr99*q&4cs+2lb2*0@4)jf35(z_2q-b36ah1i-!gchb')
+SECRET_KEY = os.environ.get('SECRET_KEY', '').strip()
+if not SECRET_KEY:
+    if PRODUCTION:
+        raise ImproperlyConfigured('SECRET_KEY must be set in production.')
+    SECRET_KEY = 'django-insecure-bhg@b&btr99*q&4cs+2lb2*0@4)jf35(z_2q-b36ah1i-!gchb'
 
-# SECURITY WARNING: don't run with debug turned on in production!
-# Read from environment; default to True for local development
-DEBUG = os.environ.get('DEBUG', 'True').lower() in ('1', 'true', 'yes', 'on')
-
-# Parse ALLOWED_HOSTS from environment (comma-separated)
-ALLOWED_HOSTS = os.environ.get(
-    "ALLOWED_HOSTS",
-    "localhost,127.0.0.1,onwebapp.onrender.com"
-).split(",")
-ALLOWED_HOSTS = [h.strip() for h in ALLOWED_HOSTS if h.strip()]
+ALLOWED_HOSTS = _env_list(
+    'ALLOWED_HOSTS',
+    'localhost,127.0.0.1,onwebapp.onrender.com',
+)
+if PRODUCTION and (not ALLOWED_HOSTS or '*' in ALLOWED_HOSTS):
+    raise ImproperlyConfigured(
+        'ALLOWED_HOSTS must be set to explicit hostnames in production.'
+    )
+if PRODUCTION and not SITE_URL.startswith('https://'):
+    raise ImproperlyConfigured('SITE_URL must be an https:// URL in production.')
 
 
 # Application definition
@@ -241,6 +276,8 @@ DATABASES = {
         conn_health_checks=True,
     )
 }
+if PRODUCTION and DATABASES['default']['ENGINE'] == 'django.db.backends.sqlite3':
+    raise ImproperlyConfigured('DATABASE_URL must configure PostgreSQL in production.')
 
 
 # Password validation
@@ -464,6 +501,10 @@ WORKLOAD_SYNC_SIGNALS = os.environ.get(
 # A dedicated Fernet key (urlsafe base64, 32 bytes) is preferred. See
 # docs/AUTOMATION_DEPLOYMENT.md. In development a key is derived from SECRET_KEY.
 AUTOMATION_CREDENTIAL_ENCRYPTION_KEY = os.environ.get('AUTOMATION_CREDENTIAL_ENCRYPTION_KEY', '')
+if PRODUCTION and not AUTOMATION_CREDENTIAL_ENCRYPTION_KEY:
+    raise ImproperlyConfigured(
+        'AUTOMATION_CREDENTIAL_ENCRYPTION_KEY must be set in production.'
+    )
 
 # 'celery' in production; 'inline' is a local-development/testing fallback.
 # Inline execution runs inside the web request and MUST NOT be used for production.
@@ -471,9 +512,19 @@ AUTOMATION_EXECUTION_MODE = os.environ.get(
     'AUTOMATION_EXECUTION_MODE',
     'celery' if USE_CELERY else 'inline',
 ).strip().lower()
+if PRODUCTION and (not USE_CELERY or AUTOMATION_EXECUTION_MODE != 'celery'):
+    raise ImproperlyConfigured(
+        'Production requires USE_CELERY=True and AUTOMATION_EXECUTION_MODE=celery.'
+    )
+if PRODUCTION and not os.environ.get('CELERY_BROKER_URL'):
+    raise ImproperlyConfigured('CELERY_BROKER_URL must be set in production.')
 
 AUTOMATION_EXECUTION_TIMEOUT_SECONDS = float(os.environ.get('AUTOMATION_EXECUTION_TIMEOUT_SECONDS', '60'))
 AUTOMATION_MAX_EXECUTION_ATTEMPTS = int(os.environ.get('AUTOMATION_MAX_EXECUTION_ATTEMPTS', '3'))
+# Separate, hard cap for operator-initiated retries. This is deliberately small
+# because a failed step can be non-idempotent (for example an HTTP POST whose
+# response was lost). It does not change the engine's in-task retry budget.
+AUTOMATION_MAX_OPERATOR_RETRIES = int(os.environ.get('AUTOMATION_MAX_OPERATOR_RETRIES', '2'))
 AUTOMATION_RETRY_BACKOFF_SECONDS = float(os.environ.get('AUTOMATION_RETRY_BACKOFF_SECONDS', '2'))
 # A `running` execution younger than this is assumed to belong to a live worker
 # and will not be executed a second time. Should exceed the task time limit.
@@ -481,16 +532,73 @@ AUTOMATION_STALE_EXECUTION_SECONDS = float(os.environ.get('AUTOMATION_STALE_EXEC
 AUTOMATION_MAX_STEPS = int(os.environ.get('AUTOMATION_MAX_STEPS', '20'))
 AUTOMATION_MAX_PAYLOAD_BYTES = int(os.environ.get('AUTOMATION_MAX_PAYLOAD_BYTES', '65536'))
 
+# Internal RPA is billed separately from customer automation. Internal runs skip
+# subscription/quota checks by default; set this to True only if that is an
+# explicit business rule. Customer automation billing is never affected.
+AUTOMATION_INTERNAL_REQUIRE_SUBSCRIPTION = os.environ.get(
+    'AUTOMATION_INTERNAL_REQUIRE_SUBSCRIPTION', 'False',
+).lower() in ('1', 'true', 'yes', 'on')
+
+# Client-facing automation reports are opt-in. Internal RPA executions are
+# hidden from customers unless this is explicitly enabled.
+AUTOMATION_CLIENT_REPORTS_ENABLED = os.environ.get(
+    'AUTOMATION_CLIENT_REPORTS_ENABLED', 'False',
+).lower() in ('1', 'true', 'yes', 'on')
+
 # Outbound HTTP policy. Private/loopback/link-local destinations are blocked by
 # default; enabling this is for local tests only.
 AUTOMATION_ALLOW_PRIVATE_OUTBOUND = os.environ.get(
     'AUTOMATION_ALLOW_PRIVATE_OUTBOUND', 'False'
 ).lower() in ('1', 'true', 'yes', 'on')
+if PRODUCTION and AUTOMATION_ALLOW_PRIVATE_OUTBOUND:
+    raise ImproperlyConfigured(
+        'AUTOMATION_ALLOW_PRIVATE_OUTBOUND must be False in production.'
+    )
 AUTOMATION_ALLOWED_OUTBOUND_PORTS = os.environ.get('AUTOMATION_ALLOWED_OUTBOUND_PORTS', '80,443,8443')
 AUTOMATION_OUTBOUND_TIMEOUT_SECONDS = float(os.environ.get('AUTOMATION_OUTBOUND_TIMEOUT_SECONDS', '10'))
 AUTOMATION_MAX_HTTP_RESPONSE_BYTES = int(os.environ.get('AUTOMATION_MAX_HTTP_RESPONSE_BYTES', '1048576'))
 AUTOMATION_MAX_EMAIL_RECIPIENTS = int(os.environ.get('AUTOMATION_MAX_EMAIL_RECIPIENTS', '20'))
 AUTOMATION_WEBHOOK_MAX_BODY_BYTES = int(os.environ.get('AUTOMATION_WEBHOOK_MAX_BODY_BYTES', '1048576'))
+
+# ===== PLAYWRIGHT BROWSER RPA (dedicated worker only) =====
+# These defaults never launch a browser in the web process. Set
+# AUTOMATION_BROWSER_WORKER=True only in the isolated browser worker service.
+AUTOMATION_BROWSER_WORKER = os.environ.get(
+    'AUTOMATION_BROWSER_WORKER', 'False',
+).lower() in ('1', 'true', 'yes', 'on')
+AUTOMATION_ALLOW_INLINE_BROWSER = os.environ.get(
+    'AUTOMATION_ALLOW_INLINE_BROWSER', 'False',
+).lower() in ('1', 'true', 'yes', 'on')
+AUTOMATION_BROWSER_QUEUE = os.environ.get('AUTOMATION_BROWSER_QUEUE', 'browser')
+AUTOMATION_PLAYWRIGHT_BROWSER = os.environ.get('AUTOMATION_PLAYWRIGHT_BROWSER', 'chromium')
+AUTOMATION_BROWSER_HEADLESS = os.environ.get(
+    'AUTOMATION_BROWSER_HEADLESS', 'True',
+).lower() in ('1', 'true', 'yes', 'on')
+AUTOMATION_BROWSER_NAVIGATION_TIMEOUT_SECONDS = float(
+    os.environ.get('AUTOMATION_BROWSER_NAVIGATION_TIMEOUT_SECONDS', '15')
+)
+AUTOMATION_BROWSER_ACTION_TIMEOUT_SECONDS = float(
+    os.environ.get('AUTOMATION_BROWSER_ACTION_TIMEOUT_SECONDS', '10')
+)
+AUTOMATION_BROWSER_VIEWPORT_WIDTH = int(os.environ.get('AUTOMATION_BROWSER_VIEWPORT_WIDTH', '1280'))
+AUTOMATION_BROWSER_VIEWPORT_HEIGHT = int(os.environ.get('AUTOMATION_BROWSER_VIEWPORT_HEIGHT', '720'))
+AUTOMATION_BROWSER_JS_HEAP_MB = int(os.environ.get('AUTOMATION_BROWSER_JS_HEAP_MB', '256'))
+AUTOMATION_BROWSER_MAX_SCREENSHOT_BYTES = int(
+    os.environ.get('AUTOMATION_BROWSER_MAX_SCREENSHOT_BYTES', '5242880')
+)
+AUTOMATION_BROWSER_MAX_EXTRACT_FIELDS = int(
+    os.environ.get('AUTOMATION_BROWSER_MAX_EXTRACT_FIELDS', '25')
+)
+AUTOMATION_BROWSER_MAX_TEXT_CHARS = int(
+    os.environ.get('AUTOMATION_BROWSER_MAX_TEXT_CHARS', '4000')
+)
+AUTOMATION_BROWSER_MAX_VALUES_PER_FIELD = int(
+    os.environ.get('AUTOMATION_BROWSER_MAX_VALUES_PER_FIELD', '50')
+)
+AUTOMATION_ARTIFACT_ROOT = os.environ.get(
+    'AUTOMATION_ARTIFACT_ROOT',
+    str(PRIVATE_MEDIA_ROOT / 'automation'),
+)
 
 # Stripe may use a distinct endpoint secret for /automation/billing/webhook/stripe/.
 # Fall back to the existing payments secret for backwards compatibility.
@@ -535,45 +643,64 @@ if REDIS_URL:
         }
     }
 
-# Query count logging (development only)
-if DEBUG:
-    LOGGING = {
-        'version': 1,
-        'disable_existing_loggers': False,
-        'handlers': {
-            'console': {
-                'class': 'logging.StreamHandler',
-            },
+# Logging is configured in every environment so the shared redaction filter
+# also protects production exception paths. Named branding loggers retain their
+# previous levels and do not double-report through the root handler.
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'filters': {
+        'secret_redacting': {
+            '()': 'automation.security.redaction.SecretRedactingFilter',
         },
-        'loggers': {
-            'branding.queries': {
-                'handlers': ['console'],
-                'level': 'DEBUG',
-                'propagate': False,
-            },
-            'branding.security': {
-                'handlers': ['console'],
-                'level': 'WARNING',
-                'propagate': False,
-            },
+    },
+    'handlers': {
+        'console': {
+            'class': 'logging.StreamHandler',
+            'filters': ['secret_redacting'],
         },
-    }
+    },
+    'root': {
+        'handlers': ['console'],
+        'level': 'DEBUG' if DEBUG else 'INFO',
+    },
+    'loggers': {
+        'branding.queries': {
+            'handlers': ['console'],
+            'level': 'DEBUG' if DEBUG else 'WARNING',
+            'propagate': False,
+        },
+        'branding.security': {
+            'handlers': ['console'],
+            'level': 'WARNING',
+            'propagate': False,
+        },
+    },
+}
 
 # ===== PRODUCTION HARDENING SETTINGS =====
-# These settings enhance security and are recommended for production deployments.
+# Development keeps HTTP-friendly defaults. Production values come from the
+# environment so a TLS-terminating proxy and Django agree about the scheme.
 
 # CSRF Settings
-CSRF_COOKIE_SECURE = not DEBUG  # Only send CSRF cookie over HTTPS in production
-CSRF_COOKIE_HTTPONLY = True    # Prevent JavaScript access to CSRF token
-CSRF_TRUSTED_ORIGINS = os.environ.get('CSRF_TRUSTED_ORIGINS', '').split(',') if os.environ.get('CSRF_TRUSTED_ORIGINS') else []
+CSRF_COOKIE_SECURE = PRODUCTION
+CSRF_COOKIE_HTTPONLY = True
+CSRF_COOKIE_SAMESITE = 'Lax'
+CSRF_TRUSTED_ORIGINS = _env_list('CSRF_TRUSTED_ORIGINS')
+if PRODUCTION and not CSRF_TRUSTED_ORIGINS:
+    # SITE_URL was validated as https:// above, so it is a safe default origin.
+    CSRF_TRUSTED_ORIGINS = [SITE_URL.rstrip('/')]
+if PRODUCTION and any(not origin.startswith('https://') for origin in CSRF_TRUSTED_ORIGINS):
+    raise ImproperlyConfigured('CSRF_TRUSTED_ORIGINS must contain https:// origins in production.')
 
 # Session Settings
-SESSION_COOKIE_SECURE = not DEBUG  # Only send session cookie over HTTPS in production
-SESSION_COOKIE_HTTPONLY = True    # Prevent JavaScript access to session
-SESSION_COOKIE_SAMESITE = 'Lax'   # Prevent CSRF via cookies
+SESSION_COOKIE_SECURE = PRODUCTION
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = 'Lax'
 
 # Security Headers
 SECURE_BROWSER_XSS_FILTER = True
+SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_CONTENT_SECURITY_POLICY = {
     'default-src': ("'self'",),
     'script-src': ("'self'", 'cdn.jsdelivr.net'),
@@ -582,18 +709,27 @@ SECURE_CONTENT_SECURITY_POLICY = {
     'font-src': ("'self'", 'cdn.jsdelivr.net'),
 }
 
-# Force HTTPS and HSTS in production (when not DEBUG)
-# ALWAYS disabled for local development to allow HTTP connections
-SECURE_SSL_REDIRECT = False
-SECURE_HSTS_SECONDS = 0
-SECURE_HSTS_INCLUDE_SUBDOMAINS = False
-SECURE_HSTS_PRELOAD = False
+# Only trust X-Forwarded-Proto when the deployment explicitly declares a trusted
+# TLS-terminating proxy. This prevents a client-supplied header from spoofing
+# request.is_secure(). Behind Coolify/Traefik set TRUSTED_PROXY_SSL=True AND
+# SECURE_SSL_REDIRECT=True; the proxy must overwrite the forwarded header.
+TRUSTED_PROXY_SSL = _env_bool('TRUSTED_PROXY_SSL', False)
+SECURE_PROXY_SSL_HEADER = (
+    ('HTTP_X_FORWARDED_PROTO', 'https') if TRUSTED_PROXY_SSL else None
+)
+SECURE_SSL_REDIRECT = _env_bool('SECURE_SSL_REDIRECT', False)
+if PRODUCTION and SECURE_SSL_REDIRECT and not TRUSTED_PROXY_SSL:
+    raise ImproperlyConfigured(
+        'SECURE_SSL_REDIRECT requires TRUSTED_PROXY_SSL=True behind a reverse proxy.'
+    )
 
-# Behind a TLS-terminating reverse proxy (Coolify/Traefik, Render, etc.),
-# Django must trust the proxy's forwarded protocol so request.build_absolute_uri()
-# and request.scheme produce https URLs. Only honored when the header is present,
-# so it is harmless in local development where the header is never sent.
-SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+SECURE_HSTS_SECONDS = int(os.environ.get(
+    'SECURE_HSTS_SECONDS', '31536000' if PRODUCTION else '0',
+))
+SECURE_HSTS_INCLUDE_SUBDOMAINS = _env_bool(
+    'SECURE_HSTS_INCLUDE_SUBDOMAINS', PRODUCTION,
+)
+SECURE_HSTS_PRELOAD = _env_bool('SECURE_HSTS_PRELOAD', False)
 
 # ===== CALL CENTRE / LIVE AGENT HANDOFF =====
 # Single source of truth for the chatbot's "talk to a person" escalation.

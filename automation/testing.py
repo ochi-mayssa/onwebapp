@@ -7,7 +7,7 @@ from django.utils import timezone
 
 from crm.models import Customer
 
-from .models import AutomationWorkflow, Plan, Subscription
+from .models import AutomationWorkflow, Plan, Subscription, WorkflowVersion
 
 User = get_user_model()
 
@@ -52,25 +52,35 @@ def make_subscription(customer, plan, *, status='active', is_active=True, period
     )
 
 
-def make_workflow(customer, *, status='active', config=None, trigger='manual', user=None):
-    return AutomationWorkflow.objects.create(
+def make_workflow(customer, *, status='active', config=None, trigger='manual', user=None, approved=True):
+    workflow_config = config or {
+        'steps': [{
+            'type': 'email',
+            'config': {
+                'to': 'recipient@example.test',
+                'subject': 'Test',
+                'body': 'Hello from OnWebApp',
+            },
+        }],
+    }
+    workflow = AutomationWorkflow.objects.create(
         customer=customer,
         title='Test workflow',
         description='Test workflow',
         status=status,
         trigger=trigger,
-        config=config or {
-            'steps': [{
-                'type': 'email',
-                'config': {
-                    'to': 'recipient@example.test',
-                    'subject': 'Test',
-                    'body': 'Hello from OnWebApp',
-                },
-            }],
-        },
+        config=workflow_config,
         created_by=user,
     )
+    WorkflowVersion.objects.create(
+        workflow=workflow,
+        version_number=1,
+        config=workflow_config,
+        created_by=user,
+        approved=approved,
+        approved_by=user if approved else None,
+    )
+    return workflow
 
 
 def utc_now():

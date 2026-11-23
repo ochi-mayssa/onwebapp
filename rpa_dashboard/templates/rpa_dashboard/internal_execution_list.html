@@ -1,0 +1,113 @@
+{% extends 'rpa_dashboard/operations_base.html' %}
+{% load i18n %}
+
+{% block page_title %}{% trans "Internal Executions" %}{% endblock %}
+{% block page_subtitle %}{% trans "Real execution records, filterable by status, workflow, customer, operator and date." %}{% endblock %}
+
+{% block operations_content %}
+{% if active_filters.invalid_dates %}
+<div class="alert alert-warning small">One or more date filters were invalid and were ignored. Use YYYY-MM-DD.</div>
+{% endif %}
+
+<form method="get" class="card border-0 shadow-sm rounded-4 mb-4">
+  <div class="card-body">
+    <div class="row g-3 align-items-end">
+      <div class="col-md-2">
+        <label class="form-label small mb-1" for="id_status">Status</label>
+        <select class="form-select form-select-sm" id="id_status" name="status">
+          <option value="">All</option>
+          {% for value, label in filter_choices.statuses %}
+            <option value="{{ value }}" {% if active_filters.status == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small mb-1" for="id_workflow">Workflow</label>
+        <select class="form-select form-select-sm" id="id_workflow" name="workflow">
+          <option value="">All</option>
+          {% for pk, title in filter_choices.workflows %}
+            <option value="{{ pk }}" {% if active_filters.workflow == pk|stringformat:'s' %}selected{% endif %}>{{ title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small mb-1" for="id_customer">Customer</label>
+        <select class="form-select form-select-sm" id="id_customer" name="customer">
+          <option value="">All</option>
+          {% for pk, name in filter_choices.customers %}
+            <option value="{{ pk }}" {% if active_filters.customer == pk|stringformat:'s' %}selected{% endif %}>{{ name|truncatechars:24 }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small mb-1" for="id_operator">Operator</label>
+        <select class="form-select form-select-sm" id="id_operator" name="operator">
+          <option value="">All</option>
+          {% for pk, username in filter_choices.operators %}
+            <option value="{{ pk }}" {% if active_filters.operator == pk|stringformat:'s' %}selected{% endif %}>{{ username }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-1">
+        <label class="form-label small mb-1" for="id_date_from">From</label>
+        <input class="form-control form-control-sm" type="date" id="id_date_from" name="date_from" value="{{ active_filters.date_from }}">
+      </div>
+      <div class="col-md-1">
+        <label class="form-label small mb-1" for="id_date_to">To</label>
+        <input class="form-control form-control-sm" type="date" id="id_date_to" name="date_to" value="{{ active_filters.date_to }}">
+      </div>
+      <div class="col-md-1">
+        <button class="btn btn-sm btn-primary w-100" type="submit">Apply</button>
+      </div>
+    </div>
+  </div>
+</form>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="h5 mb-0">{{ page_obj.paginator.count }} execution(s)</h2>
+  <a class="btn btn-sm btn-outline-secondary" href="{% url 'rpa_dashboard:export_executions_csv' %}?status={{ active_filters.status }}&amp;workflow={{ active_filters.workflow }}&amp;customer={{ active_filters.customer }}&amp;operator={{ active_filters.operator }}&amp;date_from={{ active_filters.date_from }}&amp;date_to={{ active_filters.date_to }}">Export filtered CSV</a>
+</div>
+
+{% if executions %}
+<div class="table-responsive card border-0 shadow-sm rounded-4">
+  <table class="table table-sm align-middle mb-0">
+    <thead>
+      <tr>
+        <th>ID</th><th>Workflow</th><th>Customer</th><th>Operator</th><th>WorkItem</th>
+        <th>Status</th><th>Started</th><th>Finished</th><th>Duration</th><th>Attempts</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for execution in executions %}
+      <tr>
+        <td><a href="{% url 'rpa_dashboard:internal_execution_detail' execution.pk %}">#{{ execution.pk }}</a></td>
+        <td>{{ execution.workflow.title }}</td>
+        <td>{{ execution.client.name|default:'—' }}</td>
+        <td>{{ execution.operator|default:'—' }}</td>
+        <td>{{ execution.work_item.title|default:'—' }}</td>
+        <td><span class="badge bg-secondary">{{ execution.get_status_display }}</span></td>
+        <td class="small text-muted">{{ execution.started_at|default:'—' }}</td>
+        <td class="small text-muted">{{ execution.completed_at|default:'—' }}</td>
+        <td class="small">{{ execution.duration_seconds|floatformat:1 }}s</td>
+        <td class="small">{{ execution.attempt_count }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if page_obj.has_other_pages %}
+<nav class="mt-3" aria-label="Execution pages">
+  <ul class="pagination pagination-sm">
+    {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>{% endif %}
+    <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+    {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>{% endif %}
+  </ul>
+</nav>
+{% endif %}
+{% else %}
+<div class="card border-0 shadow-sm rounded-4 p-4">
+  <p class="text-muted mb-0">No internal executions match the current filters.</p>
+</div>
+{% endif %}
+{% endblock %}

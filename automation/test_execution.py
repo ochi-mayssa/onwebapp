@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from datetime import timedelta
 from io import StringIO
 from unittest.mock import patch
@@ -17,8 +18,8 @@ from .execution.engine import (
     write_execution_log,
 )
 from .execution.errors import BillingRequired, ExecutionRejected, QuotaExceeded
-from .models import AutomationExecution, ExecutionLog, IntegrationConnection, UsageRecord
-from .security.ssrf import SafeHTTPResponse
+from .models import ActionExecution, AutomationExecution, ExecutionLog, IntegrationConnection, UsageRecord, WorkflowVersion
+from .security.ssrf import OutboundRequestError, SafeHTTPResponse
 from .testing import (
     make_customer,
     make_plan,
@@ -37,6 +38,13 @@ class AutomationFixtures:
         self.plan = make_plan('essential', limit=10)
         self.subscription = make_subscription(self.customer, self.plan)
         self.workflow = make_workflow(self.customer, user=self.user)
+
+    def set_approved_config(self, config):
+        """Update the approved version that the engine actually executes."""
+        version = self.workflow.versions.filter(approved=True).order_by('-version_number').first()
+        version.config = config
+        version.save(update_fields=['config'])
+        return version
 
 
 @override_settings(
@@ -156,9 +164,29 @@ class ExecutionEngineTests(AutomationFixtures, TestCase):
         self.assertEqual(execution.attempt_count, 2)
         self.assertTrue(execution.logs.filter(message__icontains='stale').exists())
 
-    @patch('automation.execution.actions._send_email')
-    def test_retryable_failure_is_bounded(self, send_email):
-        send_email.side_effect = RuntimeError('SMTP unavailable')
+    @patch('automation.execution.actions.safe_http_request')
+    def test_retryable_failure_is_bounded(self, request_mock):
+        # A GET is explicitly retry-safe. SMTP failures are no longer retried
+        # automatically because a dropped SMTP connection is ambiguous.
+        request_mock.side_effect = OutboundRequestError(
+            'Connect timed out', retryable=True, phase='pre_send',
+        )
+        connection = IntegrationConnection.objects.create(
+            customer=self.customer,
+            name='Retry API',
+            provider='custom',
+            status='active',
+        )
+        connection.set_credentials({'token': 'retry-token'})
+        connection.save()
+        self.set_approved_config({'steps': [{
+            'type': 'http_request',
+            'config': {
+                'method': 'GET',
+                'url': 'https://api.example.test/status',
+                'connection_id': connection.pk,
+            },
+        }]})
         execution, _ = enqueue_workflow_execution(
             self.workflow,
             execution_key='retry-key',
@@ -171,17 +199,16 @@ class ExecutionEngineTests(AutomationFixtures, TestCase):
         self.assertEqual(result['status'], 'failed')
         self.assertEqual(execution.status, 'failed')
         self.assertEqual(execution.attempt_count, 2)
-        self.assertEqual(execution.failure_code, 'email_delivery_failed')
-        self.assertEqual(send_email.call_count, 2)
+        self.assertEqual(execution.failure_code, 'http_transport_error')
+        self.assertEqual(request_mock.call_count, 2)
         self.assertTrue(execution.logs.filter(message__icontains='retry').exists())
 
     @patch('automation.execution.actions._send_email')
     def test_non_retryable_action_failure_stops_after_one_attempt(self, send_email):
-        self.workflow.config = {'steps': [{
+        self.set_approved_config({'steps': [{
             'type': 'email',
             'config': {'to': 'not-an-email', 'subject': 'x', 'body': 'y'},
-        }]}
-        self.workflow.save(update_fields=['config'])
+        }]})
         execution, _ = enqueue_workflow_execution(
             self.workflow,
             execution_key='nonretry-key',
@@ -195,8 +222,7 @@ class ExecutionEngineTests(AutomationFixtures, TestCase):
         self.assertEqual(send_email.call_count, 0)
 
     def test_unapproved_action_type_never_executes(self):
-        self.workflow.config = {'steps': [{'type': 'python', 'config': {'code': 'print(1)'}}]}
-        self.workflow.save(update_fields=['config'])
+        self.set_approved_config({'steps': [{'type': 'python', 'config': {'code': 'print(1)'}}]})
         execution, _ = enqueue_workflow_execution(
             self.workflow,
             execution_key='python-key',
@@ -254,15 +280,14 @@ class ExecutionEngineTests(AutomationFixtures, TestCase):
         )
         connection.set_credentials({'token': 'never-log-this-token'})
         connection.save()
-        self.workflow.config = {'steps': [{
+        self.set_approved_config({'steps': [{
             'type': 'http_request',
             'config': {
                 'method': 'POST',
                 'url': 'http://127.0.0.1/internal',
                 'connection_id': connection.pk,
             },
-        }]}
-        self.workflow.save(update_fields=['config'])
+        }]})
         execution, _ = enqueue_workflow_execution(
             self.workflow,
             execution_key='ssrf-key',
@@ -290,7 +315,7 @@ class ExecutionEngineTests(AutomationFixtures, TestCase):
         )
         connection.set_credentials({'token': 'secret-from-vault'})
         connection.save()
-        self.workflow.config = {'steps': [{
+        self.set_approved_config({'steps': [{
             'type': 'http_request',
             'config': {
                 'method': 'POST',
@@ -298,8 +323,7 @@ class ExecutionEngineTests(AutomationFixtures, TestCase):
                 'connection_id': connection.pk,
                 'json': {'hello': 'world'},
             },
-        }]}
-        self.workflow.save(update_fields=['config'])
+        }]})
         execution, _ = enqueue_workflow_execution(
             self.workflow,
             execution_key='http-key',
@@ -311,8 +335,10 @@ class ExecutionEngineTests(AutomationFixtures, TestCase):
         self.assertEqual(execution.status, 'succeeded')
         self.assertEqual(request_mock.call_count, 1)
         _, kwargs = request_mock.call_args
+        action_state = ActionExecution.objects.get(execution=execution, action_index=0)
         self.assertEqual(kwargs['headers']['authorization'], 'Bearer secret-from-vault')
-        self.assertEqual(kwargs['headers']['idempotency-key'], 'http-key')
+        self.assertEqual(kwargs['headers']['idempotency-key'], action_state.idempotency_key)
+        self.assertTrue(kwargs['headers']['idempotency-key'].startswith('act-'))
 
     def test_logs_are_redacted_before_storage(self):
         execution, _ = enqueue_workflow_execution(
@@ -392,6 +418,91 @@ class TriggerEndpointTests(AutomationFixtures, TestCase):
             self.client.get(reverse('automation:execution_status', args=[execution.pk])).status_code,
             404,
         )
+
+    def test_execution_status_redacts_legacy_nested_log_data(self):
+        """Pre-redaction rows must still be safe at customer render time."""
+        execution = AutomationExecution.objects.create(
+            workflow=self.workflow,
+            client=self.customer,
+            status='succeeded',
+            trigger='manual',
+            execution_key='legacy-log-execution',
+        )
+        ExecutionLog.objects.create(
+            execution=execution,
+            level='error',
+            message='Legacy Authorization: Bearer syntheticBearerToken123',
+            payload={
+                'nested': {
+                    'api_key': 'syntheticNestedKey123',
+                    'steps': [
+                        {'token': 'syntheticListToken123', 'safe': 'kept-value'},
+                    ],
+                },
+                'cookie': 'session=syntheticCookie123',
+                'safe': 'kept-top',
+            },
+        )
+        ExecutionLog.objects.create(
+            execution=execution,
+            level='warning',
+            message='password=syntheticPassword123',
+            payload=['Bearer syntheticListBearer123', {'Authorization': 'syntheticAuth123'}],
+        )
+
+        response = self.client.get(reverse('automation:execution_status', args=[execution.pk]))
+        self.assertEqual(response.status_code, 200)
+        logs = response.json()['logs']
+        self.assertEqual(len(logs), 2)
+        rendered = json.dumps(logs)
+
+        for secret in (
+            'syntheticBearerToken123',
+            'syntheticNestedKey123',
+            'syntheticListToken123',
+            'syntheticCookie123',
+            'syntheticPassword123',
+            'syntheticListBearer123',
+            'syntheticAuth123',
+        ):
+            with self.subTest(secret=secret):
+                self.assertNotIn(secret, rendered)
+
+        first = logs[0]['payload']
+        self.assertEqual(first['nested']['api_key'], '***REDACTED***')
+        self.assertEqual(first['nested']['steps'][0]['token'], '***REDACTED***')
+        self.assertEqual(first['nested']['steps'][0]['safe'], 'kept-value')
+        self.assertEqual(first['cookie'], '***REDACTED***')
+        self.assertEqual(first['safe'], 'kept-top')
+        self.assertIn('***REDACTED***', logs[0]['message'])
+
+        second = logs[1]['payload']
+        self.assertEqual(second[0], '***REDACTED***')
+        self.assertEqual(second[1]['Authorization'], '***REDACTED***')
+
+    def test_other_tenant_cannot_read_legacy_secret_logs(self):
+        execution = AutomationExecution.objects.create(
+            workflow=self.workflow,
+            client=self.customer,
+            status='succeeded',
+            trigger='manual',
+            execution_key='tenant-secret-execution',
+        )
+        ExecutionLog.objects.create(
+            execution=execution,
+            level='info',
+            message='Authorization: Bearer syntheticCrossTenantToken123',
+            payload={'token': 'syntheticCrossTenantPayload123'},
+        )
+        intruder = make_user('log-intruder')
+        make_customer(intruder, name='Intruder Log Co')
+        self.client.force_login(intruder)
+
+        response = self.client.get(reverse('automation:execution_status', args=[execution.pk]))
+        self.assertEqual(response.status_code, 404)
+        rendered = response.content.decode()
+        self.assertNotIn('syntheticCrossTenantToken123', rendered)
+        self.assertNotIn('syntheticCrossTenantPayload123', rendered)
 
     @patch('automation.execution.actions._send_email')
     def test_quota_exceeded_returns_429(self, send_email):

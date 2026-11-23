@@ -51,9 +51,21 @@ class ActionError(AutomationExecutionError):
 
     code = 'action_failed'
 
-    def __init__(self, message: str, *, code: str | None = None, retryable: bool = False):
+    def __init__(
+        self,
+        message: str,
+        *,
+        code: str | None = None,
+        retryable: bool = False,
+        failure_classification: str | None = None,
+        metadata: dict | None = None,
+    ):
         super().__init__(message, code=code)
         self.retryable = retryable
+        # Phase 5.1: handlers classify where the external call stopped. This
+        # prevents a generic transport error from becoming an automatic replay.
+        self.failure_classification = failure_classification
+        self.metadata = metadata or {}
 
 
 class ExecutionTimeout(AutomationExecutionError):

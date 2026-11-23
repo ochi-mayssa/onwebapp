@@ -12,6 +12,7 @@ from crm.models import Customer
 
 from .security.crypto import ENVELOPE_MARKER, decrypt_json, encrypt_json
 from .security.redaction import redact_mapping
+from .security.ssrf import is_ip_literal, normalise_hostname
 
 
 class AutomationRequest(models.Model):
@@ -81,6 +82,10 @@ class AutomationWorkflow(models.Model):
     description = models.TextField(blank=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='draft')
     trigger = models.CharField(max_length=100, default='manual', help_text='Manual, webhook, schedule, or event trigger.')
+    managed_internally = models.BooleanField(
+        default=False,
+        help_text='OnWebApp-operated RPA. Customers cannot view or trigger these workflows.',
+    )
     config = models.JSONField(default=dict, blank=True)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='created_workflows')
     approved_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='approved_workflows')
@@ -90,7 +95,11 @@ class AutomationWorkflow(models.Model):
 
     class Meta:
         ordering = ['-created_at']
-        indexes = [models.Index(fields=['customer', 'status']), models.Index(fields=['request', 'status'])]
+        indexes = [
+            models.Index(fields=['customer', 'status']),
+            models.Index(fields=['customer', 'managed_internally', 'status']),
+            models.Index(fields=['request', 'status']),
+        ]
 
     def __str__(self):
         return self.title
@@ -208,8 +217,60 @@ class AutomationExecution(models.Model):
         ('schedule', 'Schedule'),
         ('event', 'Event'),
     ]
+    CONTEXT_CUSTOMER = 'customer'
+    CONTEXT_INTERNAL = 'internal'
+    CONTEXT_CHOICES = [
+        (CONTEXT_CUSTOMER, 'Customer automation'),
+        (CONTEXT_INTERNAL, 'Internal RPA'),
+    ]
 
     workflow = models.ForeignKey(AutomationWorkflow, on_delete=models.CASCADE, related_name='executions')
+    workflow_version = models.ForeignKey(
+        'WorkflowVersion',
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name='executions',
+        help_text='The approved workflow version actually executed.',
+    )
+    client = models.ForeignKey(
+        Customer,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='automation_executions',
+        help_text='Client this execution was performed for.',
+    )
+    requested_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='requested_automation_executions',
+        help_text='Staff user who requested this execution.',
+    )
+    operator = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='operated_automation_executions',
+        help_text='OnWebApp operator responsible for this execution.',
+    )
+    work_item = models.ForeignKey(
+        'workload.WorkItem',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='automation_executions',
+        help_text='Optional workload item that initiated this execution.',
+    )
+    execution_context = models.CharField(
+        max_length=20,
+        choices=CONTEXT_CHOICES,
+        default=CONTEXT_CUSTOMER,
+        help_text='Customer automation keeps billing/quota checks; internal RPA uses the internal policy.',
+    )
     subscription = models.ForeignKey('Subscription', on_delete=models.SET_NULL, null=True, blank=True, related_name='executions')
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='queued')
     trigger = models.CharField(max_length=20, choices=TRIGGER_CHOICES, default='manual')
@@ -227,12 +288,31 @@ class AutomationExecution(models.Model):
     result = models.JSONField(default=dict, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
+    # ---- Phase 5 reliability / audit fields -------------------------------
+    # ``worker_token`` is rotated on every claim. Side effects and state writes
+    # must verify it, so a superseded worker cannot overwrite a newer attempt.
+    worker_token = models.CharField(max_length=64, blank=True, default='', db_index=True)
+    # Heartbeat is refreshed before each step. Stale detection prefers it and
+    # falls back to ``started_at`` for rows created before this field existed.
+    last_heartbeat_at = models.DateTimeField(null=True, blank=True)
+    # Append-only, redacted failure record. ExecutionLog is the detailed audit
+    # trail; this column keeps the essential history on the execution itself.
+    failure_history = models.JSONField(default=list, blank=True)
+    # Operator retries are bounded separately from the engine's in-task budget.
+    operator_retry_count = models.PositiveIntegerField(default=0)
+    # Set when the broker publish fails after the queued row has committed, so
+    # the recovery command can dispatch it instead of leaving it stranded.
+    dispatch_failed = models.BooleanField(default=False)
+
     class Meta:
         ordering = ['-created_at']
         indexes = [
             models.Index(fields=['workflow', 'status']),
             models.Index(fields=['subscription', 'status']),
             models.Index(fields=['status', 'next_retry_at']),
+            models.Index(fields=['execution_context', 'status']),
+            models.Index(fields=['client', 'created_at']),
+            models.Index(fields=['status', 'last_heartbeat_at']),
         ]
 
     def __str__(self):
@@ -245,6 +325,10 @@ class AutomationExecution(models.Model):
     @property
     def is_terminal(self):
         return self.status in {'succeeded', 'failed', 'timed_out', 'cancelled'}
+
+    @property
+    def is_internal(self):
+        return self.execution_context == self.CONTEXT_INTERNAL
 
 
 
@@ -268,6 +352,199 @@ class ExecutionLog(models.Model):
 
     def __str__(self):
         return f'{self.execution_id} [{self.level}]'
+
+
+class ActionExecution(models.Model):
+    """Durable identity and state for one logical workflow action.
+
+    A row is keyed by ``(execution, action_index)`` so duplicate Celery
+    deliveries and retries of the same logical action reuse one identity. The
+    idempotency key is derived from the immutable execution key, approved
+    version and action index; it is never generated from a mutable payload.
+
+    Only sanitized metadata is stored. Request bodies, credentials, recipient
+    addresses and full URLs must never be written here.
+    """
+
+    STATE_CHOICES = [
+        ('pending', 'Pending'),
+        ('running', 'Running'),
+        ('succeeded', 'Succeeded'),
+        ('failed', 'Failed'),
+        ('outcome_unknown', 'Outcome unknown'),
+        ('needs_review', 'Needs review'),
+    ]
+    FAILURE_CLASS_CHOICES = [
+        ('', 'Not applicable'),
+        ('pre_send', 'Failed before request was sent'),
+        ('post_send_confirmed', 'Response received; provider rejected request'),
+        ('post_send_unknown', 'Request may have reached provider'),
+        ('provider_rejected', 'Provider rejected the request'),
+        ('configuration', 'Invalid configuration'),
+        ('worker_lost', 'Worker ownership lost after request'),
+    ]
+
+    execution = models.ForeignKey(
+        AutomationExecution,
+        on_delete=models.CASCADE,
+        related_name='action_states',
+    )
+    workflow_version = models.ForeignKey(
+        'WorkflowVersion',
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name='action_executions',
+    )
+    action_index = models.PositiveIntegerField()
+    action_key = models.CharField(max_length=128)
+    action_type = models.CharField(max_length=64)
+    attempt = models.PositiveIntegerField(default=0)
+    idempotency_key = models.CharField(max_length=128, unique=True)
+    state = models.CharField(max_length=20, choices=STATE_CHOICES, default='pending', db_index=True)
+    worker_token = models.CharField(max_length=64, blank=True, default='', db_index=True)
+    failure_classification = models.CharField(max_length=32, choices=FAILURE_CLASS_CHOICES, blank=True, default='')
+    failure_code = models.CharField(max_length=64, blank=True, default='')
+    started_at = models.DateTimeField(null=True, blank=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+    result_metadata = models.JSONField(default=dict, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['execution', 'action_index']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['execution', 'action_index'],
+                name='unique_action_identity_per_execution',
+            ),
+        ]
+        indexes = [
+            models.Index(fields=['execution', 'state']),
+            models.Index(fields=['state', 'updated_at']),
+        ]
+
+    def __str__(self):
+        return f'{self.execution_id}:{self.action_index} {self.action_type} ({self.state})'
+
+    @property
+    def is_unresolved(self):
+        return self.state in {'running', 'outcome_unknown', 'needs_review'}
+
+    @property
+    def is_review_required(self):
+        return self.state in {'outcome_unknown', 'needs_review'}
+
+
+class BrowserDomainAllowlist(models.Model):
+    """Client-scoped destinations that browser automation may open.
+
+    This is deliberately a separate, staff-managed model rather than a field in
+    a workflow version. A browser action never reads domains from workflow JSON;
+    it loads only active rows belonging to the execution's assigned client.
+    """
+
+    customer = models.ForeignKey(
+        Customer,
+        on_delete=models.CASCADE,
+        related_name='browser_domain_allowlist',
+    )
+    hostname = models.CharField(max_length=253, help_text='Exact DNS hostname, e.g. portal.example.com.')
+    include_subdomains = models.BooleanField(
+        default=False,
+        help_text='Also allow subdomains of this hostname. IP literals are never allowed.',
+    )
+    is_active = models.BooleanField(default=True)
+    notes = models.TextField(blank=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='created_browser_allowlist_entries',
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['customer', 'hostname']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['customer', 'hostname'],
+                name='unique_customer_browser_domain',
+            ),
+        ]
+        indexes = [models.Index(fields=['customer', 'is_active'])]
+
+    def __str__(self):
+        suffix = ' (+subdomains)' if self.include_subdomains else ''
+        return f'{self.hostname}{suffix}'
+
+    def clean(self):
+        super().clean()
+        try:
+            normalised = normalise_hostname(self.hostname)
+        except ValueError as exc:
+            raise ValidationError({'hostname': 'Enter a valid DNS hostname.'}) from exc
+        if is_ip_literal(normalised):
+            raise ValidationError({'hostname': 'IP addresses cannot be allowlisted; use a DNS hostname.'})
+        self.hostname = normalised
+
+    def save(self, *args, **kwargs):
+        self.clean()
+        return super().save(*args, **kwargs)
+
+    @classmethod
+    def policy_for_customer(cls, customer) -> list[tuple[str, bool]]:
+        if customer is None:
+            return []
+        return list(
+            cls.objects
+            .filter(customer=customer, is_active=True)
+            .order_by('hostname')
+            .values_list('hostname', 'include_subdomains')
+        )
+
+
+class AutomationArtifact(models.Model):
+    """Private evidence generated by an automation execution.
+
+    ``storage_key`` is an internal private-storage object key. It is never
+    included in execution results, logs, API responses or public URLs.
+    """
+
+    KIND_SCREENSHOT = 'screenshot'
+    KIND_CHOICES = [(KIND_SCREENSHOT, 'Screenshot')]
+
+    execution = models.ForeignKey(
+        AutomationExecution,
+        on_delete=models.CASCADE,
+        related_name='artifacts',
+    )
+    customer = models.ForeignKey(
+        Customer,
+        on_delete=models.CASCADE,
+        related_name='automation_artifacts',
+    )
+    kind = models.CharField(max_length=30, choices=KIND_CHOICES, default=KIND_SCREENSHOT)
+    display_name = models.CharField(max_length=200)
+    storage_key = models.CharField(max_length=512, unique=True)
+    content_type = models.CharField(max_length=100)
+    byte_size = models.PositiveIntegerField(default=0)
+    sha256 = models.CharField(max_length=64)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        indexes = [models.Index(fields=['execution', 'created_at'])]
+
+    def __str__(self):
+        return f'{self.kind}:{self.display_name} ({self.pk})'
+
+    @property
+    def public_reference(self) -> str:
+        """A non-sensitive reference safe for results and staff reports."""
+        return f'artifact:{self.pk}'
 
 
 class Plan(models.Model):

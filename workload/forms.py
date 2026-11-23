@@ -82,6 +82,31 @@ def _scoped_projects(actor):
     return queryset.filter(client=actor)
 
 
+def _scoped_automation_workflows(actor, client=None):
+    """Automation workflows selectable for a work item.
+
+    The selected client is the primary scope. When no client is selected yet,
+    global staff see all workflows and other actors only see workflows for
+    customers in their own scope.
+    """
+    from automation.models import AutomationWorkflow
+
+    queryset = AutomationWorkflow.objects.select_related('customer').all()
+    if client is not None:
+        queryset = queryset.filter(customer=client)
+    if actor is None or is_global_manager(actor):
+        return queryset
+    # Internal RPA workflows are staff-only and must not be exposed in
+    # customer/manager work-item selection lists.
+    queryset = queryset.filter(managed_internally=False)
+    if is_manager(actor):
+        return queryset.filter(
+            Q(customer__user=actor)
+            | Q(customer__workload_items__tenant=actor),
+        ).distinct()
+    return queryset.filter(customer__user=actor)
+
+
 class StyledModelForm(forms.ModelForm):
     """Apply Bootstrap classes without changing the platform's base template."""
 
@@ -152,6 +177,7 @@ class WorkItemForm(StyledModelForm):
     def __init__(self, *args, **kwargs):
         actor = kwargs.pop('actor', None)
         super().__init__(*args, **kwargs)
+        self._actor = actor
         self.fields['assignee'].queryset = _scoped_users(actor)
         self.fields['assignee'].required = False
         self.fields['team'].queryset = _scoped_active_teams(actor)
@@ -165,6 +191,16 @@ class WorkItemForm(StyledModelForm):
         self.fields['estimated_hours'].widget.attrs.update({'min': '0', 'step': '0.25'})
         self.fields['actual_hours'].widget.attrs.update({'min': '0', 'step': '0.25'})
 
+        initial_client = getattr(self.instance, 'client', None)
+        if self.is_bound and self.data.get('client'):
+            from crm.models import Customer
+
+            initial_client = Customer.objects.filter(pk=self.data.get('client')).first()
+        self.fields['automation_workflow'].queryset = _scoped_automation_workflows(
+            actor,
+            client=initial_client,
+        )
+
     def clean(self):
         cleaned = super().clean()
         team = cleaned.get('team')
@@ -176,6 +212,16 @@ class WorkItemForm(StyledModelForm):
                 raise forms.ValidationError(
                     'The selected employee is not a member of this workspace team.',
                 )
+        client = cleaned.get('client')
+        workflow = cleaned.get('automation_workflow')
+        if workflow is not None and client is None:
+            raise forms.ValidationError(
+                {'automation_workflow': 'Select a client before choosing an automation workflow.'},
+            )
+        if workflow is not None and client is not None and workflow.customer_id != client.pk:
+            raise forms.ValidationError(
+                {'automation_workflow': 'The selected workflow belongs to a different client.'},
+            )
         return cleaned
 
 

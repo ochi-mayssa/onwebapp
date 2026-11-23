@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}Internal RPA{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'automation:internal_dashboard' %}">Overview</a>
+    <a class="btn btn-outline-primary btn-sm" href="{% url 'automation:internal_workflow_create' %}">New workflow</a>
+    <a class="btn btn-outline-primary btn-sm" href="{% url 'automation:internal_execution_list' %}">Executions</a>
+    <a class="btn btn-outline-primary btn-sm" href="{% url 'automation:internal_execution_create' %}">Run workflow</a>
+    <a class="btn btn-outline-dark btn-sm" href="{% url 'rpa_dashboard:rpa_dashboard' %}">Operations console</a>
+  </div>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+
+  {% block rpa_content %}{% endblock %}
+</div>
+{% endblock %}

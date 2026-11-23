@@ -1,10 +1,13 @@
 from django.contrib import admin
 
 from .models import (
+    ActionExecution,
+    AutomationArtifact,
     AutomationExecution,
     AutomationRequest,
     AutomationWorkflow,
     BillingEvent,
+    BrowserDomainAllowlist,
     ExecutionLog,
     IntegrationConnection,
     Plan,
@@ -23,14 +26,14 @@ class AutomationRequestAdmin(admin.ModelAdmin):
 
 @admin.register(AutomationWorkflow)
 class AutomationWorkflowAdmin(admin.ModelAdmin):
-    list_display = ('title', 'customer', 'status', 'trigger', 'created_at')
-    list_filter = ('status', 'trigger')
+    list_display = ('title', 'customer', 'status', 'trigger', 'managed_internally', 'created_at')
+    list_filter = ('status', 'trigger', 'managed_internally')
     search_fields = ('title', 'customer__name')
 
 
 @admin.register(WorkflowVersion)
 class WorkflowVersionAdmin(admin.ModelAdmin):
-    list_display = ('workflow', 'version_number', 'approved', 'created_at')
+    list_display = ('workflow', 'version_number', 'approved', 'approved_by', 'created_at')
     list_filter = ('approved',)
 
 
@@ -42,14 +45,48 @@ class IntegrationConnectionAdmin(admin.ModelAdmin):
 
 @admin.register(AutomationExecution)
 class AutomationExecutionAdmin(admin.ModelAdmin):
-    list_display = ('workflow', 'status', 'trigger', 'attempt_count', 'created_at')
-    list_filter = ('status', 'trigger')
+    list_display = (
+        'workflow', 'client', 'execution_context', 'workflow_version',
+        'status', 'trigger', 'operator', 'attempt_count', 'created_at',
+    )
+    list_filter = ('status', 'trigger', 'execution_context')
+
+
+@admin.register(ActionExecution)
+class ActionExecutionAdmin(admin.ModelAdmin):
+    """Read-mostly visibility into durable action outcomes."""
+
+    list_display = (
+        'execution', 'action_index', 'action_type', 'state', 'attempt',
+        'failure_classification', 'failure_code', 'updated_at',
+    )
+    list_filter = ('state', 'action_type', 'failure_classification')
+    search_fields = ('execution__execution_key', 'action_key', 'failure_code')
+    readonly_fields = ('idempotency_key', 'created_at', 'updated_at')
 
 
 @admin.register(ExecutionLog)
 class ExecutionLogAdmin(admin.ModelAdmin):
     list_display = ('execution', 'level', 'created_at')
     list_filter = ('level',)
+
+
+@admin.register(BrowserDomainAllowlist)
+class BrowserDomainAllowlistAdmin(admin.ModelAdmin):
+    list_display = ('hostname', 'customer', 'include_subdomains', 'is_active', 'updated_at')
+    list_filter = ('is_active', 'include_subdomains')
+    search_fields = ('hostname', 'customer__name', 'notes')
+    readonly_fields = ('created_at', 'updated_at')
+
+
+@admin.register(AutomationArtifact)
+class AutomationArtifactAdmin(admin.ModelAdmin):
+    list_display = ('id', 'execution', 'customer', 'kind', 'display_name', 'byte_size', 'created_at')
+    list_filter = ('kind',)
+    search_fields = ('display_name', 'execution__execution_key', 'customer__name')
+    # storage_key is an internal pointer; keep it out of editable admin forms.
+    exclude = ('storage_key',)
+    readonly_fields = ('created_at',)
 
 
 @admin.register(Plan)

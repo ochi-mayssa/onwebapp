@@ -1,0 +1,64 @@
+{% extends 'automation/internal/base.html' %}
+
+{% block rpa_content %}
+<div class="d-flex justify-content-between align-items-start gap-3 flex-wrap mb-4">
+  <div>
+    <h1 class="mb-1">{{ workflow.title }}</h1>
+    <p class="text-muted mb-0">
+      {{ workflow.customer.name }} &middot; {{ workflow.get_status_display }}
+      &middot; {{ workflow.get_trigger_display }}
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-secondary" href="{% url 'automation:internal_workflow_edit' workflow.pk %}">Edit</a>
+    <a class="btn btn-primary" href="{% url 'automation:internal_version_create' workflow.pk %}">New version</a>
+  </div>
+</div>
+
+<h2 class="h5">Versions</h2>
+{% if versions %}
+  <div class="list-group mb-5">
+    {% for version in versions %}
+      <div class="list-group-item">
+        <div class="d-flex justify-content-between gap-3 flex-wrap">
+          <div>
+            <strong>v{{ version.version_number }}</strong>
+            {% if version.approved %}
+              <span class="badge bg-success">Approved</span>
+            {% else %}
+              <span class="badge bg-warning text-dark">Unapproved</span>
+            {% endif %}
+            <div class="small text-muted">{{ version.change_log|default:'No change log' }}</div>
+          </div>
+          {% if not version.approved %}
+            <form method="post" action="{% url 'automation:internal_version_approve' version.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-success">Approve</button>
+            </form>
+          {% endif %}
+        </div>
+        <pre class="bg-light p-3 rounded mt-3 mb-0 small">{{ version.config|pprint }}</pre>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="text-muted">No versions yet.</p>
+{% endif %}
+
+<h2 class="h5">Recent internal executions</h2>
+{% if executions %}
+  <div class="list-group">
+    {% for execution in executions %}
+      <a class="list-group-item list-group-item-action" href="{% url 'automation:internal_execution_detail' execution.pk %}">
+        <strong>#{{ execution.pk }} &middot; {{ execution.get_status_display }}</strong>
+        <div class="small text-muted">
+          {% if execution.workflow_version %}v{{ execution.workflow_version.version_number }}{% endif %}
+          {% if execution.operator %} &middot; {{ execution.operator }}{% endif %}
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="text-muted">No internal executions yet.</p>
+{% endif %}
+{% endblock %}

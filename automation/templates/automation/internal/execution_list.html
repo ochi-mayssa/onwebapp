@@ -1,0 +1,64 @@
+{% extends 'automation/internal/base.html' %}
+
+{% block rpa_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <h1 class="h4 mb-0">Internal executions</h1>
+  <a class="btn btn-sm btn-outline-secondary" href="{% url 'rpa_dashboard:internal_execution_list' %}">Open operations console</a>
+</div>
+
+<form method="get" class="card border-0 shadow-sm rounded-4 p-3 mb-4">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-3">
+      <label class="form-label small mb-1" for="id_status">Status</label>
+      <select class="form-select form-select-sm" id="id_status" name="status">
+        <option value="">All</option>
+        {% for value, label in filter_choices.statuses %}
+          <option value="{{ value }}" {% if active_filters.status == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small mb-1" for="id_workflow">Workflow</label>
+      <select class="form-select form-select-sm" id="id_workflow" name="workflow">
+        <option value="">All</option>
+        {% for pk, title in filter_choices.workflows %}
+          <option value="{{ pk }}" {% if active_filters.workflow == pk|stringformat:'s' %}selected{% endif %}>{{ title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small mb-1" for="id_customer">Customer</label>
+      <select class="form-select form-select-sm" id="id_customer" name="customer">
+        <option value="">All</option>
+        {% for pk, name in filter_choices.customers %}
+          <option value="{{ pk }}" {% if active_filters.customer == pk|stringformat:'s' %}selected{% endif %}>{{ name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <button class="btn btn-sm btn-primary" type="submit">Apply filters</button>
+    </div>
+  </div>
+</form>
+
+{% if executions %}
+  <div class="list-group">
+    {% for execution in executions %}
+      <a class="list-group-item list-group-item-action" href="{% url 'automation:internal_execution_detail' execution.pk %}">
+        <div class="d-flex justify-content-between gap-3 flex-wrap">
+          <strong>#{{ execution.pk }} · {{ execution.get_status_display }}</strong>
+          <span class="text-muted">{{ execution.created_at }}</span>
+        </div>
+        <div class="small text-muted">
+          {{ execution.workflow.title }}
+          {% if execution.client %}&middot; {{ execution.client.name }}{% endif %}
+          {% if execution.workflow_version %}&middot; v{{ execution.workflow_version.version_number }}{% endif %}
+          {% if execution.operator %}&middot; {{ execution.operator }}{% endif %}
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="text-muted">No internal executions match the current filters.</p>
+{% endif %}
+{% endblock %}

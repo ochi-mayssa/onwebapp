@@ -1,0 +1,38 @@
+{% extends 'rpa_dashboard/operations_base.html' %}
+{% load i18n %}
+
+{% block page_title %}{% trans "Start Internal Execution" %}{% endblock %}
+{% block page_subtitle %}{% trans "Queue a real internal RPA execution with an approved workflow version." %}{% endblock %}
+
+{% block operations_content %}
+<div class="card border-0 shadow-sm rounded-4 p-4" style="max-width: 760px;">
+  <form method="post">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="alert alert-danger">
+        {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+      </div>
+    {% endif %}
+    {% for field in form %}
+      <div class="mb-3">
+        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+        {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+      </div>
+    {% endfor %}
+    <div class="mb-3">
+      <label class="form-label" for="id_idempotency_key">Idempotency key (optional)</label>
+      <input class="form-control" type="text" id="id_idempotency_key" name="idempotency_key" maxlength="128">
+      <div class="form-text">Reusing the same key returns the original execution instead of creating a duplicate.</div>
+    </div>
+    <button class="btn btn-primary" type="submit">Queue execution</button>
+    <a class="btn btn-outline-secondary" href="{% url 'rpa_dashboard:internal_execution_list' %}">Cancel</a>
+  </form>
+</div>
+
+<p class="small text-muted mt-3 mb-0">
+  Only staff-managed internal workflows with an approved version can be executed here.
+  Browser workflows additionally require a dedicated browser worker and are never dispatched inline.
+</p>
+{% endblock %}

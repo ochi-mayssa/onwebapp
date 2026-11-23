@@ -45,7 +45,7 @@ urlpatterns = [
     path('platform/', include('platform_app.urls', namespace='platform')),
     path('platform-monitoring/', include('platform_monitoring.urls', namespace='platform_monitoring')),
     path('operations/', include('operations.urls')),
-    path('rpa/', include('rpa_dashboard.urls')),
+    path('rpa/', include('rpa_dashboard.urls', namespace='rpa_dashboard')),
     path('crm/', include('crm.urls')),
     path('documents/', include('documents.urls', namespace='documents')),
     path('workload/', include('workload.urls', namespace='workload')),

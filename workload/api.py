@@ -107,6 +107,26 @@ def _scoped_projects(actor):
     return queryset.filter(client=actor)
 
 
+def _scoped_automation_workflows(actor, client=None):
+    """Automation workflows selectable for a work item."""
+    from automation.models import AutomationWorkflow
+
+    queryset = AutomationWorkflow.objects.select_related('customer').all()
+    if client is not None:
+        queryset = queryset.filter(customer=client)
+    if actor is None or is_global_manager(actor):
+        return queryset
+    # Internal RPA workflows are staff-only and must not be exposed in
+    # customer/manager work-item selection lists.
+    queryset = queryset.filter(managed_internally=False)
+    if is_manager(actor):
+        return queryset.filter(
+            Q(customer__user=actor)
+            | Q(customer__workload_items__tenant=actor),
+        ).distinct()
+    return queryset.filter(customer__user=actor)
+
+
 # --------------------------------------------------------------------------- #
 # Serializers
 # --------------------------------------------------------------------------- #
@@ -290,6 +310,20 @@ class WorkItemSerializer(serializers.ModelSerializer):
         self.fields['client'].queryset = _scoped_customers(actor)
         self.fields['project'].queryset = _scoped_projects(actor)
 
+        from crm.models import Customer
+
+        initial_client = getattr(self.instance, 'client', None)
+        raw_client = (self.initial_data or {}).get('client') if hasattr(self, 'initial_data') else None
+        if initial_client is None and raw_client:
+            try:
+                initial_client = Customer.objects.filter(pk=raw_client).first()
+            except (TypeError, ValueError):
+                initial_client = None
+        self.fields['automation_workflow'].queryset = _scoped_automation_workflows(
+            actor,
+            client=initial_client,
+        )
+
     def get_assignee_name(self, obj):
         if not obj.assignee_id:
             return None
@@ -310,6 +344,19 @@ class WorkItemSerializer(serializers.ModelSerializer):
                 raise ValidationError(
                     {'assignee': 'The employee is not a member of this workspace team.'},
                 )
+        client = attrs.get('client', getattr(self.instance, 'client', None))
+        workflow = attrs.get(
+            'automation_workflow',
+            getattr(self.instance, 'automation_workflow', None),
+        )
+        if workflow is not None and client is None:
+            raise ValidationError(
+                {'client': 'Select a client before choosing an automation workflow.'},
+            )
+        if workflow is not None and client is not None and workflow.customer_id != client.pk:
+            raise ValidationError(
+                {'automation_workflow': 'The selected workflow belongs to a different client.'},
+            )
         return attrs
 
 

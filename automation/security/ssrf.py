@@ -19,7 +19,7 @@ import ipaddress
 import logging
 import socket
 from dataclasses import dataclass
-from typing import Any, Mapping
+from typing import Any, Iterable, Mapping
 from urllib.parse import urljoin, urlsplit, urlunsplit
 
 import requests
@@ -32,6 +32,20 @@ DEFAULT_TIMEOUT_SECONDS = 10
 DEFAULT_MAX_RESPONSE_BYTES = 1_048_576
 MAX_REDIRECTS = 3
 ALLOWED_METHODS = {'GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD'}
+
+# Credentials must never follow a redirect to a different host. Requests may
+# have caller-defined auth headers (for example ``x-api-key``), so callers pass
+# those names explicitly in addition to this baseline set.
+_SENSITIVE_HEADERS = frozenset({
+    'authorization',
+    'proxy-authorization',
+    'cookie',
+    'x-api-key',
+    'x-auth-token',
+    'x-csrf-token',
+    'x-xsrf-token',
+    'idempotency-key',
+})
 
 _EXTRA_BLOCKED_NETWORKS = (
     ipaddress.ip_network('0.0.0.0/8'),
@@ -66,11 +80,25 @@ class OutboundRequestBlocked(ValueError):
 
 
 class OutboundRequestError(RuntimeError):
-    """The outbound request failed; ``retryable`` tells the engine if it may retry."""
+    """The outbound request failed.
 
-    def __init__(self, message: str, *, retryable: bool = True):
+    ``phase`` is ``pre_send`` only when no bytes could have reached the remote
+    server (for example a connect timeout). Everything else is ``post_send``
+    and must be treated as an uncertain external outcome unless the response
+    itself was received.
+    """
+
+    def __init__(self, message: str, *, retryable: bool = True, phase: str = 'post_send'):
         super().__init__(message)
         self.retryable = retryable
+        self.phase = 'pre_send' if phase == 'pre_send' else 'post_send'
+
+
+def _request_failure_phase(exc: Exception) -> str:
+    exceptions = requests.exceptions
+    if isinstance(exc, (exceptions.ConnectTimeout, exceptions.SSLError)):
+        return 'pre_send'
+    return 'post_send'
 
 
 @dataclass(frozen=True)
@@ -130,8 +158,57 @@ def _is_blocked_ip(value: str) -> bool:
     return any(ip in network for network in _EXTRA_BLOCKED_NETWORKS if network.version == ip.version)
 
 
+def normalise_hostname(hostname: str) -> str:
+    """Return a canonical ASCII hostname. IP literals are returned unchanged."""
+    value = str(hostname or '').strip().rstrip('.').lower()
+    if not value or len(value) > 253:
+        raise ValueError('Hostname is empty or too long.')
+    try:
+        ipaddress.ip_address(value)
+        return value
+    except ValueError:
+        pass
+    try:
+        ascii_value = value.encode('idna').decode('ascii')
+    except UnicodeError as exc:
+        raise ValueError('Hostname is not a valid internationalised domain.') from exc
+    if not ascii_value or len(ascii_value) > 253:
+        raise ValueError('Hostname is empty or too long.')
+    return ascii_value
+
+
+def normalise_header_name(value: str) -> str:
+    """Canonical lowercase HTTP header name for comparisons."""
+    name = str(value or '').strip().lower()
+    if not name or ':' in name or '\n' in name or '\r' in name:
+        raise ValueError('Header name is invalid.')
+    return name
+
+
+def _url_origin(url: str) -> tuple[str, str, int]:
+    parsed = urlsplit(url)
+    scheme = parsed.scheme.lower()
+    host = (parsed.hostname or '').lower()
+    try:
+        port = parsed.port or (443 if scheme == 'https' else 80)
+    except ValueError:
+        port = 0
+    return scheme, host, port
+
+
+def is_ip_literal(value: str) -> bool:
+    try:
+        ipaddress.ip_address(str(value).strip().rstrip('.'))
+        return True
+    except ValueError:
+        return False
+
+
 def _normalise_hostname(hostname: str) -> str:
-    return hostname.rstrip('.').lower()
+    try:
+        return normalise_hostname(hostname)
+    except ValueError as exc:
+        raise OutboundRequestBlocked('Outbound hostname is invalid.') from exc
 
 
 def _resolve_host(hostname: str, port: int) -> list[str]:
@@ -193,6 +270,75 @@ def validate_outbound_url(url: str, *, allow_private: bool | None = None) -> str
     return urlunsplit((scheme, parsed.netloc, parsed.path or '/', parsed.query, ''))
 
 
+def _allowlist_entries(allowed_domains: Iterable[Any]) -> list[tuple[str, bool]]:
+    """Normalise ``[(hostname, include_subdomains), ...]`` policy entries."""
+    entries: list[tuple[str, bool]] = []
+    for item in allowed_domains or ():
+        if isinstance(item, Mapping):
+            hostname = item.get('hostname')
+            include_subdomains = bool(item.get('include_subdomains', False))
+        elif isinstance(item, (tuple, list)) and len(item) == 2:
+            hostname, include_subdomains = item
+            include_subdomains = bool(include_subdomains)
+        else:
+            hostname = item
+            include_subdomains = False
+        try:
+            normalised = normalise_hostname(hostname)
+        except (TypeError, ValueError) as exc:
+            raise OutboundRequestBlocked('Client domain allowlist contains an invalid hostname.') from exc
+        # IP literals are never valid browser allowlist entries; a hostname is
+        # required so redirect and DNS checks remain meaningful.
+        if is_ip_literal(normalised):
+            raise OutboundRequestBlocked('Client domain allowlist cannot contain an IP address.')
+        entries.append((normalised, include_subdomains))
+    return entries
+
+
+def validate_browser_url(
+    url: str,
+    allowed_domains: Iterable[Any],
+    *,
+    allow_private: bool | None = None,
+) -> str:
+    """Validate a Playwright navigation/subresource URL against a client allowlist.
+
+    This reuses :func:`validate_outbound_url` for scheme, credential, port,
+    hostname and DNS checks. The allowlist is checked first so unauthorized
+    hostnames never trigger a DNS lookup. ``allowed_domains`` accepts model-like
+    mappings or ``(hostname, include_subdomains)`` tuples.
+    """
+    if not isinstance(url, str) or not url.strip():
+        raise OutboundRequestBlocked('Browser URL is required.')
+    if len(url) > 2048:
+        raise OutboundRequestBlocked('Browser URL is too long.')
+
+    parsed = urlsplit(url.strip())
+    scheme = parsed.scheme.lower()
+    if scheme not in {'http', 'https'}:
+        raise OutboundRequestBlocked('Only http and https browser URLs are allowed.')
+    if parsed.username or parsed.password:
+        raise OutboundRequestBlocked('Browser URLs must not embed credentials.')
+    if not parsed.hostname:
+        raise OutboundRequestBlocked('Browser URL must include a hostname.')
+
+    try:
+        hostname = normalise_hostname(parsed.hostname)
+    except ValueError as exc:
+        raise OutboundRequestBlocked('Browser URL hostname is invalid.') from exc
+
+    allowed = _allowlist_entries(allowed_domains)
+    matched = any(
+        hostname == entry or (include_subdomains and hostname.endswith(f'.{entry}'))
+        for entry, include_subdomains in allowed
+    )
+    if not matched:
+        raise OutboundRequestBlocked('Browser destination is not in the client allowlist.')
+
+    # The common validator performs DNS/private-address checks and normalisation.
+    return validate_outbound_url(url, allow_private=allow_private)
+
+
 def _timeout_seconds(value: float | None = None) -> float:
     configured = getattr(settings, 'AUTOMATION_OUTBOUND_TIMEOUT_SECONDS', DEFAULT_TIMEOUT_SECONDS)
     try:
@@ -216,8 +362,14 @@ def safe_http_request(
     body: str | bytes | None = None,
     timeout: float | None = None,
     max_redirects: int = MAX_REDIRECTS,
+    sensitive_headers: Iterable[str] | None = None,
 ) -> SafeHTTPResponse:
-    """Perform a bounded outbound request with SSRF validation on every hop."""
+    """Perform a bounded outbound request with SSRF validation on every hop.
+
+    ``sensitive_headers`` names additional headers that must be dropped when a
+    redirect changes host. This prevents credentials from leaking to a host a
+    legitimate endpoint redirects to.
+    """
     method = str(method or '').upper()
     if method not in ALLOWED_METHODS:
         raise OutboundRequestBlocked('HTTP method is not allowed.')
@@ -227,6 +379,12 @@ def safe_http_request(
     )
     request_timeout = _timeout_seconds(timeout)
     current_url = validate_outbound_url(url)
+    sensitive = set(_SENSITIVE_HEADERS)
+    for name in sensitive_headers or ():
+        try:
+            sensitive.add(normalise_header_name(name))
+        except ValueError:
+            continue
     request_kwargs: dict[str, Any] = {
         'headers': dict(headers or {}),
         'timeout': (min(5.0, request_timeout), request_timeout),
@@ -244,9 +402,11 @@ def safe_http_request(
         try:
             response = requests.request(method, current_url, **kwargs)
         except requests.exceptions.RequestException as exc:
+            phase = _request_failure_phase(exc)
             raise OutboundRequestError(
                 f'Outbound request failed ({exc.__class__.__name__}).',
-                retryable=True,
+                retryable=phase == 'pre_send',
+                phase=phase,
             ) from exc
 
         status = int(getattr(response, 'status_code', 0) or 0)
@@ -254,8 +414,19 @@ def safe_http_request(
         if status in {301, 302, 303, 307, 308} and location:
             if redirect_count >= max_redirects:
                 _close(response)
-                raise OutboundRequestError('Outbound request exceeded the redirect limit.', retryable=False)
+                raise OutboundRequestError(
+                    'Outbound request exceeded the redirect limit.',
+                    retryable=False, phase='post_send',
+                )
             next_url = urljoin(current_url, location)
+            if _url_origin(next_url) != _url_origin(current_url):
+                # Never forward credentials to a different origin, even when
+                # the redirect target passes SSRF validation.
+                request_kwargs['headers'] = {
+                    name: value
+                    for name, value in request_kwargs['headers'].items()
+                    if normalise_header_name(name) not in sensitive
+                }
             # Re-validate in the next loop iteration before connecting.
             current_url = next_url
             if status == 303 or (status in {301, 302} and method == 'POST'):
@@ -271,13 +442,19 @@ def safe_http_request(
             for chunk in response.iter_content(8192):
                 total_bytes += len(chunk)
                 if total_bytes > max_response_bytes:
-                    raise OutboundRequestError('Outbound response exceeded the size limit.', retryable=False)
+                    raise OutboundRequestError(
+                        'Outbound response exceeded the size limit.',
+                        retryable=False, phase='post_send',
+                    )
                 chunks.append(chunk)
             raw_body = b''.join(chunks)
         except (AttributeError, TypeError):
             raw_body = getattr(response, 'content', b'') or b''
             if len(raw_body) > max_response_bytes:
-                raise OutboundRequestError('Outbound response exceeded the size limit.', retryable=False)
+                raise OutboundRequestError(
+                    'Outbound response exceeded the size limit.',
+                    retryable=False, phase='post_send',
+                )
         finally:
             _close(response)
 
@@ -294,7 +471,10 @@ def safe_http_request(
             body=raw_body,
         )
 
-    raise OutboundRequestError('Outbound request exceeded the redirect limit.', retryable=False)
+    raise OutboundRequestError(
+        'Outbound request exceeded the redirect limit.',
+        retryable=False, phase='post_send',
+    )
 
 
 def _close(response: Any) -> None:

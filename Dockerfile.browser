@@ -1,0 +1,28 @@
+# Dedicated Playwright/Celery worker image.
+# Build and deploy this only in the browser-worker service. The web image must
+# not run browser jobs. No browser debugging port is exposed.
+FROM python:3.12-bookworm
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    DEBIAN_FRONTEND=noninteractive \
+    AUTOMATION_BROWSER_WORKER=True \
+    AUTOMATION_EXECUTION_MODE=celery \
+    AUTOMATION_BROWSER_QUEUE=browser
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt \
+    && python -m playwright install --with-deps chromium
+
+RUN useradd --create-home --uid 10001 appuser
+COPY --chown=appuser:appuser . .
+
+USER appuser
+
+# One browser execution per child process at a time. Celery recycles children
+# to bound memory growth. The queue must match AUTOMATION_BROWSER_QUEUE.
+# Time limits must exceed AUTOMATION_EXECUTION_TIMEOUT_SECONDS so the engine can
+# persist its own timeout state before Celery kills the child.
+CMD ["sh", "-c", "celery -A websity_project worker --queue=${AUTOMATION_BROWSER_QUEUE:-browser} --hostname=browser@%h --concurrency=1 --max-tasks-per-child=20 --soft-time-limit=840 --time-limit=900 --loglevel=info"]

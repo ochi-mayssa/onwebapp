@@ -1,950 +1,251 @@
-{% extends "base.html" %}
-{% load static i18n %}
+{% extends 'rpa_dashboard/operations_base.html' %}
+{% load i18n %}
 
-{% block title %}{% trans "Automation Center" %} | OnWebApp{% endblock %}
+{% block page_title %}{% trans "Internal RPA Operations" %}{% endblock %}
+{% block page_subtitle %}{% trans "Live status from real internal automation executions." %}{% endblock %}
 
-{% block breadcrumb %}
-<li class="breadcrumb-item active">Automation</li>
-{% endblock %}
+{% block operations_content %}
 
-{% block page_title %}{% trans "RPA Control Center" %}{% endblock %}
+{% if active_filters.invalid_dates %}
+<div class="alert alert-warning small">One or more date filters were invalid and were ignored. Use YYYY-MM-DD.</div>
+{% endif %}
 
-{% block page_subtitle %}
-{% trans "Deploy and monitor robotic process automation workflows with industrial reliability." %}
-{% endblock %}
-
-{% block dashboard_content %}
-<form style="display:none;">
-    {% csrf_token %}
+<form method="get" class="card border-0 shadow-sm rounded-4 mb-4">
+  <div class="card-body">
+    <div class="row g-3 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label small mb-1" for="id_status">Status</label>
+        <select class="form-select form-select-sm" id="id_status" name="status">
+          <option value="">All statuses</option>
+          {% for value, label in filter_choices.statuses %}
+            <option value="{{ value }}" {% if active_filters.status == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small mb-1" for="id_workflow">Workflow</label>
+        <select class="form-select form-select-sm" id="id_workflow" name="workflow">
+          <option value="">All workflows</option>
+          {% for pk, title in filter_choices.workflows %}
+            <option value="{{ pk }}" {% if active_filters.workflow == pk|stringformat:'s' %}selected{% endif %}>{{ title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small mb-1" for="id_customer">Customer</label>
+        <select class="form-select form-select-sm" id="id_customer" name="customer">
+          <option value="">All customers</option>
+          {% for pk, name in filter_choices.customers %}
+            <option value="{{ pk }}" {% if active_filters.customer == pk|stringformat:'s' %}selected{% endif %}>{{ name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small mb-1" for="id_operator">Operator</label>
+        <select class="form-select form-select-sm" id="id_operator" name="operator">
+          <option value="">All operators</option>
+          {% for pk, username in filter_choices.operators %}
+            <option value="{{ pk }}" {% if active_filters.operator == pk|stringformat:'s' %}selected{% endif %}>{{ username }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small mb-1" for="id_date_from">Created from</label>
+        <input class="form-control form-control-sm" type="date" id="id_date_from" name="date_from" value="{{ active_filters.date_from }}">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small mb-1" for="id_date_to">Created to</label>
+        <input class="form-control form-control-sm" type="date" id="id_date_to" name="date_to" value="{{ active_filters.date_to }}">
+      </div>
+      <div class="col-md-6 d-flex gap-2">
+        <button class="btn btn-sm btn-primary" type="submit">Apply filters</button>
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'rpa_dashboard:rpa_dashboard' %}">Clear</a>
+      </div>
+    </div>
+  </div>
 </form>
-<div class="d-flex gap-2">
-    <div class="badge bg-success-subtle text-success d-flex align-items-center px-3 rounded-pill">
-        <span class="me-2">{{ total_workflows }} Total Workflows</span>
-    </div>
 
-    {% if failing_workflows > 0 %}
-    <div class="badge bg-danger-subtle text-danger d-flex align-items-center px-3 rounded-pill">
-        <span class="me-2">{{ failing_workflows }} Failing</span>
+<h2 class="h6 text-uppercase text-muted mb-3">Key figures</h2>
+<div class="row g-3 mb-5">
+  <div class="col-6 col-lg-3">
+    <div class="card border-0 shadow-sm rounded-4 h-100"><div class="card-body">
+      <div class="text-muted small">Internal workflows</div>
+      <div class="fs-3 fw-bold">{{ internal_workflow_count }}</div>
+      <div class="small text-muted">Staff-managed only</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card border-0 shadow-sm rounded-4 h-100"><div class="card-body">
+      <div class="text-muted small">Total executions</div>
+      <div class="fs-3 fw-bold">{{ metrics.total_executions }}</div>
+      <div class="small text-muted">Matching current filters</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card border-0 shadow-sm rounded-4 h-100"><div class="card-body">
+      <div class="text-muted small">Success rate</div>
+      <div class="fs-3 fw-bold">{{ metrics.success_rate }}%</div>
+      <div class="small text-muted">Succeeded / decided runs</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card border-0 shadow-sm rounded-4 h-100"><div class="card-body">
+      <div class="text-muted small">Running</div>
+      <div class="fs-3 fw-bold">{{ metrics.running_executions }}</div>
+      <div class="small text-muted">In progress now</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card border-0 shadow-sm rounded-4 h-100"><div class="card-body">
+      <div class="text-muted small">Successful</div>
+      <div class="fs-3 fw-bold text-success">{{ metrics.successful_executions }}</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card border-0 shadow-sm rounded-4 h-100"><div class="card-body">
+      <div class="text-muted small">Failed</div>
+      <div class="fs-3 fw-bold text-danger">{{ metrics.failed_executions }}</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card border-0 shadow-sm rounded-4 h-100"><div class="card-body">
+      <div class="text-muted small">Pending / queued</div>
+      <div class="fs-3 fw-bold text-warning">{{ metrics.pending_executions }}</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card border-0 shadow-sm rounded-4 h-100"><div class="card-body">
+      <div class="text-muted small">Timed out</div>
+      <div class="fs-3 fw-bold text-danger">{{ metrics.timed_out_executions }}</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card border-0 shadow-sm rounded-4 h-100"><div class="card-body">
+      <div class="text-muted small">Needs review</div>
+      <div class="fs-3 fw-bold text-warning">{{ metrics.needs_review_executions }}</div>
+      <div class="small text-muted">External outcome unknown</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card border-0 shadow-sm rounded-4 h-100"><div class="card-body">
+      <div class="text-muted small">Stuck / no heartbeat</div>
+      <div class="fs-3 fw-bold text-warning">{{ metrics.stuck_executions }}</div>
+      <div class="small text-muted">Run `requeue_stale_executions --dry-run`</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card border-0 shadow-sm rounded-4 h-100"><div class="card-body">
+      <div class="text-muted small">Dispatch failed</div>
+      <div class="fs-3 fw-bold text-warning">{{ metrics.dispatch_failed_executions }}</div>
+      <div class="small text-muted">Queued but broker publish failed</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card border-0 shadow-sm rounded-4 h-100"><div class="card-body">
+      <div class="text-muted small">Needs attention</div>
+      <div class="fs-3 fw-bold text-danger">{{ metrics.attention_executions }}</div>
+      <div class="small text-muted">Failures, timeouts, stuck, undelivered</div>
+    </div></div>
+  </div>
+</div>
+
+<div class="row g-4 mb-5">
+  <section class="col-lg-7">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2 class="h5 mb-0">Recent execution activity</h2>
+      <a class="btn btn-sm btn-outline-secondary" href="{% url 'rpa_dashboard:internal_execution_list' %}">View all</a>
     </div>
+    {% if recent_executions %}
+    <div class="table-responsive">
+      <table class="table table-sm align-middle mb-0">
+        <thead><tr><th>ID</th><th>Workflow</th><th>Status</th><th>Customer</th><th>Created</th></tr></thead>
+        <tbody>
+        {% for execution in recent_executions %}
+          <tr>
+            <td><a href="{% url 'rpa_dashboard:internal_execution_detail' execution.pk %}">#{{ execution.pk }}</a></td>
+            <td>{{ execution.workflow.title }}</td>
+            <td><span class="badge bg-secondary">{{ execution.get_status_display }}</span></td>
+            <td>{{ execution.client.name|default:'—' }}</td>
+            <td class="small text-muted">{{ execution.created_at }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <p class="text-muted mb-0">No internal executions match the current filters.</p>
     {% endif %}
+  </section>
+
+  <section class="col-lg-5">
+    <h2 class="h5 mb-3">Failures requiring attention</h2>
+    {% if recent_failures %}
+      <div class="list-group">
+        {% for execution in recent_failures %}
+          <a class="list-group-item list-group-item-action" href="{% url 'rpa_dashboard:internal_execution_detail' execution.pk %}">
+            <div class="d-flex justify-content-between gap-2">
+              <strong>#{{ execution.pk }} · {{ execution.workflow.title }}</strong>
+              <span class="badge bg-danger-subtle text-danger">{{ execution.get_status_display }}</span>
+            </div>
+            <div class="small text-muted">
+              {% if execution.failure_code %}{{ execution.failure_code }}{% else %}No failure code{% endif %}
+              · {{ execution.created_at }}
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-muted mb-0">No recent failures in the selected range.</p>
+    {% endif %}
+
+    <h2 class="h6 text-uppercase text-muted mt-4 mb-2">External actions needing review</h2>
+    {% if recent_needs_review %}
+      <div class="list-group">
+        {% for execution in recent_needs_review %}
+          <a class="list-group-item list-group-item-action" href="{% url 'rpa_dashboard:internal_execution_detail' execution.pk %}">
+            <div class="d-flex justify-content-between gap-2">
+              <strong>#{{ execution.pk }} · {{ execution.workflow.title }}</strong>
+              <span class="badge bg-warning text-dark">Unknown outcome</span>
+            </div>
+            <div class="small text-muted">{{ execution.failure_code|default:'action_outcome_unknown' }} · {{ execution.created_at }}</div>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-muted mb-0">No external actions need review in the selected range.</p>
+    {% endif %}
+
+    <h2 class="h6 text-uppercase text-muted mt-4 mb-2">Stuck executions</h2>
+    {% if recent_stuck %}
+      <div class="list-group">
+        {% for execution in recent_stuck %}
+          <a class="list-group-item list-group-item-action" href="{% url 'rpa_dashboard:internal_execution_detail' execution.pk %}">
+            <div class="d-flex justify-content-between gap-2">
+              <strong>#{{ execution.pk }} · {{ execution.workflow.title }}</strong>
+              <span class="badge bg-warning text-dark">No heartbeat</span>
+            </div>
+            <div class="small text-muted">
+              Last heartbeat: {{ execution.last_heartbeat_at|default:execution.started_at|default:'unknown' }}
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-muted mb-0">No stuck executions in the selected range.</p>
+    {% endif %}
+  </section>
 </div>
 
-
-<!-- Filters & Search -->
-<div class="card mb-5">
-    <div class="card-body p-4">
-
-        <form method="get" class="row g-3">
-
-            <div class="col-md-6">
-                <div class="input-group">
-
-                    <span class="input-group-text bg-transparent border-end-0 border-slate-200">
-                        <i
-                            data-lucide="search"
-                            style="width:16px; color:var(--slate-400);">
-                        </i>
-                    </span>
-
-                    <input
-                        type="text"
-                        name="search"
-                        class="form-control border-start-0 border-slate-200"
-                        placeholder="Search by Workflow ID or Title..."
-                        value="{{ search_query }}"
-                    >
-
-                </div>
-            </div>
-
-
-            <div class="col-md-4">
-
-                <select
-                    name="status"
-                    class="form-select border-slate-200"
-                >
-
-                    <option value="">All Statuses</option>
-
-                    <option value="READY"
-                        {% if status_filter == 'READY' %}selected{% endif %}>
-                        Ready
-                    </option>
-
-                    <option value="FAIL"
-                        {% if status_filter == 'FAIL' %}selected{% endif %}>
-                        Failing
-                    </option>
-
-                    <option value="SIMULATION"
-                        {% if status_filter == 'SIMULATION' %}selected{% endif %}>
-                        Simulation
-                    </option>
-
-                    <option value="DISABLED"
-                        {% if status_filter == 'DISABLED' %}selected{% endif %}>
-                        Disabled
-                    </option>
-
-                </select>
-
-            </div>
-
-
-            <div class="col-md-2">
-
-                <button
-                    type="submit"
-                    class="btn btn-primary w-100"
-                >
-
-                    <i
-                        data-lucide="filter"
-                        style="width:16px;">
-                    </i>
-
-                    <span>Apply</span>
-
-                </button>
-
-            </div>
-
-        </form>
-
-    </div>
-</div>
-
-
-<!-- Workflow Grid -->
-<div class="row g-4">
-
-    {% for wf in workflows %}
-
-    <div class="col-md-6 col-lg-4">
-
-        <div class="card h-100 overflow-hidden">
-
-            <div class="card-body p-4">
-
-
-                <!-- Header -->
-                <div class="d-flex justify-content-between align-items-start mb-3">
-
-                    <div class="p-2 rounded-3 bg-slate-100 text-slate-600">
-                        <i
-                            data-lucide="cpu"
-                            style="width:20px;">
-                        </i>
-                    </div>
-
-
-                    <span
-                        id="status-{{ wf.wf_id }}"
-                        class="badge
-                        {% if wf.status == 'READY' %}
-                            bg-success-subtle text-success
-                        {% elif wf.status == 'FAIL' %}
-                            bg-danger-subtle text-danger
-                        {% else %}
-                            bg-slate-100 text-slate-600
-                        {% endif %}"
-                    >
-                        {{ wf.get_status_display }}
-                    </span>
-
-                </div>
-
-
-                <!-- Workflow -->
-                <h6 class="fw-bold text-slate-900 mb-1">
-                    {{ wf.wf_id }}
-                </h6>
-
-                <p
-                    class="text-muted small mb-4"
-                    style="min-height:40px;"
-                >
-                    {{ wf.title }}
-                </p>
-
-
-                <!-- Execution Progress -->
-                <div class="mb-4">
-
-                    <div class="d-flex justify-content-between mb-2">
-
-                        <span class="text-muted small fw-600">
-                            Execution Progress
-                        </span>
-
-                        <span
-                            class="text-slate-900 small fw-bold"
-                            id="progress-text-{{ wf.wf_id }}"
-                        >
-                            {{ wf.execution_progress|default:0 }}%
-                        </span>
-
-                    </div>
-
-
-                    <div
-                        class="progress"
-                        style="
-                            height:6px;
-                            background-color:var(--slate-100);
-                        "
-                    >
-
-                        <div
-                            class="progress-bar"
-                            id="progress-{{ wf.wf_id }}"
-                            role="progressbar"
-                            aria-valuemin="0"
-                            aria-valuemax="100"
-                            aria-valuenow="{{ wf.execution_progress|default:0 }}"
-                            style="
-                                width:{{ wf.execution_progress|default:0 }}%;
-                                background-color:var(--primary);
-                                transition:width 0.35s ease;
-                            "
-                        ></div>
-
-                    </div>
-
-                </div>
-
-
-                <!-- Statistics -->
-                <div class="d-flex justify-content-between p-3 rounded-3 bg-slate-50 border border-slate-100">
-
-                    <div class="text-center">
-
-                        <div class="small text-muted mb-1">
-                            Total Runs
-                        </div>
-
-                        <div class="fw-bold text-slate-900">
-                            {{ wf.total_runs|default:0 }}
-                        </div>
-
-                    </div>
-
-
-                    <div class="text-center">
-
-                        <div class="small text-muted mb-1">
-                            Pass Rate
-                        </div>
-
-                        <div class="fw-bold text-slate-900">
-                            {{ wf.pass_rate|default:0 }}%
-                        </div>
-
-                    </div>
-
-
-                    <div class="text-center">
-
-                        <div class="small text-muted mb-1">
-                            Last Run
-                        </div>
-
-                        <div class="fw-bold text-slate-900">
-                            {{ wf.last_run_at|date:"M d"|default:"N/A" }}
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-
-            <!-- Buttons -->
-            <div class="card-footer bg-white p-4 border-top-0 d-flex gap-2">
-
-                <a
-                    href="{% url 'workflow_detail' wf.wf_id %}"
-                    class="btn btn-outline-secondary btn-sm flex-grow-1"
-                >
-
-                    <i
-                        data-lucide="eye"
-                        style="width:14px;">
-                    </i>
-
-                    <span>Logs</span>
-
-                </a>
-
-
-                <button
-                    type="button"
-                    class="btn btn-primary btn-sm flex-grow-1 trigger-btn"
-                    data-id="{{ wf.wf_id }}"
-                >
-
-                    <i
-                        data-lucide="play"
-                        style="width:14px;">
-                    </i>
-
-                    <span>Execute</span>
-
-                </button>
-
-            </div>
-
-        </div>
-
-    </div>
-
-
-    {% empty %}
-
-    <div class="col-12 text-center py-5">
-
-        <div class="bg-slate-50 d-inline-flex p-5 rounded-circle mb-4">
-
-            <i
-                data-lucide="bot"
-                class="text-slate-300"
-                style="width:64px; height:64px;">
-            </i>
-
-        </div>
-
-        <h5 class="text-slate-900 fw-bold">
-            No Workflows Configured
-        </h5>
-
-        <p class="text-muted mb-4">
-            Start by creating an RPA script or use our templates.
-        </p>
-
-    </div>
-
-    {% endfor %}
-
-</div>
-
-
-<!-- Toast -->
-<div class="toast-container position-fixed bottom-0 end-0 p-4">
-
-    <div
-        id="automationToast"
-        class="toast border-0 shadow-lg rounded-4"
-        role="alert"
-        aria-live="assertive"
-        aria-atomic="true"
-    >
-
-        <div class="toast-body p-4 d-flex align-items-center gap-3 bg-slate-900 text-white rounded-4">
-
-            <div
-                id="toastIcon"
-                class="p-2 rounded-circle bg-white bg-opacity-10 text-white"
-            >
-                <i
-                    data-lucide="info"
-                    style="width:20px;">
-                </i>
-            </div>
-
-
-            <div>
-
-                <h6
-                    id="toastTitle"
-                    class="fw-bold mb-1"
-                >
-                    Process Started
-                </h6>
-
-                <p
-                    id="toastBody"
-                    class="small mb-0 opacity-75"
-                >
-                    Executing workflow...
-                </p>
-
-            </div>
-
-
-            <button
-                type="button"
-                class="btn-close btn-close-white ms-auto"
-                data-bs-dismiss="toast"
-            ></button>
-
-        </div>
-
-    </div>
-
-</div>
-
-
-<script>
-
-
-/* =========================================================
-   CSRF
-========================================================= */
-
-function getCsrfToken() {
-    const input = document.querySelector(
-        'input[name="csrfmiddlewaretoken"]'
-    );
-
-    if (!input) {
-        console.error('CSRF token input not found.');
-        return '';
-    }
-
-    return input.value;
-}
-
-
-/* =========================================================
-   PROGRESS
-========================================================= */
-
-function setWorkflowProgress(wfId, value) {
-
-    const progressBar =
-        document.getElementById(`progress-${wfId}`);
-
-    const progressText =
-        document.getElementById(`progress-text-${wfId}`);
-
-
-    if (!progressBar || !progressText) {
-        return;
-    }
-
-
-    value = Number(value);
-
-    if (isNaN(value)) {
-        value = 0;
-    }
-
-    value = Math.max(0, Math.min(100, value));
-
-
-    progressBar.style.width =
-        `${value}%`;
-
-    progressBar.setAttribute(
-        'aria-valuenow',
-        value
-    );
-
-    progressText.innerText =
-        `${Math.round(value)}%`;
-}
-
-
-/* =========================================================
-   TOAST
-========================================================= */
-
-function showToast(title, message, type = 'info') {
-
-    const toastEl =
-        document.getElementById('automationToast');
-
-    const titleEl =
-        document.getElementById('toastTitle');
-
-    const bodyEl =
-        document.getElementById('toastBody');
-
-    const iconEl =
-        document.getElementById('toastIcon');
-
-
-    if (!toastEl) {
-        return;
-    }
-
-
-    titleEl.innerText = title;
-    bodyEl.innerText = message;
-
-
-    if (type === 'success') {
-
-        iconEl.innerHTML =
-            '<i data-lucide="check-circle"></i>';
-
-        iconEl.className =
-            'p-2 rounded-circle bg-success text-white';
-
-    }
-
-    else if (type === 'danger') {
-
-        iconEl.innerHTML =
-            '<i data-lucide="alert-circle"></i>';
-
-        iconEl.className =
-            'p-2 rounded-circle bg-danger text-white';
-
-    }
-
-    else {
-
-        iconEl.innerHTML =
-            '<i data-lucide="info"></i>';
-
-        iconEl.className =
-            'p-2 rounded-circle bg-primary text-white';
-
-    }
-
-
-    if (typeof lucide !== 'undefined') {
-        lucide.createIcons();
-    }
-
-
-    if (typeof bootstrap !== 'undefined') {
-
-        const toast =
-            bootstrap.Toast.getOrCreateInstance(toastEl);
-
-        toast.show();
-    }
-}
-
-
-/* =========================================================
-   EXECUTE WORKFLOW
-========================================================= */
-
-async function runWorkflow(wfId, btn) {
-
-    const originalContent =
-        btn.innerHTML;
-
-    const progressBar =
-        document.getElementById(`progress-${wfId}`);
-
-    const statusBadge =
-        document.getElementById(`status-${wfId}`);
-
-
-    let currentProgress = 0;
-    let progressTimer = null;
-
-
-    try {
-
-        /* -------------------------------
-           Button loading
-        -------------------------------- */
-
-        btn.disabled = true;
-
-        btn.innerHTML = `
-            <span
-                class="spinner-border spinner-border-sm"
-                role="status">
-            </span>
-            <span class="ms-1">Running...</span>
-        `;
-
-
-        /* -------------------------------
-           Running status
-        -------------------------------- */
-
-        if (statusBadge) {
-
-            statusBadge.innerText = 'Running';
-
-            statusBadge.className =
-                'badge bg-primary-subtle text-primary';
-        }
-
-
-        /* -------------------------------
-           Reset visual error
-        -------------------------------- */
-
-        if (progressBar) {
-            progressBar.classList.remove('bg-danger');
-        }
-
-
-        /* -------------------------------
-           Start progress
-        -------------------------------- */
-
-        currentProgress = 5;
-
-        setWorkflowProgress(
-            wfId,
-            currentProgress
-        );
-
-
-        showToast(
-            'Process Started',
-            `Workflow ${wfId} is running...`,
-            'info'
-        );
-
-
-        /* -------------------------------
-           Smooth progress animation
-        -------------------------------- */
-
-        progressTimer = setInterval(function () {
-
-            if (currentProgress >= 90) {
-                return;
-            }
-
-
-            if (currentProgress < 30) {
-
-                currentProgress += 5;
-
-            }
-
-            else if (currentProgress < 60) {
-
-                currentProgress += 3;
-
-            }
-
-            else if (currentProgress < 80) {
-
-                currentProgress += 2;
-
-            }
-
-            else {
-
-                currentProgress += 1;
-
-            }
-
-
-            if (currentProgress > 90) {
-                currentProgress = 90;
-            }
-
-
-            setWorkflowProgress(
-                wfId,
-                currentProgress
-            );
-
-        }, 350);
-
-
-        /* -------------------------------
-           Start backend workflow
-
-           IMPORTANT:
-           start_workflow_run executes the
-           workflow itself.
-
-           We DO NOT execute every step
-           again from JavaScript.
-        -------------------------------- */
-
-        const response = await fetch(
-
-            `/rpa/workflow/${encodeURIComponent(wfId)}/start/`,
-
-            {
-                method: 'POST',
-
-               headers: {
-      'X-CSRFToken': getCsrfToken(),
-      'X-Requested-With': 'XMLHttpRequest',
-       'Accept': 'application/json'
-            },
-
-                credentials: 'same-origin'
-            }
-
-        );
-
-
-        /* -------------------------------
-           Read response
-        -------------------------------- */
-
-        const contentType =
-            response.headers.get('content-type') || '';
-
-
-        if (!contentType.includes('application/json')) {
-
-            const rawText =
-                await response.text();
-
-            throw new Error(
-                `Server returned HTTP ${response.status} instead of JSON.`
-            );
-        }
-
-
-        const data =
-            await response.json();
-
-
-        /* -------------------------------
-           Stop animation
-        -------------------------------- */
-
-        if (progressTimer) {
-
-            clearInterval(progressTimer);
-
-            progressTimer = null;
-        }
-
-
-        /* -------------------------------
-           HTTP error
-        -------------------------------- */
-
-        if (!response.ok) {
-
-            throw new Error(
-                data.message ||
-                `Server returned HTTP ${response.status}.`
-            );
-        }
-
-
-        /* -------------------------------
-           Workflow error
-        -------------------------------- */
-
-        if (data.status !== 'success') {
-
-            throw new Error(
-                data.message ||
-                'Workflow execution failed.'
-            );
-        }
-
-
-        /* -------------------------------
-           SUCCESS -> 100%
-        -------------------------------- */
-
-        currentProgress = 100;
-
-        setWorkflowProgress(
-            wfId,
-            100
-        );
-
-
-        /* -------------------------------
-           Ready status
-        -------------------------------- */
-
-        if (statusBadge) {
-
-            statusBadge.innerText =
-                'Ready';
-
-            statusBadge.className =
-                'badge bg-success-subtle text-success';
-        }
-
-
-        /* -------------------------------
-           Completed button
-        -------------------------------- */
-
-        btn.innerHTML = `
-            <i
-                data-lucide="check-circle"
-                style="width:14px;">
-            </i>
-
-            <span>Completed</span>
-        `;
-
-
-        if (typeof lucide !== 'undefined') {
-            lucide.createIcons();
-        }
-
-
-        showToast(
-            'Execution Success',
-            `Workflow ${wfId} completed successfully.`,
-            'success'
-        );
-
-
-        /*
-        IMPORTANT:
-        Do not immediately reload.
-
-        Keep 100% visible first.
-        */
-
-        await new Promise(function (resolve) {
-
-            setTimeout(
-                resolve,
-                1800
-            );
-
-        });
-
-
-        /*
-        Now reload so Total Runs,
-        Pass Rate and Last Run are
-        refreshed from Django.
-        */
-
-        window.location.reload();
-
-
-    }
-
-    catch (error) {
-
-        /* -------------------------------
-           Stop timer
-        -------------------------------- */
-
-        if (progressTimer) {
-
-            clearInterval(progressTimer);
-
-            progressTimer = null;
-        }
-
-
-        console.error(
-            'Workflow execution error:',
-            error
-        );
-
-
-        /*
-        IMPORTANT:
-        Never return progress to 0 here.
-        */
-
-        if (progressBar) {
-            progressBar.classList.add('bg-danger');
-        }
-
-
-        /* -------------------------------
-           Failure status
-        -------------------------------- */
-
-        if (statusBadge) {
-
-            statusBadge.innerText =
-                'Failing';
-
-            statusBadge.className =
-                'badge bg-danger-subtle text-danger';
-        }
-
-
-        /* -------------------------------
-           Restore Execute button
-        -------------------------------- */
-
-        btn.innerHTML =
-            originalContent;
-
-        btn.disabled =
-            false;
-
-
-        if (typeof lucide !== 'undefined') {
-            lucide.createIcons();
-        }
-
-
-        showToast(
-            'Execution Error',
-            error.message ||
-            'Workflow execution failed.',
-            'danger'
-        );
-    }
-}
-
-
-/* =========================================================
-   BUTTON EVENTS
-========================================================= */
-
-document.addEventListener(
-    'DOMContentLoaded',
-    function () {
-
-        if (typeof lucide !== 'undefined') {
-            lucide.createIcons();
-        }
-
-
-        const buttons =
-            document.querySelectorAll('.trigger-btn');
-
-
-        buttons.forEach(function (btn) {
-
-            btn.addEventListener(
-                'click',
-                function () {
-
-                    if (this.disabled) {
-                        return;
-                    }
-
-
-                    const wfId =
-                        this.dataset.id;
-
-
-                    if (!wfId) {
-
-                        showToast(
-                            'Execution Error',
-                            'Workflow ID is missing.',
-                            'danger'
-                        );
-
-                        return;
-                    }
-
-
-                    runWorkflow(
-                        wfId,
-                        this
-                    );
-                }
-            );
-
-        });
-
-    }
-);
-
-</script>
+<section class="card border-0 shadow-sm rounded-4">
+  <div class="card-body">
+    <h2 class="h5">Data separation</h2>
+    <p class="small text-muted mb-2">
+      Customer-facing automation executions are never included in these figures.
+      Historical simulated records are preserved separately:
+      {{ legacy_workflow_count }} simulated workflow(s), {{ legacy_run_count }} simulated run(s).
+    </p>
+    <a class="btn btn-sm btn-outline-secondary" href="{% url 'rpa_dashboard:legacy_dashboard' %}">Open historical simulation records</a>
+  </div>
+</section>
 
 {% endblock %}

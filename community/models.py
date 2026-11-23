@@ -59,7 +59,7 @@ class OnboardingSession(models.Model):
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='draft')
     current_step = models.PositiveIntegerField(default=1)
     completed_steps = models.JSONField(default=list, help_text='List of completed step numbers')
-    package_type = models.CharField(max_length=20, choices=PROJECT_TYPE_CHOICES, blank=True, help_text='Startup Package or Basic Package')
+    package_type = models.CharField(max_length=20, choices=PROJECT_TYPE_CHOICES, blank=True, help_text='Startup, Basic, or Enterprise Package')
 
     # Step 2: Service
     selected_services = models.ManyToManyField('ServiceType', blank=True, related_name='sessions')

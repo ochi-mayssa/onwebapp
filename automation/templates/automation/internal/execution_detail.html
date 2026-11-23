@@ -1,0 +1,101 @@
+{% extends 'automation/internal/base.html' %}
+
+{% block rpa_content %}
+<div class="d-flex flex-wrap gap-2 mb-4">
+  <h1 class="h4 mb-0 me-auto">Execution #{{ execution.pk }}</h1>
+  {% if not retry_blocked_reason %}
+  {% if retry_risk.requires_confirmation %}
+  <div class="alert alert-danger small">
+    <strong>Side-effect risk:</strong> {{ retry_risk.warning }}
+    The server requires explicit confirmation before this retry is accepted.
+  </div>
+  {% endif %}
+  <form method="post" action="{% url 'rpa_dashboard:internal_execution_retry' execution.pk %}">
+    {% csrf_token %}
+    {% if retry_risk.requires_confirmation %}
+    <div class="form-check mb-2">
+      <input class="form-check-input" type="checkbox" name="side_effect_confirmation"
+             id="id_side_effect_confirmation" value="{{ retry_confirmation_text }}">
+      <label class="form-check-label small" for="id_side_effect_confirmation">
+        I have checked the external system and understand this retry may repeat a side effect.
+      </label>
+    </div>
+    {% endif %}
+    <button class="btn btn-sm btn-primary" type="submit">Retry eligible failure</button>
+  </form>
+  {% endif %}
+  <a class="btn btn-sm btn-outline-secondary" href="{% url 'rpa_dashboard:internal_execution_detail' execution.pk %}">Open operations console view</a>
+</div>
+
+<div class="alert alert-light border small">
+  {{ execution.workflow.title }} · {{ execution.get_status_display }} ·
+  {{ execution.client.name|default:'No client' }} ·
+  operator {{ execution.operator|default:'not set' }} ·
+  duration {{ duration|floatformat:1 }}s ·
+  {{ execution.attempt_count }} attempt(s)
+</div>
+
+{% if retry_blocked_reason %}
+<div class="alert alert-light border small">Retry unavailable: {{ retry_blocked_reason }}</div>
+{% endif %}
+
+{% if failure_reason %}
+<div class="alert alert-danger small">
+  <strong>Failure ({{ execution.failure_code|default:'unspecified' }}):</strong> {{ failure_reason }}
+</div>
+{% endif %}
+
+<div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+  <p class="mb-1"><strong>Version:</strong> {% if execution.workflow_version %}v{{ execution.workflow_version.version_number }}{% else %}Not recorded{% endif %}</p>
+  <p class="mb-1"><strong>Requested by:</strong> {{ execution.requested_by|default:'Not set' }}</p>
+  <p class="mb-1"><strong>WorkItem:</strong> {{ execution.work_item.title|default:'Not set' }}</p>
+  <p class="mb-1"><strong>Started:</strong> {{ execution.started_at|default:'—' }}</p>
+  <p class="mb-0"><strong>Finished:</strong> {{ execution.completed_at|default:'—' }}</p>
+</div>
+
+<h2 class="h5">Structured result</h2>
+<div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+  {% if result %}<pre class="mb-0 small">{{ result|pprint }}</pre>{% else %}<p class="text-muted mb-0">No structured result recorded yet.</p>{% endif %}
+  <p class="text-muted small mt-3 mb-0">Secrets, stack traces and private storage references are removed before display.</p>
+</div>
+
+<h2 class="h5">Step / action history</h2>
+<div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+  {% if steps %}
+    <ol class="list-unstyled mb-0 small">
+      {% for step in steps %}
+        <li class="mb-2"><strong>Step {{ step.step|add:1 }}</strong> · {{ step.type }} · {{ step.status }}</li>
+      {% endfor %}
+    </ol>
+  {% else %}
+    <p class="text-muted small mb-0">No completed actions recorded yet.</p>
+  {% endif %}
+</div>
+
+<h2 class="h5">Private artifacts</h2>
+<div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+  {% for artifact in artifacts %}
+    <div class="small mb-2"><strong>{{ artifact.public_reference }}</strong> — {{ artifact.display_name }} ({{ artifact.content_type }}, {{ artifact.byte_size }} bytes)</div>
+  {% empty %}
+    <p class="text-muted mb-0">No artifacts recorded.</p>
+  {% endfor %}
+  <p class="text-muted small mt-3 mb-0">Artifacts are stored in private storage. This page shows opaque references only.</p>
+</div>
+
+<h2 class="h5">Sanitized logs</h2>
+{% if logs %}
+  <div class="list-group">
+    {% for log in logs %}
+      <div class="list-group-item">
+        <div class="d-flex justify-content-between gap-3">
+          <strong>{{ log.level }}</strong>
+          <span class="text-muted">{{ log.created_at }}</span>
+        </div>
+        <div class="small">{{ log.message }}</div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="text-muted">No logs recorded.</p>
+{% endif %}
+{% endblock %}

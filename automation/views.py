@@ -5,7 +5,9 @@ import logging
 
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, user_passes_test
+from django.core.exceptions import PermissionDenied
+from django.db.models import Q
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -13,6 +15,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
 
 from crm.models import Customer
+from workload.permissions import is_global_manager
 
 from .billing.base import BillingError, WebhookVerificationError
 from .billing.service import process_webhook, start_checkout
@@ -23,7 +26,13 @@ from .execution.engine import (
     quota_status,
 )
 from .execution.errors import ExecutionRejected
-from .forms import AutomationRequestForm
+from .forms import (
+    AutomationRequestForm,
+    InternalExecutionForm,
+    InternalWorkflowCreateForm,
+    InternalWorkflowForm,
+    WorkflowVersionForm,
+)
 from .models import (
     AutomationExecution,
     AutomationRequest,
@@ -31,8 +40,24 @@ from .models import (
     BillingEvent,
     Plan,
     Subscription,
+    WorkflowVersion,
 )
-from .security.redaction import redact_text
+from .operations import (
+    apply_execution_filters,
+    execution_duration,
+    filter_choices,
+    safe_failure_reason,
+    safe_logs,
+    safe_result,
+    step_history,
+    visible_artifacts,
+)
+from .security.redaction import redact_mapping, redact_text
+from .services import (
+    SIDE_EFFECT_CONFIRMATION,
+    retry_blockers,
+    retry_risk,
+)
 
 logger = logging.getLogger('automation')
 
@@ -43,6 +68,43 @@ def _customer_for_user(user):
 
 def _customer_qs_for_user(user):
     return Customer.objects.filter(user=user)
+
+
+def _customer_workflows(user):
+    """Workflow queryset exposed to customers (never internal RPA workflows)."""
+    return AutomationWorkflow.objects.filter(
+        customer__user=user,
+        managed_internally=False,
+    )
+
+
+def _client_report_enabled() -> bool:
+    return bool(getattr(settings, 'AUTOMATION_CLIENT_REPORTS_ENABLED', False))
+
+
+def _client_execution_qs(user):
+    """Execution reports a customer may see.
+
+    Ownership is enforced in the queryset via both the workflow's customer and
+    the explicit execution client. Internal RPA reports are hidden unless client
+    reporting is explicitly enabled.
+    """
+    queryset = AutomationExecution.objects.select_related(
+        'workflow', 'client', 'workflow_version',
+    ).filter(
+        Q(workflow__customer__user=user) | Q(client__user=user)
+    )
+    if not _client_report_enabled():
+        queryset = queryset.exclude(
+            execution_context=AutomationExecution.CONTEXT_INTERNAL,
+        )
+    return queryset
+
+
+internal_rpa_required = user_passes_test(
+    is_global_manager,
+    login_url='home:home',
+)
 
 
 def _wants_json(request) -> bool:
@@ -87,7 +149,7 @@ def automation_overview(request):
         'subscription': subscription,
         'quota': quota_status(subscription) if subscription else None,
         'request_count': AutomationRequest.objects.filter(customer__user=request.user).count(),
-        'workflow_count': AutomationWorkflow.objects.filter(customer__user=request.user).count(),
+        'workflow_count': _customer_workflows(request.user).count(),
     }
     return render(request, 'automation/overview.html', context)
 
@@ -114,14 +176,14 @@ def request_detail(request, pk):
 
 @login_required
 def my_automations(request):
-    workflows = AutomationWorkflow.objects.filter(customer__user=request.user).select_related('request')
+    workflows = _customer_workflows(request.user).select_related('request')
     return render(request, 'automation/my_automations.html', {'workflows': workflows})
 
 
 @login_required
 def automation_detail(request, pk):
-    workflow = get_object_or_404(AutomationWorkflow, pk=pk, customer__user=request.user)
-    executions = AutomationExecution.objects.filter(workflow=workflow).order_by('-created_at')[:10]
+    workflow = get_object_or_404(_customer_workflows(request.user), pk=pk)
+    executions = _client_execution_qs(request.user).filter(workflow=workflow).order_by('-created_at')[:10]
     subscription = (
         Subscription.objects.filter(customer=workflow.customer).order_by('-created_at').first()
     )
@@ -141,7 +203,7 @@ def workflow_trigger(request, pk):
     The customer scope is applied in the queryset, not after loading the object,
     so another tenant's workflow is indistinguishable from a missing one.
     """
-    workflow = get_object_or_404(AutomationWorkflow, pk=pk, customer__user=request.user)
+    workflow = get_object_or_404(_customer_workflows(request.user), pk=pk)
 
     payload = {}
     idempotency_key = request.headers.get('Idempotency-Key') or request.POST.get('idempotency_key')
@@ -166,6 +228,7 @@ def workflow_trigger(request, pk):
             trigger='manual',
             payload=payload,
             execution_key=idempotency_key,
+            context=AutomationExecution.CONTEXT_CUSTOMER,
         )
     except QuotaExceeded as exc:
         if _wants_json(request):
@@ -192,11 +255,7 @@ def workflow_trigger(request, pk):
 @login_required
 @require_GET
 def execution_status(request, pk):
-    execution = get_object_or_404(
-        AutomationExecution.objects.select_related('workflow'),
-        pk=pk,
-        workflow__customer__user=request.user,
-    )
+    execution = get_object_or_404(_client_execution_qs(request.user), pk=pk)
     logs = execution.logs.order_by('created_at')[:200]
     return JsonResponse({
         'id': execution.pk,
@@ -211,8 +270,10 @@ def execution_status(request, pk):
         'logs': [
             {
                 'level': log.level,
-                'message': log.message,
-                'payload': log.payload,
+                # Legacy/pre-redaction rows may still hold raw secrets, so apply
+                # the same recursive redaction used by the staff operations view.
+                'message': redact_text(log.message),
+                'payload': redact_mapping(log.payload),
                 'created_at': log.created_at.isoformat(),
             }
             for log in logs
@@ -310,17 +371,16 @@ def stripe_webhook(request):
 
 
 @login_required
+@internal_rpa_required
 def admin_queue(request):
-    if not request.user.is_staff:
-        return redirect('home:home')
     requests = AutomationRequest.objects.select_related('customer', 'requested_by').order_by('-created_at')
     return render(request, 'automation/admin_queue.html', {'requests': requests})
 
 
 @login_required
+@internal_rpa_required
+@require_POST
 def approve_request(request, pk):
-    if not request.user.is_staff:
-        return redirect('home:home')
     automation_request = get_object_or_404(AutomationRequest, pk=pk)
     automation_request.approve(request.user)
     workflow = automation_request.workflows.filter(customer=automation_request.customer).first()
@@ -334,6 +394,218 @@ def approve_request(request, pk):
 
 @login_required
 def record_execution(request, pk):
-    workflow = get_object_or_404(AutomationWorkflow, pk=pk, customer__user=request.user)
-    execs = AutomationExecution.objects.filter(workflow=workflow).order_by('-created_at')[:5]
+    workflow = get_object_or_404(_customer_workflows(request.user), pk=pk)
+    execs = _client_execution_qs(request.user).filter(workflow=workflow).order_by('-created_at')[:5]
     return render(request, 'automation/execution_history.html', {'workflow': workflow, 'executions': execs})
+
+
+# ===========================================================================
+# Internal RPA (staff-only)
+# ===========================================================================
+
+@login_required
+@internal_rpa_required
+def internal_dashboard(request):
+    workflows = (
+        AutomationWorkflow.objects
+        .filter(managed_internally=True)
+        .select_related('customer')
+        .order_by('title')
+    )
+    executions = (
+        AutomationExecution.objects
+        .filter(execution_context=AutomationExecution.CONTEXT_INTERNAL)
+        .select_related('workflow', 'client', 'operator')
+        .order_by('-created_at')[:25]
+    )
+    return render(request, 'automation/internal/dashboard.html', {
+        'workflows': workflows,
+        'executions': executions,
+    })
+
+
+@login_required
+@internal_rpa_required
+def internal_workflow_create(request):
+    if request.method == 'POST':
+        form = InternalWorkflowCreateForm(request.POST)
+        if form.is_valid():
+            workflow = form.save(commit=False)
+            workflow.created_by = request.user
+            workflow.save()
+            WorkflowVersion.objects.create(
+                workflow=workflow,
+                version_number=1,
+                config=form.cleaned_data['initial_config'],
+                change_log=form.cleaned_data.get('change_log', 'Initial version.'),
+                created_by=request.user,
+            )
+            messages.success(request, 'Workflow created. Approve v1 before execution.')
+            return redirect('automation:internal_workflow_detail', pk=workflow.pk)
+    else:
+        form = InternalWorkflowCreateForm(initial={'managed_internally': True})
+    return render(request, 'automation/internal/workflow_form.html', {
+        'form': form,
+        'title': 'Create internal workflow',
+    })
+
+
+@login_required
+@internal_rpa_required
+def internal_workflow_detail(request, pk):
+    workflow = get_object_or_404(
+        AutomationWorkflow.objects.filter(managed_internally=True).select_related('customer'),
+        pk=pk,
+    )
+    versions = workflow.versions.select_related('created_by', 'approved_by').order_by('-version_number')
+    executions = (
+        workflow.executions
+        .filter(execution_context=AutomationExecution.CONTEXT_INTERNAL)
+        .select_related('client', 'operator')
+        .order_by('-created_at')[:20]
+    )
+    return render(request, 'automation/internal/workflow_detail.html', {
+        'workflow': workflow,
+        'versions': versions,
+        'executions': executions,
+    })
+
+
+@login_required
+@internal_rpa_required
+def internal_workflow_edit(request, pk):
+    workflow = get_object_or_404(AutomationWorkflow, pk=pk, managed_internally=True)
+    if request.method == 'POST':
+        form = InternalWorkflowForm(request.POST, instance=workflow)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Workflow details saved.')
+            return redirect('automation:internal_workflow_detail', pk=workflow.pk)
+    else:
+        form = InternalWorkflowForm(instance=workflow)
+    return render(request, 'automation/internal/workflow_form.html', {
+        'form': form,
+        'workflow': workflow,
+        'title': 'Edit internal workflow',
+    })
+
+
+@login_required
+@internal_rpa_required
+def internal_version_create(request, pk):
+    workflow = get_object_or_404(AutomationWorkflow, pk=pk, managed_internally=True)
+    if request.method == 'POST':
+        form = WorkflowVersionForm(request.POST, workflow=workflow)
+        if form.is_valid():
+            version = form.save(created_by=request.user)
+            messages.success(request, f'Version v{version.version_number} saved as unapproved.')
+            return redirect('automation:internal_workflow_detail', pk=workflow.pk)
+    else:
+        latest = workflow.versions.order_by('-version_number').first()
+        form = WorkflowVersionForm(
+            workflow=workflow,
+            initial={'config': latest.config if latest else {}},
+        )
+    return render(request, 'automation/internal/version_form.html', {
+        'form': form,
+        'workflow': workflow,
+    })
+
+
+@login_required
+@internal_rpa_required
+@require_POST
+def internal_version_approve(request, pk):
+    version = get_object_or_404(
+        WorkflowVersion,
+        pk=pk,
+        workflow__managed_internally=True,
+    )
+    if not version.approved:
+        version.approved = True
+        version.approved_by = request.user
+        version.save(update_fields=['approved', 'approved_by'])
+        messages.success(request, f'Version v{version.version_number} approved.')
+    return redirect('automation:internal_workflow_detail', pk=version.workflow_id)
+
+
+@login_required
+@internal_rpa_required
+def internal_execution_create(request):
+    if request.method == 'POST':
+        form = InternalExecutionForm(request.POST)
+        if form.is_valid():
+            workflow = form.cleaned_data['workflow']
+            if not workflow.managed_internally:
+                form.add_error('workflow', 'Only internal RPA workflows can be run here.')
+            else:
+                client = form.cleaned_data.get('client') or workflow.customer
+                if client.pk != workflow.customer_id:
+                    form.add_error('client', 'Client must match the selected workflow.')
+                else:
+                    try:
+                        execution, created = enqueue_workflow_execution(
+                            workflow,
+                            context=AutomationExecution.CONTEXT_INTERNAL,
+                            client=client,
+                            requested_by=request.user,
+                            operator=form.cleaned_data['operator'],
+                            payload=form.cleaned_data.get('payload') or {},
+                            execution_key=(request.POST.get('idempotency_key') or '').strip() or None,
+                        )
+                    except (BillingRequired, QuotaExceeded, ExecutionRejected) as exc:
+                        form.add_error(None, str(exc))
+                    else:
+                        messages.success(
+                            request,
+                            f'Execution #{execution.pk} queued.' if created
+                            else f'Execution #{execution.pk} already exists.',
+                        )
+                        return redirect('automation:internal_execution_detail', pk=execution.pk)
+    else:
+        form = InternalExecutionForm()
+    form.fields['workflow'].queryset = AutomationWorkflow.objects.filter(
+        managed_internally=True,
+        status='active',
+    ).select_related('customer').order_by('title')
+    return render(request, 'automation/internal/execution_form.html', {'form': form})
+
+
+@login_required
+@internal_rpa_required
+def internal_execution_list(request):
+    from .operations import internal_execution_queryset
+
+    executions, active_filters = apply_execution_filters(
+        internal_execution_queryset(),
+        request.GET,
+    )
+    return render(request, 'automation/internal/execution_list.html', {
+        'executions': executions.order_by('-created_at'),
+        'active_filters': active_filters,
+        'filter_choices': filter_choices(),
+    })
+
+
+@login_required
+@internal_rpa_required
+def internal_execution_detail(request, pk):
+    execution = get_object_or_404(
+        AutomationExecution.objects.select_related(
+            'workflow', 'client', 'operator', 'requested_by', 'workflow_version',
+        ),
+        pk=pk,
+        execution_context=AutomationExecution.CONTEXT_INTERNAL,
+    )
+    return render(request, 'automation/internal/execution_detail.html', {
+        'execution': execution,
+        'result': safe_result(execution),
+        'steps': step_history(execution),
+        'logs': safe_logs(execution),
+        'artifacts': visible_artifacts(execution),
+        'failure_reason': safe_failure_reason(execution),
+        'duration': execution_duration(execution),
+        'retry_blocked_reason': retry_blockers(execution),
+        'retry_risk': retry_risk(execution),
+        'retry_confirmation_text': SIDE_EFFECT_CONFIRMATION,
+    })

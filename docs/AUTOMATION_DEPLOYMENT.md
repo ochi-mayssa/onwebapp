@@ -4,6 +4,17 @@ This document describes the production requirements for the `automation` app. It
 records what is **actually present in the repository** and what still has to be
 configured manually. It is not a statement that production is ready.
 
+Phase 5 reliability hardening is documented in
+[`docs/PHASE5_PRODUCTION_READINESS.md`](PHASE5_PRODUCTION_READINESS.md). The
+repository now includes atomic claims, ownership tokens, heartbeats,
+dispatch-failure recovery, bounded operator retries, and a non-mutating health
+check. These are code controls, not deployed infrastructure.
+
+Phase 3 browser RPA has additional requirements in
+[`docs/BROWSER_AUTOMATION.md`](BROWSER_AUTOMATION.md), including a dedicated
+Chromium/Celery worker, queue isolation, private artifact storage and network
+egress policy.
+
 ## 1. Current repository findings (verified 2026-10-26)
 
 | Area | Finding |
@@ -63,8 +74,9 @@ Values in angle brackets are supplied by the operator. Do not commit real values
 | `STRIPE_PUBLISHABLE_KEY` | recommended | Existing Stripe publishable key. |
 | `AUTOMATION_STRIPE_WEBHOOK_SECRET` | yes, for automation billing | Signing secret for the `/automation/billing/webhook/stripe/` endpoint. If omitted it falls back to `STRIPE_WEBHOOK_SECRET`, which is only correct if both endpoints share the same secret (usually they do not). |
 | `AUTOMATION_EXECUTION_TIMEOUT_SECONDS` | optional | Default `60`. |
-| `AUTOMATION_MAX_EXECUTION_ATTEMPTS` | optional | Default `3`; bounded retries. |
-| `AUTOMATION_STALE_EXECUTION_SECONDS` | optional | Default `900`. A `running` row younger than this is never executed twice; keep above the worker task time limit. |
+| `AUTOMATION_MAX_EXECUTION_ATTEMPTS` | optional | Default `3`; bounded in-task retries per execution attempt. |
+| `AUTOMATION_MAX_OPERATOR_RETRIES` | optional | Default `2`; hard cap on staff-initiated retries per execution. Keep small because the failed step may be non-idempotent. |
+| `AUTOMATION_STALE_EXECUTION_SECONDS` | optional | Default `900`. A `running` row whose heartbeat is younger than this is never executed twice; keep above the Celery task time limit. |
 | `AUTOMATION_RETRY_BACKOFF_SECONDS` | optional | Default `2`. |
 | `AUTOMATION_MAX_STEPS` | optional | Default `20`. |
 | `AUTOMATION_MAX_PAYLOAD_BYTES` | optional | Default `65536`. |
@@ -98,11 +110,17 @@ Web (existing image):
 gunicorn websity_project.wsgi:application --bind 0.0.0.0:8000 --workers 2 --threads 8 --timeout 120
 ```
 
-Celery worker (Linux production):
+Celery normal worker (Linux production; email/HTTP automation and other tasks):
 
 ```bash
 celery -A websity_project worker -l info --concurrency=2
 ```
+
+Do **not** give the normal worker the `browser` queue. Browser jobs are routed
+separately by `dispatch_execution()`. Use the `Dockerfile.browser` service for
+them; it sets `AUTOMATION_BROWSER_WORKER=True`, consumes only
+`AUTOMATION_BROWSER_QUEUE` (default `browser`), and uses `--concurrency=1` with
+`--max-tasks-per-child=20`.
 
 On Windows development only, prefork is unavailable; use `--pool=solo`. Do not
 use `solo` as the production worker command.
@@ -129,13 +147,24 @@ python manage.py encrypt_automation_credentials --dry-run
 python manage.py encrypt_automation_credentials
 ```
 
-Recover executions abandoned in `running` by a crashed worker (safe to run from a
-scheduled job; it never touches rows younger than
-`AUTOMATION_STALE_EXECUTION_SECONDS`):
+Recover executions abandoned by a crashed worker, lost broker publish, or lost
+scheduled retry (safe to run from a scheduled job; it never touches live rows
+with a recent heartbeat):
 
 ```bash
 python manage.py requeue_stale_executions --dry-run
-python manage.py requeue_stale_executions
+python manage.py requeue_stale_executions --limit 100
+```
+
+Non-mutating application health check (reports configuration, database, stuck
+rows, undelivered rows, private artifact storage, credential key, and browser
+worker state; it never starts a worker, launches Chromium, writes files, or
+changes database rows):
+
+```bash
+python manage.py automation_healthcheck
+python manage.py automation_healthcheck --check-broker --json
+python manage.py automation_healthcheck --check-broker --strict
 ```
 
 Redis health / worker check:
@@ -189,12 +218,23 @@ maps the provider event to the local subscription.
       new executions.
 - [ ] Test mode: change `AUTOMATION_MAX_EXECUTION_ATTEMPTS` and confirm retries are
       bounded.
-- [ ] Run `python manage.py test automation`.
+- [ ] `python manage.py automation_healthcheck --check-broker --strict` passes in
+      every automation service, with `--json` captured for the deployment log.
+- [ ] A duplicate Celery delivery of one `AutomationExecution.id` produces one
+      set of side effects (verify in staging with a harmless action).
+- [ ] `requeue_stale_executions --dry-run` reports zero stuck/undelivered rows
+      after a normal worker restart.
+- [ ] Retry a failed internal execution twice and confirm the third attempt is
+      refused by `AUTOMATION_MAX_OPERATOR_RETRIES`.
+- [ ] Run `python manage.py test automation automation.test_reliability rpa_dashboard workload`.
 
 ## 7. Known limitations / decisions still required
 
-- **No Coolify definition in the repo:** worker/beat/Redis must be created in the
-  Coolify UI. This repository cannot verify that configuration.
+- **No Coolify definition in the repo:** `docker-compose.automation.prod.yml` is a
+  production-oriented Compose topology, but Coolify service definitions remain
+  outside this repository and must be created in the Coolify UI. See
+  [`docs/AUTOMATION_PRODUCTION_DEPLOYMENT.md`](AUTOMATION_PRODUCTION_DEPLOYMENT.md)
+  for the required adaptations.
 - **Inline mode risk:** if `USE_CELERY` is false in production and the operator
   explicitly sets `AUTOMATION_EXECUTION_MODE=inline`, execution happens in the web
   worker. This is documented but not enforced as a startup error.
@@ -202,10 +242,14 @@ maps the provider event to the local subscription.
   private/loopback/link-local/reserved addresses, and re-validates redirects. A
   determined DNS-rebinding attack between resolution and connection is mitigated
   only by running egress through a policy-enforcing proxy.
-- **Retry semantics:** completed steps are checkpointed and skipped on retry, but
-  a crash after an external side effect and before the checkpoint can duplicate an
-  email or HTTP call. HTTP actions send an `Idempotency-Key`; email delivery cannot
-  be made exactly-once with SMTP.
+- **Retry semantics:** completed steps are checkpointed and skipped on retry. A
+  durable `ActionExecution` row now records each logical action; succeeded rows
+  are authoritative even if the execution checkpoint is stale. A crash after an
+  external side effect with an uncertain outcome is marked `outcome_unknown` or
+  `needs_review` and is never auto-replayed. Operator retries require explicit
+  server-side confirmation for uncertain actions. HTTP actions reuse a stable
+  `Idempotency-Key`; SMTP cannot be made exactly-once, and no exactly-once
+  guarantee is claimed for either transport.
 - **Usage billing:** one accepted execution consumes one quota unit even if the
   action later fails. This is an explicit product decision, not a refund model.
 - **Stripe event ordering:** the adapter applies events in arrival order. Stripe
@@ -220,3 +264,29 @@ maps the provider event to the local subscription.
   pending migrations in `branding` and `community`, unrelated to this change. Do
   not deploy the automation migration alongside unplanned unrelated migrations
   without review.
+
+### Phase 5 verified code controls (2026-11-23)
+
+These controls are present in code and covered by tests; they are not a claim
+that Redis, Chromium, workers, or private storage have been deployed:
+
+- `AutomationExecution` has `worker_token`, `last_heartbeat_at`,
+  `failure_history`, `operator_retry_count`, `dispatch_failed`, and an index on
+  `(status, last_heartbeat_at)` (migration `0005_phase5_execution_reliability`).
+- Claims are single conditional `UPDATE ... WHERE` operations, so duplicate
+  Celery deliveries cannot both execute side effects. This is required because
+  SQLite makes `select_for_update()` a no-op; the same pattern remains correct on
+  PostgreSQL.
+- Every step heartbeat and rechecks ownership immediately before and after the
+  external action. A superseded worker cannot checkpoint or finish the row.
+- Terminal failures append a bounded, redacted `failure_history` while
+  `ExecutionLog` remains the detailed audit trail.
+- A publish failure after the queued row commits sets `dispatch_failed=True`
+  instead of stranding the row.
+- Operator retries are capped by `AUTOMATION_MAX_OPERATOR_RETRIES` (default `2`),
+  excluded for browser workflows, and only allowed for a small set of transient
+  transport failures. Failed-step replay is still possible; see section 7.
+- Cross-origin redirects drop `Authorization`, caller-defined credential
+  headers, cookies, and idempotency keys.
+- `Dockerfile.browser` sets `AUTOMATION_BROWSER_WORKER=True` and isolates the
+  browser queue.
