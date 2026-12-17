@@ -5,22 +5,24 @@
 
 {% block meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 
-{% block content %}
-<div class="container py-4">
-    {% include 'documents/_messages.html' %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'documents:admin_list' %}">Documents</a></li>
+<li class="breadcrumb-item active" aria-current="page">Signature &amp; stamp</li>
+{% endblock %}
 
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-        <div>
-            <h1 class="h3 fw-bold mb-1">Signature &amp; stamp</h1>
-            <p class="text-muted mb-0">
-                These assets are applied to every official document. They are authorized company assets,
-                not a client e-signature.
-            </p>
-        </div>
-        <a href="{% url 'documents:admin_list' %}" class="btn btn-outline-secondary">
-            <i class="fas fa-arrow-left me-2"></i>Documents
-        </a>
-    </div>
+{% block page_title %}Signature &amp; stamp{% endblock %}
+{% block page_subtitle %}These assets are applied to every official document. They are authorized company assets, not a client e-signature.{% endblock %}
+
+{% block page_actions %}
+<div class="d-flex gap-2 flex-wrap justify-content-end">
+    <a href="{% url 'documents:admin_list' %}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-2"></i>Documents
+    </a>
+</div>
+{% endblock %}
+
+{% block dashboard_content %}
+    {% include 'documents/_messages.html' %}
 
     <div class="row g-4">
         <div class="col-lg-8">
@@ -189,7 +191,6 @@
             </div>
         </div>
     </div>
-</div>
 {% endblock %}
 
 {% block extra_js %}

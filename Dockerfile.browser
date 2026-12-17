@@ -8,18 +8,28 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     DEBIAN_FRONTEND=noninteractive \
     AUTOMATION_BROWSER_WORKER=True \
     AUTOMATION_EXECUTION_MODE=celery \
-    AUTOMATION_BROWSER_QUEUE=browser
+    AUTOMATION_BROWSER_QUEUE=browser \
+    PLAYWRIGHT_BROWSERS_PATH=/opt/ms-playwright
 
 WORKDIR /app
 
+# Fixed UID/GID keeps artifact ownership deterministic across the shared volume.
+RUN groupadd --gid 10001 appuser \
+    && useradd --create-home --uid 10001 --gid 10001 appuser
+
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt \
-    && python -m playwright install --with-deps chromium
+    && python -m playwright install --with-deps chromium \
+    && chown -R appuser:appuser /opt/ms-playwright \
+    && chmod -R a+rX /opt/ms-playwright
 
-RUN useradd --create-home --uid 10001 appuser
 COPY --chown=appuser:appuser . .
 
 USER appuser
+
+# Fail the build if the browser is not discoverable/executable by the worker
+# user. No download happens at runtime; the read-only container only reads it.
+RUN python -c "import os; from playwright.sync_api import sync_playwright; p = sync_playwright().start(); path = p.chromium.executable_path; p.stop(); assert os.path.isfile(path) and os.access(path, os.R_OK | os.X_OK), 'Chromium is missing or not executable for appuser'; print('Chromium verified for appuser')"
 
 # One browser execution per child process at a time. Celery recycles children
 # to bound memory growth. The queue must match AUTOMATION_BROWSER_QUEUE.

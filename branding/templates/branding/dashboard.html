@@ -1,4 +1,5 @@
 {% extends 'branding/base.html' %}
+{% block body_class %} class="pg-branding"{% endblock %}
 {% load branding_extras %}
 
 {% block title %}Branding Team Dashboard{% endblock %}
@@ -25,40 +26,48 @@
         <div class="row g-3 mb-2">
             {% for code, label, icon in card_statuses %}
             <div class="col-6 col-md-4 col-lg-3 col-xl">
-                <a href="{% url 'branding:dashboard' %}?status={{ code }}" class="stat-card text-decoration-none {% if current_status == code %}is-active{% endif %}">
-                    <div class="stat-card-icon stat-{{ forloop.counter }}"><i class="fa-solid fa-{{ icon }}"></i></div>
-                    <div class="stat-card-value">{{ counts|get_item:code }}</div>
-                    <div class="stat-card-label">{{ label }}</div>
+                <a href="{% url 'branding:dashboard' %}?status={{ code }}" class="dash-stat text-decoration-none {% if current_status == code %}is-active{% endif %}">
+                    <div class="dash-stat-top">
+                        <span class="dash-stat-label">{{ label }}</span>
+                        <span class="dash-stat-icon {% if code == 'PENDING_REVIEW' %}bg-warning-soft text-warning{% elif code == 'IN_REVIEW' %}bg-info-soft text-info{% elif code == 'ASSIGNED' %}bg-primary-soft text-primary{% elif code == 'WAITING_CLIENT' %}bg-secondary-soft text-secondary{% elif code == 'DESIGNING' %}bg-purple-soft text-purple{% elif code == 'REVISION' %}bg-danger-soft text-danger{% else %}bg-success-soft text-success{% endif %}"><i class="fa-solid fa-{{ icon }}"></i></span>
+                    </div>
+                    <div class="dash-stat-value">{{ counts|get_item:code }}</div>
                 </a>
             </div>
             {% endfor %}
         </div>
         <div class="row g-3 mb-4">
             <div class="col-6 col-md-4 col-lg-4">
-                <div class="stat-card stat-card-metric">
-                    <div class="stat-card-icon stat-metric-1"><i class="fa-solid fa-calendar-days"></i></div>
-                    <div class="stat-card-value">{{ counts|get_item:'MONTHLY' }}</div>
-                    <div class="stat-card-label">Monthly Requests</div>
+                <div class="dash-stat">
+                    <div class="dash-stat-top">
+                        <span class="dash-stat-label">Monthly Requests</span>
+                        <span class="dash-stat-icon bg-primary-soft text-primary"><i class="fa-solid fa-calendar-days"></i></span>
+                    </div>
+                    <div class="dash-stat-value">{{ counts|get_item:'MONTHLY' }}</div>
                 </div>
             </div>
             <div class="col-6 col-md-4 col-lg-4">
-                <div class="stat-card stat-card-metric">
-                    <div class="stat-card-icon stat-metric-2"><i class="fa-solid fa-stopwatch"></i></div>
-                    <div class="stat-card-value">{{ avg_seconds|duration_display }}</div>
-                    <div class="stat-card-label">Avg Completion</div>
+                <div class="dash-stat">
+                    <div class="dash-stat-top">
+                        <span class="dash-stat-label">Avg Completion</span>
+                        <span class="dash-stat-icon bg-info-soft text-info"><i class="fa-solid fa-stopwatch"></i></span>
+                    </div>
+                    <div class="dash-stat-value">{{ avg_seconds|duration_display }}</div>
                 </div>
             </div>
             <div class="col-6 col-md-4 col-lg-4">
-                <a href="{% url 'branding:dashboard' %}?status=ARCHIVED" class="stat-card stat-card-metric text-decoration-none {% if current_status == 'ARCHIVED' %}is-active{% endif %}">
-                    <div class="stat-card-icon stat-metric-3"><i class="fa-solid fa-box-archive"></i></div>
-                    <div class="stat-card-value">{{ counts|get_item:'ARCHIVED' }}</div>
-                    <div class="stat-card-label">Archived</div>
+                <a href="{% url 'branding:dashboard' %}?status=ARCHIVED" class="dash-stat text-decoration-none {% if current_status == 'ARCHIVED' %}is-active{% endif %}">
+                    <div class="dash-stat-top">
+                        <span class="dash-stat-label">Archived</span>
+                        <span class="dash-stat-icon bg-secondary-soft text-secondary"><i class="fa-solid fa-box-archive"></i></span>
+                    </div>
+                    <div class="dash-stat-value">{{ counts|get_item:'ARCHIVED' }}</div>
                 </a>
             </div>
         </div>
 
         <!-- Filter bar -->
-        <div class="dashboard-toolbar rounded-4 mb-3">
+        <div class="dash-card p-4 mb-3">
             <form method="get" class="row g-2 align-items-end">
                 <div class="col-12 col-md-4 col-lg-3">
                     <label class="filter-label">Search</label>
@@ -130,7 +139,7 @@
         </div>
 
         <!-- Requests table -->
-        <div class="table-card rounded-4">
+        <div class="dash-card">
             {% if requests %}
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0 branding-table">
@@ -244,8 +253,8 @@
             </nav>
             {% endif %}
             {% else %}
-            <div class="empty-state p-5 text-center">
-                <div class="empty-state-icon"><i class="fa-solid fa-inbox"></i></div>
+            <div class="dash-empty">
+                <i class="fa-solid fa-inbox" style="font-size:2.5rem;"></i>
                 <h5 class="fw-800 mt-3">No requests found</h5>
                 <p class="text-muted">{% if current_status or search or industry or collection or designer or priority or date_from or date_to %}No requests match your filters.{% else %}Branding requests will appear here once clients submit them.{% endif %}</p>
                 <a href="{% url 'branding:dashboard' %}" class="btn btn-back mt-2">Clear Filters</a>

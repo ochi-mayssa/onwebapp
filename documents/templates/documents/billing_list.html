@@ -5,33 +5,33 @@
 
 {% block meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 
-{% block content %}
-<div class="container-fluid px-4 py-4">
-    {% include 'documents/_messages.html' %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'documents:admin_list' %}">Documents</a></li>
+<li class="breadcrumb-item active" aria-current="page">Invoice automation</li>
+{% endblock %}
 
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-        <div>
-            <h1 class="h3 fw-bold mb-1">Invoice automation</h1>
-            <p class="text-muted mb-0">
-                Rules that create invoice drafts when projects, phases or schedules reach a trigger.
-                Drafts always wait for an administrator review before they are sent.
-            </p>
-        </div>
-        <div class="d-flex flex-wrap gap-2">
-            <a href="{% url 'documents:admin_list' %}" class="btn btn-outline-secondary">
-                <i class="fas fa-file-invoice me-2"></i>Documents
-            </a>
-            <form method="post" action="{% url 'documents:billing_run_due' %}" class="d-inline">
-                {% csrf_token %}
-                <button type="submit" class="btn btn-outline-primary">
-                    <i class="fas fa-play me-2"></i>Run due invoices
-                </button>
-            </form>
-            <a href="{% url 'documents:billing_create' %}" class="btn btn-primary">
-                <i class="fas fa-plus me-2"></i>New billing rule
-            </a>
-        </div>
-    </div>
+{% block page_title %}Invoice automation{% endblock %}
+{% block page_subtitle %}Rules that create invoice drafts when projects, phases or schedules reach a trigger. Drafts always wait for an administrator review before they are sent.{% endblock %}
+
+{% block page_actions %}
+<div class="d-flex gap-2 flex-wrap justify-content-end">
+    <a href="{% url 'documents:admin_list' %}" class="btn btn-outline-secondary">
+        <i class="fas fa-file-invoice me-2"></i>Documents
+    </a>
+    <form method="post" action="{% url 'documents:billing_run_due' %}" class="d-inline">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-primary">
+            <i class="fas fa-play me-2"></i>Run due invoices
+        </button>
+    </form>
+    <a href="{% url 'documents:billing_create' %}" class="btn btn-primary">
+        <i class="fas fa-plus me-2"></i>New billing rule
+    </a>
+</div>
+{% endblock %}
+
+{% block dashboard_content %}
+    {% include 'documents/_messages.html' %}
 
     <div class="row g-3 mb-4">
         <div class="col-6 col-lg-3">
@@ -184,5 +184,4 @@
             {% endif %}
         </div>
     </div>
-</div>
 {% endblock %}

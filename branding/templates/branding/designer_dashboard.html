@@ -1,8 +1,8 @@
 {% extends 'branding/base.html' %}
+{% block body_class %} class="pg-branding pg-branding-designer-dashboard-html"{% endblock %}
 {% load branding_extras %}
 
 {% block branding_content %}
-<style>body{background:#09090b!important;}body .branding-page{background:#09090b;padding:0!important;margin:0!important;}body .branding-header,body .branding-footer,body footer{display:none!important;}</style>
 <script>document.body.classList.add('dd-active');</script>
 <div class="dd-layout">
     {#  Sidebar  #}
@@ -186,30 +186,40 @@
 
             {#  Workspace Metrics  #}
             <div class="dd-metrics dd-metrics-5">
-                <div class="dd-metric">
-                    <div class="dd-metric-icon mi-active"><i class="fa-solid fa-layer-group"></i></div>
-                    <div class="dd-metric-value">{{ active_count }}</div>
-                    <div class="dd-metric-label">Active Projects</div>
+                <div class="dash-stat">
+                    <div class="dash-stat-top">
+                        <span class="dash-stat-label">Active Projects</span>
+                        <span class="dash-stat-icon bg-primary-soft text-primary"><i class="fa-solid fa-layer-group"></i></span>
+                    </div>
+                    <div class="dash-stat-value">{{ active_count }}</div>
                 </div>
-                <div class="dd-metric">
-                    <div class="dd-metric-icon mi-today"><i class="fa-solid fa-calendar-check"></i></div>
-                    <div class="dd-metric-value">{{ today_deadline_count }}</div>
-                    <div class="dd-metric-label">Due Today</div>
+                <div class="dash-stat">
+                    <div class="dash-stat-top">
+                        <span class="dash-stat-label">Due Today</span>
+                        <span class="dash-stat-icon bg-info-soft text-info"><i class="fa-solid fa-calendar-check"></i></span>
+                    </div>
+                    <div class="dash-stat-value">{{ today_deadline_count }}</div>
                 </div>
-                <div class="dd-metric">
-                    <div class="dd-metric-icon {% if overdue_count > 0 %}mi-alert{% else %}mi-overdue{% endif %}"><i class="fa-solid fa-triangle-exclamation"></i></div>
-                    <div class="dd-metric-value">{{ overdue_count }}</div>
-                    <div class="dd-metric-label">Overdue</div>
+                <div class="dash-stat">
+                    <div class="dash-stat-top">
+                        <span class="dash-stat-label">Overdue</span>
+                        <span class="dash-stat-icon bg-danger-soft text-danger"><i class="fa-solid fa-triangle-exclamation"></i></span>
+                    </div>
+                    <div class="dash-stat-value">{{ overdue_count }}</div>
                 </div>
-                <div class="dd-metric">
-                    <div class="dd-metric-icon mi-feedback"><i class="fa-solid fa-clock"></i></div>
-                    <div class="dd-metric-value">{{ waiting_feedback_count }}</div>
-                    <div class="dd-metric-label">Awaiting Feedback</div>
+                <div class="dash-stat">
+                    <div class="dash-stat-top">
+                        <span class="dash-stat-label">Awaiting Feedback</span>
+                        <span class="dash-stat-icon bg-warning-soft text-warning"><i class="fa-solid fa-clock"></i></span>
+                    </div>
+                    <div class="dash-stat-value">{{ waiting_feedback_count }}</div>
                 </div>
-                <div class="dd-metric">
-                    <div class="dd-metric-icon mi-avg"><i class="fa-solid fa-chart-line"></i></div>
-                    <div class="dd-metric-value">{% if completion_rate %}{{ completion_rate }}%{% elif avg_days %}{{ avg_days }}d{% else %}—{% endif %}</div>
-                    <div class="dd-metric-label">{% if completion_rate %}Completion Rate{% else %}Avg Days{% endif %}</div>
+                <div class="dash-stat">
+                    <div class="dash-stat-top">
+                        <span class="dash-stat-label">{% if completion_rate %}Completion Rate{% else %}Avg Days{% endif %}</span>
+                        <span class="dash-stat-icon bg-success-soft text-success"><i class="fa-solid fa-chart-line"></i></span>
+                    </div>
+                    <div class="dash-stat-value">{% if completion_rate %}{{ completion_rate }}%{% elif avg_days %}{{ avg_days }}d{% else %}—{% endif %}</div>
                 </div>
             </div>
 
@@ -219,9 +229,9 @@
                 <div class="dd-main-col">
                     {#  Today's Priority  #}
                     {% if priority_projects %}
-                    <div class="dd-panel">
-                        <div class="dd-panel-header">
-                            <span class="dd-panel-title"><i class="fa-solid fa-bolt"></i>Requires Attention</span>
+                    <div class="dash-card">
+                        <div class="dash-card-head">
+                            <h5 class="dash-card-title mb-0"><i class="fa-solid fa-bolt"></i>Requires Attention</h5>
                             <span class="dd-panel-count">{{ priority_projects|length }} project{{ priority_projects|length|pluralize }}</span>
                         </div>
                         {% for r in priority_projects|slice:":5" %}
@@ -245,18 +255,18 @@
                     {% endif %}
 
                     {#  Projects  #}
-                    <div class="dd-panel">
-                        <div class="dd-tabs" role="tablist">
-                            <button class="dd-tab active" data-bs-toggle="tab" data-bs-target="#tab-active" type="button">
+                    <div class="dash-card">
+                        <div class="dash-pills" role="tablist">
+                            <button class="dash-pill active" data-bs-toggle="tab" data-bs-target="#tab-active" type="button">
                                 Active <span class="dd-tab-badge">{{ active_projects|length }}</span>
                             </button>
-                            <button class="dd-tab" data-bs-toggle="tab" data-bs-target="#tab-feedback" type="button">
+                            <button class="dash-pill" data-bs-toggle="tab" data-bs-target="#tab-feedback" type="button">
                                 Feedback <span class="dd-tab-badge">{{ waiting_projects|length }}</span>
                             </button>
-                            <button class="dd-tab" data-bs-toggle="tab" data-bs-target="#tab-completed" type="button">
+                            <button class="dash-pill" data-bs-toggle="tab" data-bs-target="#tab-completed" type="button">
                                 Completed <span class="dd-tab-badge">{{ completed_total }}</span>
                             </button>
-                            <button class="dd-tab" data-bs-toggle="tab" data-bs-target="#tab-upcoming" type="button">
+                            <button class="dash-pill" data-bs-toggle="tab" data-bs-target="#tab-upcoming" type="button">
                                 Upcoming <span class="dd-tab-badge">{{ upcoming_projects|length }}</span>
                             </button>
                         </div>
@@ -310,9 +320,9 @@
                                 </div>
                                 {% endfor %}
                                 {% else %}
-                                <div class="dd-empty">
-                                    <i class="fa-solid fa-inbox"></i>
-                                    <p>No active projects. Great work!</p>
+                                <div class="dash-empty">
+                                    <i class="fa-solid fa-inbox" style="font-size:2rem;"></i>
+                                    <p class="mt-2 mb-0">No active projects. Great work!</p>
                                 </div>
                                 {% endif %}
                             </div>
@@ -340,9 +350,9 @@
                                 </div>
                                 {% endfor %}
                                 {% else %}
-                                <div class="dd-empty">
-                                    <i class="fa-solid fa-inbox"></i>
-                                    <p>No projects awaiting feedback.</p>
+                                <div class="dash-empty">
+                                    <i class="fa-solid fa-inbox" style="font-size:2rem;"></i>
+                                    <p class="mt-2 mb-0">No projects awaiting feedback.</p>
                                 </div>
                                 {% endif %}
                             </div>
@@ -372,9 +382,9 @@
                                 </div>
                                 {% endfor %}
                                 {% else %}
-                                <div class="dd-empty">
-                                    <i class="fa-solid fa-inbox"></i>
-                                    <p>No completed projects yet.</p>
+                                <div class="dash-empty">
+                                    <i class="fa-solid fa-inbox" style="font-size:2rem;"></i>
+                                    <p class="mt-2 mb-0">No completed projects yet.</p>
                                 </div>
                                 {% endif %}
                             </div>
@@ -403,9 +413,9 @@
                                 </div>
                                 {% endfor %}
                                 {% else %}
-                                <div class="dd-empty">
-                                    <i class="fa-solid fa-inbox"></i>
-                                    <p>No upcoming projects.</p>
+                                <div class="dash-empty">
+                                    <i class="fa-solid fa-inbox" style="font-size:2rem;"></i>
+                                    <p class="mt-2 mb-0">No upcoming projects.</p>
                                 </div>
                                 {% endif %}
                             </div>
@@ -416,9 +426,9 @@
                 {#  Right Panel  #}
                 <div class="dd-right-col">
                     {#  Quick Actions  #}
-                    <div class="dd-panel">
-                        <div class="dd-panel-header">
-                            <span class="dd-panel-title"><i class="fa-solid fa-bolt"></i>Quick Actions</span>
+                    <div class="dash-card">
+                        <div class="dash-card-head">
+                            <h5 class="dash-card-title mb-0"><i class="fa-solid fa-bolt"></i>Quick Actions</h5>
                         </div>
                         <div class="dd-actions-grid">
                             <a href="{% url 'branding:wizard' %}" class="dd-action-card">
@@ -441,9 +451,9 @@
                     </div>
 
                     {#  Brand Library  #}
-                    <div class="dd-panel">
-                        <div class="dd-panel-header">
-                            <span class="dd-panel-title"><i class="fa-solid fa-layer-group"></i>Brand Library</span>
+                    <div class="dash-card">
+                        <div class="dash-card-head">
+                            <h5 class="dash-card-title mb-0"><i class="fa-solid fa-layer-group"></i>Brand Library</h5>
                             <a href="{% url 'branding:collection_template_list' %}" class="dd-panel-link">View all</a>
                         </div>
                         <div class="dd-lib-stats">
@@ -469,16 +479,16 @@
                             {% endfor %}
                         </div>
                         {% else %}
-                        <div class="dd-empty" style="padding:1.5rem 1rem;">
-                            <p>No collections yet.</p>
+                        <div class="dash-empty">
+                            <p class="mt-2 mb-0">No collections yet.</p>
                         </div>
                         {% endif %}
                     </div>
 
                     {#  Recent Activity  #}
-                    <div class="dd-panel">
-                        <div class="dd-panel-header">
-                            <span class="dd-panel-title"><i class="fa-solid fa-clock-rotate-left"></i>Recent Activity</span>
+                    <div class="dash-card">
+                        <div class="dash-card-head">
+                            <h5 class="dash-card-title mb-0"><i class="fa-solid fa-clock-rotate-left"></i>Recent Activity</h5>
                             <a href="{% url 'branding:notifications' %}" class="dd-panel-link">View all</a>
                         </div>
                         {% if recent_notifications %}
@@ -498,8 +508,8 @@
                         </div>
                         {% endfor %}
                         {% else %}
-                        <div class="dd-empty" style="padding:1.5rem 1rem;">
-                            <p>No recent activity</p>
+                        <div class="dash-empty">
+                            <p class="mt-2 mb-0">No recent activity</p>
                         </div>
                         {% endif %}
                     </div>

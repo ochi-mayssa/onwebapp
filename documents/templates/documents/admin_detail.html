@@ -5,42 +5,38 @@
 
 {% block meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 
-{% block content %}
-<div class="container py-4">
-    {% include 'documents/_messages.html' %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'documents:admin_list' %}">Documents</a></li>
+<li class="breadcrumb-item active" aria-current="page">{{ document.reference }}</li>
+{% endblock %}
 
-    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
-        <div>
-            <div class="d-flex align-items-center gap-2 mb-1">
-                <h1 class="h3 fw-bold mb-0">{{ document.reference }}</h1>
-                <span class="badge bg-{{ document.display_status_tone }}">{{ document.display_status_label }}</span>
-                <span class="badge bg-light text-dark border">v{{ document.version }}</span>
-            </div>
-            <p class="text-muted mb-0">
-                {{ document.doc_type.name }}{% if document.title %} &middot; {{ document.title }}{% endif %}
-                &middot; for {{ document.client_display_name }}
-            </p>
-        </div>
-        <div class="d-flex flex-wrap gap-2">
-            <a href="{% url 'documents:admin_list' %}" class="btn btn-outline-secondary">
-                <i class="fas fa-arrow-left me-2"></i>All documents
-            </a>
-            <a href="{% url 'documents:admin_preview' document.pk %}" class="btn btn-outline-primary">
-                <i class="fas fa-eye me-2"></i>Preview
-            </a>
-            <a href="{% url 'documents:admin_edit' document.pk %}" class="btn btn-outline-primary">
-                <i class="fas fa-pen me-2"></i>Edit
-            </a>
-            <a href="{% url 'documents:admin_download' document.pk %}" class="btn btn-primary">
-                <i class="fas fa-download me-2"></i>Download PDF
-            </a>
-        </div>
-    </div>
+{% block page_title %}{{ document.reference }} <span class="badge bg-{{ document.display_status_tone }}">{{ document.display_status_label }}</span> <span class="badge bg-light text-dark border">v{{ document.version }}</span>{% endblock %}
+{% block page_subtitle %}{{ document.doc_type.name }}{% if document.title %} &middot; {{ document.title }}{% endif %} &middot; for {{ document.client_display_name }}{% endblock %}
+
+{% block page_actions %}
+<div class="d-flex gap-2 flex-wrap justify-content-end">
+    <a href="{% url 'documents:admin_list' %}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-2"></i>All documents
+    </a>
+    <a href="{% url 'documents:admin_preview' document.pk %}" class="btn btn-outline-primary">
+        <i class="fas fa-eye me-2"></i>Preview
+    </a>
+    <a href="{% url 'documents:admin_edit' document.pk %}" class="btn btn-outline-primary">
+        <i class="fas fa-pen me-2"></i>Edit
+    </a>
+    <a href="{% url 'documents:admin_download' document.pk %}" class="btn btn-primary">
+        <i class="fas fa-download me-2"></i>Download PDF
+    </a>
+</div>
+{% endblock %}
+
+{% block dashboard_content %}
+    {% include 'documents/_messages.html' %}
 
     <div class="row g-4">
         <div class="col-lg-8">
-            <div class="card border-0 shadow-sm mb-4">
-                <div class="card-body">
+            <div class="dash-card mb-4">
+                <div class="p-4">
                     <div class="row g-3">
                         <div class="col-sm-6">
                             <div class="text-muted small text-uppercase fw-bold">Client</div>
@@ -92,8 +88,8 @@
                 </div>
             </div>
 
-            <div class="card border-0 shadow-sm mb-4">
-                <div class="card-header bg-white py-3"><h6 class="fw-bold mb-0">Line items</h6></div>
+            <div class="dash-card mb-4">
+                <div class="dash-card-head"><h5 class="dash-card-title">Line items</h5></div>
                 <div class="table-responsive">
                     <table class="table align-middle mb-0">
                         <thead class="bg-light">
@@ -116,7 +112,12 @@
                                 <td class="text-end pe-4 fw-semibold">{{ item.line_total|floatformat:2|intcomma }}</td>
                             </tr>
                             {% empty %}
-                            <tr><td colspan="4" class="text-center text-muted py-4">No line items.</td></tr>
+                            <tr><td colspan="4">
+                                <div class="dash-empty">
+                                    <i data-lucide="inbox" style="width:40px;"></i>
+                                    <p class="mt-2 mb-0">No line items.</p>
+                                </div>
+                            </td></tr>
                             {% endfor %}
                         </tbody>
                         <tfoot class="bg-light">
@@ -145,9 +146,9 @@
                 </div>
             </div>
 
-            <div class="card border-0 shadow-sm mb-4">
-                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-                    <h6 class="fw-bold mb-0">Email delivery history</h6>
+            <div class="dash-card mb-4">
+                <div class="dash-card-head">
+                    <h5 class="dash-card-title">Email delivery history</h5>
                     <span class="text-muted small">{{ document.emails.count }} attempt{{ document.emails.count|pluralize }}</span>
                 </div>
                 <div class="table-responsive">
@@ -166,22 +167,27 @@
                                 <td class="ps-4">{{ email.created_at|date:"M d, Y H:i" }}</td>
                                 <td>{{ email.to_email }}</td>
                                 <td>
-                                    <span class="badge bg-{% if email.status == 'sent' %}success{% else %}danger{% endif %}">{{ email.get_status_display }}</span>
+                                    <span class="badge {% if email.status == 'sent' %}bg-success-soft text-success{% else %}bg-danger-soft text-danger{% endif %}">{{ email.get_status_display }}</span>
                                     {% if email.is_resend %}<span class="badge bg-light text-dark border">Resend</span>{% endif %}
                                 </td>
                                 <td>{% if email.sent_by %}{{ email.sent_by.get_username }}{% else %}&mdash;{% endif %}</td>
                             </tr>
                             {% empty %}
-                            <tr><td colspan="4" class="text-center text-muted py-4">Nothing has been sent yet.</td></tr>
+                            <tr><td colspan="4">
+                                <div class="dash-empty">
+                                    <i data-lucide="inbox" style="width:40px;"></i>
+                                    <p class="mt-2 mb-0">Nothing has been sent yet.</p>
+                                </div>
+                            </td></tr>
                             {% endfor %}
                         </tbody>
                     </table>
                 </div>
             </div>
 
-            <div class="card border-0 shadow-sm">
-                <div class="card-header bg-white py-3"><h6 class="fw-bold mb-0">Audit trail</h6></div>
-                <div class="card-body">
+            <div class="dash-card">
+                <div class="dash-card-head"><h5 class="dash-card-title">Audit trail</h5></div>
+                <div class="p-4">
                     <ul class="list-unstyled mb-0">
                         {% for event in events %}
                         <li class="d-flex gap-3 py-2 {% if not forloop.last %}border-bottom{% endif %}">
@@ -196,7 +202,12 @@
                             </div>
                         </li>
                         {% empty %}
-                        <li class="text-muted">No events recorded.</li>
+                        <li>
+                            <div class="dash-empty">
+                                <i data-lucide="inbox" style="width:40px;"></i>
+                                <p class="mt-2 mb-0">No events recorded.</p>
+                            </div>
+                        </li>
                         {% endfor %}
                     </ul>
                 </div>
@@ -204,9 +215,9 @@
         </div>
 
         <div class="col-lg-4">
-            <div class="card border-0 shadow-sm mb-4">
-                <div class="card-header bg-white py-3"><h6 class="fw-bold mb-0">Actions</h6></div>
-                <div class="card-body d-grid gap-2">
+            <div class="dash-card mb-4">
+                <div class="dash-card-head"><h5 class="dash-card-title">Actions</h5></div>
+                <div class="p-4 d-grid gap-2">
                     <form method="post" action="{% url 'documents:admin_send' document.pk %}">
                         {% csrf_token %}
                         <button type="submit" class="btn btn-primary w-100">
@@ -238,7 +249,7 @@
                     {% endif %}
                 </div>
                 {% if document.sent_at %}
-                <div class="card-footer bg-white">
+                <div class="p-4 border-top">
                     <div class="text-muted small text-uppercase fw-bold mb-1">Sent</div>
                     <div class="small">{{ document.sent_at|date:"M d, Y H:i" }}</div>
                     {% if document.viewed_at %}
@@ -249,9 +260,9 @@
                 {% endif %}
             </div>
 
-            <div class="card border-0 shadow-sm mb-4">
-                <div class="card-header bg-white py-3"><h6 class="fw-bold mb-0">Company signature &amp; stamp</h6></div>
-                <div class="card-body">
+            <div class="dash-card mb-4">
+                <div class="dash-card-head"><h5 class="dash-card-title">Company signature &amp; stamp</h5></div>
+                <div class="p-4">
                     <div class="row g-3 text-center">
                         <div class="col-6">
                             <div class="text-muted small text-uppercase fw-bold mb-2">Signature</div>
@@ -279,9 +290,9 @@
             </div>
 
             {% if document.latest_signature %}
-            <div class="card border-0 shadow-sm mb-4">
-                <div class="card-header bg-white py-3"><h6 class="fw-bold mb-0">Client e-signature</h6></div>
-                <div class="card-body">
+            <div class="dash-card mb-4">
+                <div class="dash-card-head"><h5 class="dash-card-title">Client e-signature</h5></div>
+                <div class="p-4">
                     <div class="fw-semibold">{{ document.latest_signature.signer_name }}</div>
                     <div class="text-muted small">{{ document.latest_signature.signer_email }}</div>
                     <div class="text-muted small">Signed {{ document.latest_signature.signed_at|date:"M d, Y H:i" }}</div>
@@ -297,9 +308,9 @@
             {% endif %}
 
             {% if public_link %}
-            <div class="card border-0 shadow-sm">
-                <div class="card-header bg-white py-3"><h6 class="fw-bold mb-0">Secure client link</h6></div>
-                <div class="card-body">
+            <div class="dash-card">
+                <div class="dash-card-head"><h5 class="dash-card-title">Secure client link</h5></div>
+                <div class="p-4">
                     <p class="text-muted small mb-2">Expires automatically and is tied to version {{ document.version }}.</p>
                     <input type="text" class="form-control form-control-sm" value="{{ public_link }}" readonly onclick="this.select();">
                 </div>
@@ -307,5 +318,4 @@
             {% endif %}
         </div>
     </div>
-</div>
 {% endblock %}

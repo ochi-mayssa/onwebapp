@@ -26,9 +26,19 @@ class AutomationRequest(models.Model):
         ('suspended', 'Suspended'),
         ('cancelled', 'Cancelled'),
     ]
+    SOURCE_CHOICES = [
+        ('manual', 'Manual request'),
+        ('consultation', 'RPA consultation form'),
+        ('chatbot', 'Chatbot consultation'),
+    ]
 
     customer = models.ForeignKey(Customer, on_delete=models.CASCADE, related_name='automation_requests')
     requested_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='automation_requests')
+    source = models.CharField(max_length=20, choices=SOURCE_CHOICES, default='manual', db_index=True)
+    source_reference = models.CharField(
+        max_length=64, blank=True,
+        help_text='Reference of the originating consultation/lead, when any.',
+    )
     title = models.CharField(max_length=200)
     description = models.TextField()
     requirement_notes = models.TextField(blank=True)
@@ -38,6 +48,10 @@ class AutomationRequest(models.Model):
     approved_at = models.DateTimeField(null=True, blank=True)
     needs_review = models.BooleanField(default=False)
     config = models.JSONField(default=dict, blank=True)
+    history = models.JSONField(
+        default=list, blank=True,
+        help_text='Append-only intake/review audit trail (no secret values).',
+    )
     setup_cost = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal('0.00'))
     recurring_fee = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal('0.00'))
     created_at = models.DateTimeField(auto_now_add=True)
@@ -45,10 +59,27 @@ class AutomationRequest(models.Model):
 
     class Meta:
         ordering = ['-created_at']
-        indexes = [models.Index(fields=['customer', 'status']), models.Index(fields=['requested_by', 'status'])]
+        indexes = [
+            models.Index(fields=['customer', 'status']),
+            models.Index(fields=['requested_by', 'status']),
+            models.Index(fields=['source', 'source_reference']),
+        ]
 
     def __str__(self):
         return f'{self.title} ({self.status})'
+
+    def log_event(self, event, *, actor=None, note='', **extra):
+        """Append a structured audit entry without touching executable config."""
+        entry = {
+            'event': event,
+            'at': timezone.now().isoformat(),
+            'actor': getattr(actor, 'get_username', lambda: '')(),
+            'note': note,
+        }
+        entry.update(extra)
+        self.history = [*(self.history or []), entry]
+        self.save(update_fields=['history', 'updated_at'])
+        return entry
 
     def approve(self, user):
         self.is_approved = True

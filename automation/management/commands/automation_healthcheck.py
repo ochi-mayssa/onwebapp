@@ -15,6 +15,7 @@ import importlib.util
 import json
 import os
 import socket
+import stat
 from urllib.parse import urlsplit
 
 from django.conf import settings
@@ -48,6 +49,31 @@ REQUIRED_ENVIRONMENT = (
 )
 
 AUTOMATION_TASK_NAME = 'automation.execute_workflow'
+
+# The browser container runs as this fixed identity and owns the shared
+# artifact root. Checks must validate its effective permissions, not root's.
+BROWSER_WORKER_UID = 10001
+BROWSER_WORKER_GID = 10001
+
+
+def _writable_directory_for_browser_worker(path: str) -> bool:
+    """Return True when UID/GID 10001 can traverse and write to ``path``.
+
+    World-writable directories are deliberately not accepted: the deployment
+    uses a single fixed owner/group for the private artifact volume.
+    """
+    try:
+        info = os.stat(path)
+    except OSError:
+        return False
+    if not stat.S_ISDIR(info.st_mode):
+        return False
+    mode = info.st_mode
+    if info.st_uid == BROWSER_WORKER_UID:
+        return bool(mode & stat.S_IWUSR) and bool(mode & stat.S_IXUSR)
+    if info.st_gid == BROWSER_WORKER_GID:
+        return bool(mode & stat.S_IWGRP) and bool(mode & stat.S_IXGRP)
+    return False
 
 
 class Command(BaseCommand):
@@ -310,9 +336,15 @@ class Command(BaseCommand):
     @staticmethod
     def _artifact_check() -> dict[str, str]:
         root = str(getattr(settings, 'AUTOMATION_ARTIFACT_ROOT', '') or '')
-        if root and os.path.isdir(root) and os.access(root, os.W_OK):
-            return Command._result(HEALTHY, 'private artifact directory exists and is writable')
-        return Command._result(UNAVAILABLE, 'private artifact directory is missing or not writable')
+        if root and _writable_directory_for_browser_worker(root):
+            return Command._result(
+                HEALTHY,
+                'private artifact directory is writable by the browser worker (uid/gid 10001)',
+            )
+        return Command._result(
+            UNAVAILABLE,
+            'private artifact directory is missing or not writable by uid/gid 10001',
+        )
 
     @staticmethod
     def _credential_key_check() -> dict[str, str]:

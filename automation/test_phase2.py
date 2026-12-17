@@ -5,12 +5,14 @@ from unittest.mock import patch
 
 from cryptography.fernet import Fernet
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from rest_framework.test import APIRequestFactory
 
 from crm.models import Customer
 
+from .access import GROUP_MANAGERS
 from .execution.engine import enqueue_workflow_execution, run_execution
 from .execution.errors import BillingRequired, ExecutionRejected
 from .forms import AutomationRequestForm
@@ -60,6 +62,8 @@ def email_config(recipient: str) -> dict:
 class InternalRpaSecurityTests(TestCase):
     def setUp(self):
         self.staff = make_staff('phase2-staff')
+        manager_group, _ = Group.objects.get_or_create(name=GROUP_MANAGERS)
+        self.staff.groups.add(manager_group)
         self.owner = make_user('phase2-owner')
         self.customer = make_customer(self.owner, name='Acme Corp')
         self.other_owner = make_user('phase2-other-owner')
@@ -109,12 +113,31 @@ class InternalRpaSecurityTests(TestCase):
         ]
         for url in urls:
             with self.subTest(url=url):
-                self.assertEqual(self.client.get(url).status_code, 302)
+                self.assertEqual(self.client.get(url).status_code, 403)
 
         approve_url = reverse('automation:internal_version_approve', args=[version.pk])
-        self.assertEqual(self.client.post(approve_url).status_code, 302)
+        self.assertEqual(self.client.post(approve_url).status_code, 403)
         version.refresh_from_db()
         self.assertFalse(version.approved)
+
+    def test_staff_flag_without_rpa_role_is_denied(self):
+        staff_without_role = make_staff('phase2-staff-no-role')
+        self.client.force_login(staff_without_role)
+
+        self.assertEqual(
+            self.client.get(reverse('automation:internal_dashboard')).status_code,
+            403,
+        )
+        self.assertEqual(
+            self.client.get(reverse('automation:admin_queue')).status_code,
+            403,
+        )
+        self.assertFalse(Customer.objects.filter(user=staff_without_role).exists())
+
+    def test_anonymous_visitor_is_redirected_to_login(self):
+        response = self.client.get(reverse('automation:internal_dashboard'))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn('/users/login/', response['Location'])
 
     def test_staff_can_create_approve_and_run_internal_workflow(self):
         self.client.force_login(self.staff)

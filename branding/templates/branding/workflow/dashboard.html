@@ -1,28 +1,8 @@
 {% extends 'branding/base.html' %}
+{% block body_class %} class="pg-branding pg-branding-workflow-dashboard-html"{% endblock %}
 {% load branding_extras %}
 
 {% block branding_content %}
-<style>
-.wf-stage-col{min-width:240px;max-width:320px;flex-shrink:0}
-.wf-stage-header{padding:.75rem 1rem;border-radius:.5rem .5rem 0 0;font-weight:700;font-size:.8rem;text-transform:uppercase;letter-spacing:.5px;color:#fff;display:flex;align-items:center;justify-content:space-between}
-.wf-stage-header .count{background:rgba(255,255,255,.3);padding:.1rem .5rem;border-radius:1rem;font-size:.7rem}
-.wf-stage-body{background:var(--surface-card,#fff);border:1px solid var(--border-color,#e5e7eb);border-top:none;border-radius:0 0 .5rem .5rem;padding:.5rem;min-height:120px}
-.wf-card{background:var(--surface-card,#fff);border:1px solid var(--border-color,#e5e7eb);border-radius:.5rem;padding:.75rem;margin-bottom:.5rem;cursor:pointer;transition:all .2s}
-.wf-card:hover{box-shadow:0 2px 8px rgba(0,0,0,.08);transform:translateY(-1px)}
-.wf-card-num{font-weight:700;font-size:.8rem;color:var(--brand-primary,#4f46e5)}
-.wf-card-company{font-size:.8rem;font-weight:600;margin:.25rem 0}
-.wf-card-meta{font-size:.7rem;color:var(--text-secondary,#6b7280)}
-.wf-card-progress{height:3px;background:#e5e7eb;border-radius:999px;margin-top:.5rem;overflow:hidden}
-.wf-card-progress-bar{height:100%;border-radius:999px;transition:width .3s}
-.wf-escalated{border-left:3px solid #ef4444}
-.wf-pill{display:inline-block;padding:.15rem .5rem;border-radius:1rem;font-size:.65rem;font-weight:600;line-height:1.4}
-.wf-legend{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1rem}
-.wf-legend-item{display:flex;align-items:center;gap:.4rem;font-size:.75rem}
-.wf-legend-dot{width:10px;height:10px;border-radius:50%}
-.wf-scroll{overflow-x:auto;padding-bottom:.5rem}
-.wf-scroll::-webkit-scrollbar{height:6px}
-.wf-scroll::-webkit-scrollbar-thumb{background:#d1d5db;border-radius:3px}
-</style>
 
 <div class="container-fluid py-3">
   <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-3">
@@ -88,7 +68,7 @@
             </div>
           </a>
           {% empty %}
-          <div class="text-center text-muted py-3 small" style="opacity:.5">No projects</div>
+          <div class="dash-empty"><i class="fa-solid fa-folder-open" style="font-size:1.5rem;"></i><p class="mt-2 mb-0 small">No projects</p></div>
           {% endfor %}
         </div>
       </div>
@@ -99,12 +79,13 @@
 
   {#  Recent Activity  #}
   {% if recent_comms %}
-  <div class="mt-4">
-    <h6 class="fw-bold mb-3"><i class="fa-solid fa-stream me-1"></i>Recent Activity</h6>
+  <div class="dash-card mt-4">
+    <div class="dash-card-head"><h5 class="dash-card-title"><i class="fa-solid fa-stream me-1"></i>Recent Activity</h5></div>
+    <div class="p-4">
     <div class="row g-2">
       {% for c in recent_comms %}
       <div class="col-12 col-md-6 col-lg-4">
-        <div class="d-flex gap-2 p-2 rounded-3" style="background:var(--surface-muted,#f9fafb)">
+        <div class="d-flex gap-2 p-2 rounded-3 bg-slate-50">
           <div class="mt-1">
             {% if c.interaction_type == 'message' %}<i class="fa-regular fa-comment text-primary"></i>
             {% elif c.interaction_type == 'question' %}<i class="fa-solid fa-circle-question text-info"></i>
@@ -120,6 +101,7 @@
         </div>
       </div>
       {% endfor %}
+    </div>
     </div>
   </div>
   {% endif %}

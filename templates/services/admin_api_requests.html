@@ -1,43 +1,28 @@
 {% extends "base.html" %}
+{% block body_class %} class="pg-services-admin-api-requests-html"{% endblock %}
 {% load i18n %}
 
 {% block title %}{% trans "API Requests" %} | {% trans "Admin" %}{% endblock %}
 
 {% block extra_css %}
-<style>
-.arq-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.9rem;margin-bottom:1.5rem}
-.arq-stat{background:var(--bg-surface);border:1px solid var(--border-color);border-radius:14px;padding:1rem 1.1rem}
-.arq-stat__label{font-size:.68rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--text-tertiary)}
-.arq-stat__value{font-family:var(--font-display);font-size:1.5rem;font-weight:800;color:var(--text-primary);line-height:1.2;margin-top:.15rem}
-.arq-stat--accent .arq-stat__value{color:#4F46E5}
-.arq-filters{background:var(--bg-surface);border:1px solid var(--border-color);border-radius:14px;padding:1rem 1.1rem;margin-bottom:1.25rem}
-.arq-table{background:var(--bg-surface);border:1px solid var(--border-color);border-radius:14px;overflow:hidden}
-.arq-table table{margin:0}
-.arq-table th{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-tertiary);font-weight:800;border-top:0;border-bottom:1px solid var(--border-color);background:transparent;padding:.85rem 1rem}
-.arq-table td{padding:.85rem 1rem;vertical-align:middle;font-size:.88rem;border-bottom-color:var(--border-color)}
-.arq-table tr:last-child td{border-bottom:0}
-.arq-ref{font-family:var(--font-display);font-weight:800;font-size:.82rem;color:#4F46E5;letter-spacing:.02em}
-.arq-sub{display:block;font-size:.74rem;color:var(--text-tertiary);margin-top:.1rem}
-.arq-viewbtn{display:inline-flex;align-items:center;gap:.35rem;font-size:.8rem;font-weight:700;color:#4F46E5;text-decoration:none;white-space:nowrap}
-.arq-viewbtn:hover{text-decoration:underline;text-underline-offset:3px}
-.arq-empty{text-align:center;padding:3rem 1rem;color:var(--text-secondary)}
-.arq-empty i{font-size:1.6rem;color:#818CF8;margin-bottom:.7rem;display:block}
-</style>
 {% endblock %}
 
-{% block content %}
-<div class="container py-5">
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
-        <div>
-            <h1 class="fw-800 text-slate-900 mb-1">{% trans "API Requests" %}</h1>
-            <p class="text-secondary mb-0">{% trans "Review, assign and track every API request from clients." %}</p>
-        </div>
-        <div class="d-flex gap-2">
-            <a class="btn btn-outline-secondary rounded-pill px-4 fw-700" href="{% url 'admin:home_apirequest_changelist' %}">
-                <i class="fas fa-cog me-1"></i>{% trans "Django Admin" %}
-            </a>
-        </div>
-    </div>
+{% block breadcrumb %}
+<li class="breadcrumb-item active" aria-current="page">{% trans "API Requests" %}</li>
+{% endblock %}
+
+{% block page_title %}{% trans "API Requests" %}{% endblock %}
+{% block page_subtitle %}{% trans "Review, assign and track every API request from clients." %}{% endblock %}
+
+{% block page_actions %}
+<div class="d-flex gap-2 flex-wrap justify-content-end">
+    <a class="btn btn-outline-secondary rounded-pill px-4 fw-700" href="{% url 'admin:home_apirequest_changelist' %}">
+        <i class="fas fa-cog me-1"></i>{% trans "Django Admin" %}
+    </a>
+</div>
+{% endblock %}
+
+{% block dashboard_content %}
 
     <div class="arq-stats">
         <div class="arq-stat arq-stat--accent">
@@ -174,5 +159,4 @@
         </ul>
     </nav>
     {% endif %}
-</div>
 {% endblock %}

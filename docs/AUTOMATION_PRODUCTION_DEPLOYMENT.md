@@ -17,7 +17,7 @@ remains pending.
 | Redis | Celery broker, result backend, Django cache | Private network only; password required |
 | Standard Celery worker | Email/HTTP automation on the default `celery` queue | No inbound port |
 | Dedicated browser worker (`Dockerfile.browser`) | Playwright/Chromium execution on the `browser` queue | No inbound port; no browser debug port |
-| Celery Beat (optional profile) | Existing periodic tasks in `CELERY_BEAT_SCHEDULE` | No inbound port; exactly one instance |
+| Celery Beat (required) | Scheduled stale-execution recovery and the existing periodic tasks in `CELERY_BEAT_SCHEDULE` | No inbound port; exactly one instance |
 | Shared artifact volume | Private screenshots and browser artifacts | Never under `MEDIA_URL`; mounted only where needed |
 
 `docker-compose.automation.prod.yml` implements this topology. It does not add a
@@ -42,8 +42,8 @@ queue.
 7. Start the browser worker with `--queue=${AUTOMATION_BROWSER_QUEUE:-browser}`,
    `--hostname=browser@%h`, `--concurrency=1`,
    `--max-tasks-per-child=20`, and soft/hard limits of `840`/`900` seconds.
-8. Start Beat only if the existing scheduled tasks in `websity_project/settings.py`
-   are required. Run exactly one Beat instance.
+8. Start exactly one Beat instance. It is required for scheduled stale-execution
+   recovery and the other periodic tasks in `websity_project/settings.py`.
 
 Standard workers must not consume the browser queue. Browser workers must not
 consume the default queue. Celery task acknowledgements use `acks_late=True`,
@@ -70,9 +70,9 @@ Use the deployment platform's secret manager or an uncommitted local `.env` file
 | `SECURE_HSTS_PRELOAD` | `False` | Enable only after the domain is approved for the preload list. |
 | `DATABASE_URL` | `postgresql://<user>:<secret>@postgres:5432/onwebapp` | Required; SQLite is development-only. |
 | `POSTGRES_DB` / `POSTGRES_USER` / `POSTGRES_PASSWORD` | `onwebapp` / `<user>` / `<secret>` | Compose-only bootstrap values. |
-| `REDIS_URL` | `redis://:<secret>@redis:6379/2` | Cache; private network. |
-| `CELERY_BROKER_URL` | `redis://:<secret>@redis:6379/0` | Broker; private network. |
-| `CELERY_RESULT_BACKEND` | `redis://:<secret>@redis:6379/1` | Results; private network. |
+| `REDIS_URL` | `redis://:<secret>@redis:6379/2` | Cache; private network. Provided to web and the standard worker only; other services fall back to the broker URL. |
+| `CELERY_BROKER_URL` | `redis://:<secret>@redis:6379/0` | Broker; private network. Required by every Django/Celery service. |
+| `CELERY_RESULT_BACKEND` | `redis://:<secret>@redis:6379/1` | Results; private network. Provided only to web, worker and browser-worker. |
 | `USE_CELERY` | `True` | Enables Celery dispatch. |
 | `AUTOMATION_EXECUTION_MODE` | `celery` | `inline` is development-only. |
 | `AUTOMATION_CREDENTIAL_ENCRYPTION_KEY` | `<Fernet key>` | Dedicated 32-byte urlsafe base64 key. Generate with `Fernet.generate_key()`. Do not derive from `SECRET_KEY` in production. |
@@ -85,19 +85,43 @@ Use the deployment platform's secret manager or an uncommitted local `.env` file
 | `AUTOMATION_STALE_EXECUTION_SECONDS` | `900` (default) | Must exceed realistic task duration. |
 | `AUTOMATION_MAX_EXECUTION_ATTEMPTS` | `3` (default) | Engine-level bounded retries. |
 | `AUTOMATION_MAX_OPERATOR_RETRIES` | `2` (default) | Separate operator retry cap. |
-| `STRIPE_SECRET_KEY` / `STRIPE_PUBLISHABLE_KEY` / `STRIPE_WEBHOOK_SECRET` / `AUTOMATION_STRIPE_WEBHOOK_SECRET` | managed values | Existing billing integration. |
-| `EMAIL_HOST` / `EMAIL_HOST_USER` / `RESEND_API_KEY` or `EMAIL_HOST_PASSWORD` | managed values | Required for production email delivery. |
+| `STRIPE_SECRET_KEY` / `STRIPE_PUBLISHABLE_KEY` / `STRIPE_WEBHOOK_SECRET` / `AUTOMATION_STRIPE_WEBHOOK_SECRET` | managed values | Existing billing integration. Web only; no Celery task uses Stripe. |
+| `EMAIL_HOST` / `EMAIL_HOST_USER` / `RESEND_API_KEY` or `EMAIL_HOST_PASSWORD` | managed values | Required for production email delivery. Web and standard worker only. |
 | `WEB_IMAGE` / `BROWSER_IMAGE` / `WEB_PORT` | optional Compose overrides | Image tags and published web port. |
 
 `docker-compose.automation.prod.yml` uses `${VAR:?message}` interpolation for
 required secrets, so it fails fast when they are absent. It contains no secret
-values. `DJANGO_ENV`, `TRUSTED_PROXY_SSL`, `SECURE_SSL_REDIRECT` and the HSTS
-variables are also passed explicitly so local staging can stay HTTP-friendly
-while production uses the trusted-proxy settings. Production settings fail at
+values. `DJANGO_ENV` is passed to every Django service; `TRUSTED_PROXY_SSL`,
+`SECURE_SSL_REDIRECT` and the HSTS variables are passed only to the web service
+so local staging can stay HTTP-friendly while production uses the trusted-proxy
+settings. Production settings fail at
 import time on a missing/insecure `SECRET_KEY`, `DEBUG=True`, wildcard or missing
 `ALLOWED_HOSTS`, non-HTTPS `SITE_URL`, SQLite `DATABASE_URL`, missing credential
 encryption key, non-Celery execution mode, missing broker, HTTP CSRF origins, or
 SSL redirect without a trusted proxy.
+
+The Compose file builds each service environment from small shared groups:
+`x-django-core` (`DJANGO_ENV`, `DEBUG`, `SECRET_KEY`, `ALLOWED_HOSTS`,
+`SITE_URL`), `x-database` (`DATABASE_URL`), `x-celery-broker`/`x-celery-full`
+(`USE_CELERY`, `CELERY_BROKER_URL`, plus `CELERY_RESULT_BACKEND` for task
+runners), and `x-automation-core` (`AUTOMATION_EXECUTION_MODE`,
+`AUTOMATION_CREDENTIAL_ENCRYPTION_KEY`).
+
+| Service | Environment | Deliberately excluded | Reason |
+| --- | --- | --- | --- |
+| `migrate` | `x-control-env` | Stripe, Resend/SMTP, `REDIS_URL`, CSRF/proxy/HSTS, artifact root, browser queue/flags, client-reporting flags, result backend | Runs `migrate`/`initialize_onwebapp` only. Production fail-fast still requires Django core, PostgreSQL, broker and credential key. |
+| `beat` | `x-control-env` | Same as `migrate` | Publishes scheduled tasks; it does not execute them. |
+| `web` | `x-web-env` | Nothing from the application surface | Serves HTTP, Stripe checkout/webhooks, email and the internal automation API. |
+| `worker` | `x-worker-env` | Stripe, CSRF/proxy/HSTS, client-reporting flags | Executes email/HTTP automation and the existing email tasks; it does not serve HTTP. |
+| `browser-worker` | `x-browser-env` | Stripe, Resend/SMTP, `REDIS_URL`, CSRF/proxy/HSTS, client-reporting flags | Executes Playwright browser automation only. |
+| `artifact-init` | none | Every application secret | One-shot volume ownership bootstrap. |
+| `postgres` / `redis` | service-local | Every application secret | Infrastructure credentials only. |
+
+`automation/test_container_security.py` enforces these exact allowlists. If a
+workflow mixes browser steps with an email action, the email step has no SMTP
+configuration in the browser worker. Split such workflows into a browser workflow
+and a standard-queue email workflow, or route them as separate executions. This is
+an explicit least-privilege trade-off, not a change to the action engine.
 
 ## 4. PostgreSQL setup
 
@@ -152,7 +176,9 @@ docker compose -f docker-compose.automation.prod.yml config >/dev/null
 # 4. Build the images.
 docker compose -f docker-compose.automation.prod.yml build web browser-worker
 
-# 5. Apply migrations as a one-off job. This applies 0006 before workers start.
+# 5. Apply migrations and one-time initialization as a dedicated job. The image
+#    no longer migrates on start; this service runs
+#    `migrate --noinput && initialize_onwebapp --skip-migrate`.
 docker compose -f docker-compose.automation.prod.yml --profile migrate run --rm migrate
 
 # 6. Verify Django and migration state.
@@ -161,12 +187,15 @@ docker compose -f docker-compose.automation.prod.yml run --rm web \
 docker compose -f docker-compose.automation.prod.yml run --rm web \
   python manage.py makemigrations --check --dry-run
 
-# 7. Start web, then the standard and browser workers.
-docker compose -f docker-compose.automation.prod.yml up -d web worker browser-worker
-
-# 8. Add Beat only if the existing schedule is required (one instance).
-docker compose -f docker-compose.automation.prod.yml --profile beat up -d beat
+# 7. Start web, the standard and browser workers, and Beat.
+#    Beat is required for automatic recovery and the other periodic tasks.
+docker compose -f docker-compose.automation.prod.yml up -d web worker browser-worker beat
 ```
+
+Beat is part of the default Compose topology and needs no profile. Run exactly
+one Beat instance; multiple schedulers would duplicate every periodic task,
+including recovery. The recovery task is idempotent, but duplicate schedules are
+still operationally incorrect.
 
 Rollback sequence: stop workers first, then stop web, restore the database
 snapshot, and redeploy the previous image tag. Do not roll back code while newer
@@ -192,13 +221,15 @@ migrations and a recorder/schema mismatch (missing `ActionExecution` table or
 stale execution columns). The command emits environment variable **names**, never
 values, and never writes execution data.
 
-Operations commands:
+Celery Beat runs stale/undelivered/due-retry recovery automatically every five
+minutes through `automation.recover_stale_executions`. The management command
+below remains available for inspection and manual intervention:
 
 ```bash
 # Inspect candidate recovery rows without changing them.
 python manage.py requeue_stale_executions --dry-run
 
-# Recover stale/undelivered/due executions. Escalates unresolved actions to review.
+# Run one recovery pass manually. Escalates unresolved actions to review.
 python manage.py requeue_stale_executions
 
 # Encrypt legacy credentials after the dedicated key is configured.
@@ -221,6 +252,29 @@ Screenshots are stored under `AUTOMATION_ARTIFACT_ROOT` through
 must not be served by `MEDIA_URL`. Web and browser workers need write access;
 the standard worker only needs read access for log/audit paths. Back up this
 volume together with the database because artifact rows reference storage keys.
+
+All application images use the fixed non-root identity `10001:10001` (the
+existing browser UID/GID). The `artifact-init` one-shot service runs as root only
+to `chown 10001:10001` the shared volume and `chmod 0750` it before web/browser
+start. `Dockerfile` also creates the artifact root with that ownership so a new
+named volume inherits it. Keep the volume private; do not share it with
+PostgreSQL, Redis, the reverse proxy or unrelated containers. The web image
+pre-creates `/app/staticfiles`, `/app/media` and `/app/private_media` owned by
+`10001:10001`; if you bind-mount host directories over them, set the same
+ownership on the host. `.dockerignore` excludes `.env`, `db.sqlite3`, `media`,
+`private_media` and `staticfiles`, so local secrets and private artifacts are not
+baked into image layers; do not remove those entries.
+
+When upgrading a deployment whose artifact volume or bind-mounted media
+directories were created by the previous root-running image, perform a one-time
+recursive `chown -R 10001:10001` on those paths (and `chmod 0750` on the artifact
+root) before starting the non-root services. New volumes inherit the image
+ownership, but existing files may still be root-owned.
+
+Both the default image command and the Compose web/worker/beat commands leave
+migrations out. Only the `migrate` profile runs `migrate` and
+`initialize_onwebapp`. Do not restore migrations to the Dockerfile `CMD`, or two
+replicas may race on schema changes.
 
 ## 9. Security and network requirements
 
@@ -250,8 +304,18 @@ volume together with the database because artifact rows reference storage keys.
   reviewed before enabling new browser workflows.
 - Logs and action records pass through central redaction helpers. Do not log
   request bodies, credentials or full URLs.
-- The browser worker runs as non-root UID 10001 with no new privileges and no
-  exposed debugging port. Keep it off the public network.
+- Web, standard worker, migration, Beat and browser containers all run as the
+  fixed non-root user `10001:10001`. The Docker image sets `USER appuser`; Compose
+  also pins `user: "10001:10001"` per service so a build regression cannot
+  silently restore root.
+- The browser worker runs read-only, with `cap_drop: ALL`,
+  `no-new-privileges`, a private `/tmp` tmpfs and no exposed debugging port. Keep
+  it off the public network. It receives the `x-browser-env` allowlist, not the
+  web/worker environments: no Stripe, Resend/SMTP or other unrelated application
+  secrets. `migrate` and `beat` use the reduced `x-control-env` group and receive
+  no application secrets either.
+- Do not add payment/e-mail secrets to the browser service for convenience. Use a
+  separate standard-queue workflow for those actions.
 
 ## 10. Known limitations
 
@@ -264,10 +328,14 @@ volume together with the database because artifact rows reference storage keys.
 - Redis result visibility and worker crash recovery depend on broker/worker
   configuration; run the health check and recovery command as separate
   operational steps.
-- `Dockerfile` still defaults to running `migrate` and `initialize_onwebapp`
-  before Gunicorn. The production Compose file overrides that command so
-  migrations happen in the explicit one-off `migrate` service. Coolify services
-  must be configured equivalently to avoid two simultaneous migration paths.
+- The `Dockerfile` runtime command is now Gunicorn only; migrations and
+  `initialize_onwebapp --skip-migrate` run in the explicit `migrate` profile
+  service. Coolify or other platforms must run an equivalent one-off migration
+  job before starting web/workers, and must not override the container command to
+  migrate on every boot.
+- A browser workflow that also contains an email action will fail that email step
+  in the browser worker because SMTP/Resend secrets were deliberately removed.
+  Split browser and email work into separate workflows/executions.
 - Production SSL redirect/HSTS are now explicit environment settings, but they
   have not been exercised behind a real Coolify/Traefik proxy. Staging must
   verify that the proxy overwrites `X-Forwarded-Proto` before enabling
@@ -284,8 +352,14 @@ file is used verbatim:
   environment and command.
 - Put PostgreSQL and Redis on Coolify's private network; never expose them.
 - Configure the browser worker as a separate service using `Dockerfile.browser`
-  and `AUTOMATION_BROWSER_WORKER=True`.
+  and `AUTOMATION_BROWSER_WORKER=True`. Give it only the variables listed in
+  `x-browser-env`; do not copy the web service's full environment or its Stripe,
+  Resend and SMTP secrets.
 - Run `migrate` as a one-off/deployment command before starting web and workers.
+  Keep the image default command as Gunicorn only.
+- Run every application service as user/group `10001:10001`. If Coolify creates
+  volumes as root, run a one-off `chown 10001:10001`/`chmod 0750` step (equivalent
+  to `artifact-init`) before web/browser start.
 - Mount the same persistent artifact volume path in web and browser services.
 - Configure resource limits, restart policies, health checks and secret
   references in Coolify's UI, since Compose `deploy` keys may be ignored.
@@ -406,10 +480,12 @@ python manage.py test automation rpa_dashboard workload -v 1
 docker compose -f docker-compose.automation.prod.yml config >/dev/null
 docker compose -f docker-compose.automation.prod.yml build web browser-worker
 docker compose -f docker-compose.automation.prod.yml --profile migrate run --rm migrate
-docker compose -f docker-compose.automation.prod.yml up -d web worker browser-worker
+docker compose -f docker-compose.automation.prod.yml up -d web worker browser-worker beat
 docker compose -f docker-compose.automation.prod.yml exec web python manage.py automation_healthcheck --check-broker --strict
 docker compose -f docker-compose.automation.prod.yml exec web python manage.py requeue_stale_executions --dry-run
 ```
 
-Do not start the `beat` profile unless the existing schedule is required, and
-never run more than one Beat instance.
+Beat starts with the production stack and must run as exactly one instance. If
+Beat is unavailable, automatic recovery stops; run the recovery command from
+cron/systemd as a temporary fallback and alert on its output. Never run more than
+one Beat instance or duplicate recovery schedule.

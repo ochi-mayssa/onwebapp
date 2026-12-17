@@ -1,15 +1,17 @@
 {% extends 'base.html' %}
 {% block title %}Social Media Dashboard{% endblock %}
 
-{% block content %}
-<div class="container mt-5">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1>Social Media Analytics Dashboard</h1>
-        <a href="{% url 'services:run_social_crawl' %}" class="btn btn-primary">
-            <i class="fas fa-sync-alt"></i> New Crawl
-        </a>
-    </div>
+{% block page_title %}Social Media Analytics Dashboard{% endblock %}
 
+{% block page_actions %}
+<div class="d-flex gap-2 flex-wrap justify-content-end">
+    <a href="{% url 'services:run_social_crawl' %}" class="btn btn-primary">
+        <i class="fas fa-sync-alt"></i> New Crawl
+    </a>
+</div>
+{% endblock %}
+
+{% block dashboard_content %}
     {% if message %}
     <div class="alert alert-info">
         {{ message }}
@@ -17,42 +19,46 @@
     {% endif %}
 
     <!-- KPI Cards -->
-    <div class="row mb-4">
-        <div class="col-md-3">
-            <div class="card text-center h-100">
-                <div class="card-body">
-                    <h5 class="card-title text-muted">Total Posts</h5>
-                    <h2 class="display-4">{{ stats.total_posts }}</h2>
+    <div class="row g-4 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="dash-stat">
+                <div class="dash-stat-top">
+                    <span class="dash-stat-label">Total Posts</span>
+                    <span class="dash-stat-icon bg-primary-soft text-primary"><i class="fas fa-newspaper"></i></span>
                 </div>
+                <div class="dash-stat-value">{{ stats.total_posts }}</div>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="card text-center h-100">
-                <div class="card-body">
-                    <h5 class="card-title text-muted">Tracked Users</h5>
-                    <h2 class="display-4">{{ stats.total_users }}</h2>
+        <div class="col-6 col-md-3">
+            <div class="dash-stat">
+                <div class="dash-stat-top">
+                    <span class="dash-stat-label">Tracked Users</span>
+                    <span class="dash-stat-icon bg-info-soft text-info"><i class="fas fa-users"></i></span>
                 </div>
+                <div class="dash-stat-value">{{ stats.total_users }}</div>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="card text-center h-100 border-success">
-                <div class="card-body">
-                    <h5 class="card-title text-success">Viral Posts</h5>
-                    <h2 class="display-4">{{ stats.viral_posts }}</h2>
+        <div class="col-6 col-md-3">
+            <div class="dash-stat">
+                <div class="dash-stat-top">
+                    <span class="dash-stat-label">Viral Posts</span>
+                    <span class="dash-stat-icon bg-success-soft text-success"><i class="fas fa-fire"></i></span>
                 </div>
+                <div class="dash-stat-value">{{ stats.viral_posts }}</div>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="card text-center h-100">
-                <div class="card-body">
-                    <h5 class="card-title text-muted">Top Hashtag</h5>
-                    {% if stats.top_hashtags %}
-                    <h3>#{{ stats.top_hashtags.0.name }}</h3>
-                    <small>{{ stats.top_hashtags.0.avg_engagement|floatformat:1 }} Avg Eng.</small>
-                    {% else %}
-                    <h3>-</h3>
-                    {% endif %}
+        <div class="col-6 col-md-3">
+            <div class="dash-stat">
+                <div class="dash-stat-top">
+                    <span class="dash-stat-label">Top Hashtag</span>
+                    <span class="dash-stat-icon bg-warning-soft text-warning"><i class="fas fa-hashtag"></i></span>
                 </div>
+                {% if stats.top_hashtags %}
+                <div class="dash-stat-value">#{{ stats.top_hashtags.0.name }}</div>
+                <small class="text-slate-500">{{ stats.top_hashtags.0.avg_engagement|floatformat:1 }} Avg Eng.</small>
+                {% else %}
+                <div class="dash-stat-value">-</div>
+                {% endif %}
             </div>
         </div>
     </div>
@@ -60,9 +66,11 @@
     <!-- Platform Breakdown -->
     <div class="row">
         <div class="col-md-6 mb-4">
-            <div class="card h-100">
-                <div class="card-header">Platform Performance</div>
-                <div class="card-body">
+            <div class="dash-card h-100">
+                <div class="dash-card-head">
+                    <h5 class="dash-card-title">Platform Performance</h5>
+                </div>
+                <div class="p-4">
                     <table class="table">
                         <thead>
                             <tr>
@@ -88,14 +96,16 @@
         </div>
 
         <div class="col-md-6 mb-4">
-            <div class="card h-100">
-                <div class="card-header">Top Hashtags</div>
-                <div class="card-body">
+            <div class="dash-card h-100">
+                <div class="dash-card-head">
+                    <h5 class="dash-card-title">Top Hashtags</h5>
+                </div>
+                <div class="p-4">
                     <ul class="list-group list-group-flush">
                         {% for tag in stats.top_hashtags %}
                         <li class="list-group-item d-flex justify-content-between align-items-center">
                             #{{ tag.name }}
-                            <span class="badge bg-primary rounded-pill">{{ tag.avg_engagement|floatformat:0 }} Eng.</span>
+                            <span class="badge rounded-pill bg-primary-soft text-primary">{{ tag.avg_engagement|floatformat:0 }} Eng.</span>
                         </li>
                         {% empty %}
                         <li class="list-group-item">No hashtags tracked.</li>
@@ -105,5 +115,4 @@
             </div>
         </div>
     </div>
-</div>
 {% endblock %}

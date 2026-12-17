@@ -34,10 +34,10 @@
       gtag('config', 'G-WY55PR801T');
     </script>
 
-    <!-- Premium Typography: Plus Jakarta Sans & Inter -->
+    <!-- Premium Typography: Manrope (unified site-wide) + Plus Jakarta Sans & Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -50,472 +50,262 @@
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     
-    <!-- Custom Theme CSS -->
-    <link rel="stylesheet" href="{% static 'css/theme.css' %}">
-    <link rel="stylesheet" href="{% static 'css/landing-system.css' %}">
-    
+    <!-- Master stylesheet: theme + landing + design system + shell + page styles -->
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+
+    <!-- Unified typography: use the OnWebApp homepage's Manrope typeface across
+         every page (headings + body). The Enterprise Automation and Automation
+         homepage keep their own typography — their body classes are excluded. -->
     <style>
-        :root {
-            --font-display: 'Plus Jakarta Sans', sans-serif;
-            --font-body: 'Inter', sans-serif;
-        }
+      body:not(.pg-automation-enterpriseautomation-html):not(.pg-automation-automationhome-html) {
+        --font-body: 'Manrope', system-ui, sans-serif;
+        --font-display: 'Manrope', system-ui, sans-serif;
+        --ds-font-body: 'Manrope', system-ui, sans-serif;
+        --ds-font-display: 'Manrope', system-ui, sans-serif;
+        font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      }
+      /* Keep icon glyphs (<i>/<svg>) and code in their own fonts. */
+      body:not(.pg-automation-enterpriseautomation-html):not(.pg-automation-automationhome-html)
+        :where(:not(i):not(svg):not(code):not(pre):not(kbd):not(samp)) {
+        font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      }
 
-        body {
-            font-family: var(--font-body);
-            -webkit-font-smoothing: antialiased;
-            margin: 0;
-            padding: 0;
-            overflow-x: hidden;
-        }
-
-        .wrap {
-            max-width: 1140px;
-            margin: 0 auto;
-            padding: 0 32px;
-            width: 100%;
-        }
-
-        .oh-section {
-            padding: 7rem 0;
-        }
-
-        h1, h2, h3, h4, .navbar-brand, .fw-800 {
-            font-family: var(--font-display);
-        }
-
-        /* Premium Glassmorphism Navbar */
-        .navbar-glass {
-            background: rgba(255, 255, 255, 0.7) !important;
-            backdrop-filter: blur(12px) saturate(180%);
-            -webkit-backdrop-filter: blur(12px) saturate(180%);
-            border-bottom: 1px solid var(--glass-border);
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        [data-theme="dark"] .navbar-glass {
-            background: rgba(15, 23, 42, 0.7) !important;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-        }
-
-        .navbar-brand {
-            font-size: 1.2rem;
-            letter-spacing: -0.02em;
-            font-weight: 800;
-        }
-
-        .nav-link {
-            font-weight: 600;
-            padding: 0.35rem 1rem !important;
-            transition: all 0.3s ease;
-            color: var(--text-secondary);
-            position: relative;
-            font-size: .88rem;
-        }
-
-        .nav-link::after {
-            content: '';
-            position: absolute;
-            bottom: 4px;
-            left: 50%;
-            width: 0;
-            height: 2px;
-            background: var(--primary-color);
-            transition: all 0.3s ease;
-            transform: translateX(-50%);
-            border-radius: 2px;
-        }
-
-        .nav-link:hover {
-            color: var(--primary-color) !important;
-        }
-
-        .nav-link:hover::after {
-            width: 16px;
-        }
-
-        .nav-link.active {
-            color: var(--primary-color) !important;
-        }
-
-        .nav-link.active::after {
-            width: 16px;
-        }
-
-        /* Dropdown Enhancements */
-        .dropdown-menu {
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius-xl);
-            box-shadow: var(--card-shadow-xl);
-            padding: 12px;
-            margin-top: 10px !important;
-            background: var(--glass-bg);
-            backdrop-filter: blur(10px);
-            animation: dropdownFade 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        @keyframes dropdownFade {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .dropdown-item {
-            border-radius: var(--radius-md);
-            padding: 8px 14px;
-            font-weight: 500;
-            font-size: .85rem;
-            transition: all 0.2s ease;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            color: var(--text-secondary);
-        }
-
-        .dropdown-item:hover {
-            background-color: var(--primary-light);
-            color: var(--primary-color);
-            transform: translateX(4px);
-        }
-
-        .service-icon {
-            width: 32px;
-            height: 32px;
-            background: var(--bg-surface-secondary);
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--primary-color);
-            font-size: 0.9rem;
-            transition: all 0.3s ease;
-        }
-
-        .dropdown-item:hover .service-icon {
-            background: var(--primary-color);
-            color: white;
-        }
-
-        /* Navbar Scrolled State */
-        .navbar-scrolled {
-            padding-top: 0.25rem !important;
-            padding-bottom: 0.25rem !important;
-            background: rgba(255, 255, 255, 0.9) !important;
-            box-shadow: var(--card-shadow-md);
-        }
-
-        [data-theme="dark"] .navbar-scrolled {
-            background: rgba(15, 23, 42, 0.9) !important;
-        }
-
-        /* Back to Top Button */
-        .back-to-top {
-            position: fixed;
-            bottom: 30px;
-            right: 30px;
-            width: 44px;
-            height: 44px;
-            background: var(--primary-color);
-            color: white;
-            border-radius: var(--radius-full);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            z-index: 1000;
-            opacity: 0;
-            visibility: hidden;
-            transition: all 0.3s ease;
-            box-shadow: var(--card-shadow-lg);
-        }
-
-        .back-to-top.visible {
-            opacity: 1;
-            visibility: visible;
-        }
-
-        .back-to-top:hover {
-            background: var(--primary-hover);
-            transform: translateY(-4px);
-        }
-
-        /* Auth Button Enhancements */
-        .btn-sm {
-            border-radius: 12px;
-            padding: 8px 20px;
-            font-weight: 700;
-            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        }
-
-        .navbar-brand img {
-            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        }
-
-        .navbar-brand:hover img {
-            transform: rotate(15deg) scale(1.1);
-        }
-
-        /* Mobile Menu Enhancements */
-        @media (max-width: 991.98px) {
-            .navbar-collapse {
-                background: rgba(255, 255, 255, 0.98);
-                backdrop-filter: blur(20px);
-                border-radius: 24px;
-                margin-top: 15px;
-                padding: 20px;
-                box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-                border: 1px solid rgba(0, 0, 0, 0.05);
-            }
-
-            [data-theme="dark"] .navbar-collapse {
-                background: rgba(15, 23, 42, 0.98);
-                border-color: rgba(255, 255, 255, 0.05);
-            }
-
-            .nav-link {
-                padding: 12px 20px !important;
-                border-radius: 12px;
-            }
-
-            .nav-link::after {
-                display: none;
-            }
-
-            .nav-link:hover {
-                background: var(--slate-50);
-            }
-        }
-
-        /* Navbar Glass Button */
-        .btn-glass {
-            background: rgba(99, 102, 241, 0.1);
-            backdrop-filter: blur(4px);
-            border: 1px solid rgba(99, 102, 241, 0.2);
-            color: var(--primary-color);
-            font-weight: 700;
-            border-radius: 12px;
-            padding: 8px 20px;
-            transition: all 0.3s ease;
-        }
-
-        .btn-glass:hover {
-            background: var(--primary-color);
-            color: white;
-            transform: translateY(-2px);
-            box-shadow: 0 10px 20px var(--primary-glow);
-        }
-
-        /* User Menu & Hamburger */
-        .user-dropdown-toggle {
-            background: none;
-            border: none;
-            padding: 0;
-            cursor: pointer;
-        }
-
-        .user-avatar-sm {
-            width: 36px;
-            height: 36px;
-            background: linear-gradient(135deg, var(--primary-color) 0%, #4F46E5 100%);
-            color: white;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 800;
-            font-size: 0.9rem;
-            box-shadow: 0 4px 10px var(--primary-glow);
-            transition: all 0.3s ease;
-        }
-
-        .user-dropdown-toggle:hover .user-avatar-sm {
-            transform: scale(1.05) translateY(-1px);
-            box-shadow: 0 6px 15px var(--primary-glow);
-        }
-
-        .navbar .dropdown-menu {
-            z-index: 9999 !important;
-        }
-
-        .dropdown-menu.rounded-24 {
-            border: 1px solid rgba(0,0,0,.06);
-            box-shadow: 0 16px 48px rgba(0,0,0,.12);
-        }
-
-        .hamburger {
-            width: 20px;
-            height: 12px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-        }
-
-        .hamburger span {
-            width: 100%;
-            height: 2px;
-            background-color: var(--text-primary);
-            border-radius: 2px;
-            transition: all 0.3s ease;
-        }
-
-        [data-theme="dark"] .hamburger span {
-            background-color: white;
-        }
-
-        .navbar-toggler[aria-expanded="true"] .hamburger span:first-child {
-            transform: translateY(5px) rotate(45deg);
-        }
-
-        .navbar-toggler[aria-expanded="true"] .hamburger span:last-child {
-            transform: translateY(-5px) rotate(-45deg);
-        }
-
-        .btn-xs {
-            padding: 4px 12px;
-            font-size: 0.75rem;
-            font-weight: 700;
-        }
-
-        /* Animated Background Blobs */
-        .bg-blob {
-            position: fixed;
-            width: 500px;
-            height: 500px;
-            background: radial-gradient(circle, rgba(99, 102, 241, 0.08) 0%, transparent 70%);
-            border-radius: 50%;
-            z-index: -1;
-            filter: blur(60px);
-            pointer-events: none;
-        }
-
-        .blob-1 { top: -100px; right: -100px; animation: float 20s infinite alternate; }
-        .blob-2 { bottom: -100px; left: -100px; animation: float 25s infinite alternate-reverse; }
-
-        @keyframes float {
-            0% { transform: translate(0, 0); }
-            100% { transform: translate(50px, 100px); }
-        }
-
-        /* Modern Scrollbar */
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: var(--bg-body); }
-        ::-webkit-scrollbar-thumb { 
-            background: var(--slate-300); 
-            border-radius: 20px;
-            border: 2px solid var(--bg-body);
-        }
-        ::-webkit-scrollbar-thumb:hover { background: var(--slate-400); }
-
-        /* ===== TOP BAR ===== */
-        .oh-topbar {
-            background: linear-gradient(160deg,#0a0f1e,#111827);
-            color: rgba(255,255,255,.7);
-            font-size: .7rem;
-            /* Extra top padding so the floating Community badge stays inside
-               the bar instead of spilling off the top of the viewport. */
-            padding: .55rem 0;
-            position: relative;
-            z-index: 1001;
-            border-bottom: 1px solid rgba(255,255,255,.04);
-        }
-        .oh-topbar::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            height: 1px;
-            background: linear-gradient(90deg,transparent,rgba(59,130,246,.12),transparent);
-        }
-        .oh-topbar a {
-            color: rgba(255,255,255,.7);
-            text-decoration: none;
-            transition: all .25s;
-            font-weight: 500;
-        }
-        .oh-topbar a:hover { color: #fff; }
-        /* Badge is pulled out of flow and pinned to the link's top-right
-           corner, so it needs the link as its positioning context. */
-        .oh-topbar .oh-topbar-community { position: relative; display: inline-block; }
-        /* Red notification bubble, floating above the Community link. */
-        .oh-topbar .oh-topbar-new {
-            position: absolute;
-            top: -.42rem;
-            right: -.55rem;
-            padding: 0 .3rem;
-            font-size: .5rem;
-            font-weight: 800;
-            line-height: 1.35;
-            letter-spacing: .02em;
-            text-transform: uppercase;
-            color: #fff;
-            white-space: nowrap;
-            background: #ef4444;
-            border-radius: 999px;
-            box-shadow: 0 0 0 2px rgba(10,15,30,.9);
-            animation: ohTopbarNewPulse 2.4s ease-in-out infinite;
-            pointer-events: none;
-        }
-        .oh-topbar .oh-topbar-new[hidden] { display: none; }
-        .oh-topbar .oh-topbar-count {
-            display: inline-block; min-width: 1.25rem; text-align: center;
-            padding: 0 .3rem; border-radius: 999px;
-            background: #ef4444; color: #fff; font-size: .62rem; font-weight: 800;
-        }
-        /* Anchor the pulse on the corner nearest the link so it doesn't look
-           like it drifts away from the text. */
-        @keyframes ohTopbarNewPulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.08); }
-        }
-        .oh-topbar .oh-topbar-new { transform-origin: bottom left; }
-        @media (prefers-reduced-motion: reduce) {
-            .oh-topbar .oh-topbar-new { animation: none; }
-        }
-        .oh-topbar-left { display: flex; align-items: center; gap: 1.5rem; }
-        .oh-topbar-right { display: flex; align-items: center; gap: 1rem; }
-        .oh-topbar-divider { width: 1px; height: 14px; background: rgba(255,255,255,.1); }
-        .oh-topbar .btn-topbar {
-            background: rgba(255,255,255,.08);
-            border: 1px solid rgba(255,255,255,.1);
-            color: #fff;
-            padding: .28rem .9rem;
-            border-radius: 999px;
-            font-size: .7rem;
-            font-weight: 600;
-            text-decoration: none;
-            transition: all .3s;
-            display: inline-flex;
-            align-items: center;
-            gap: .35rem;
-        }
-        .oh-topbar .btn-topbar:hover {
-            background: rgba(255,255,255,.15);
-            border-color: rgba(255,255,255,.25);
-            color: #fff;
-            transform: translateY(-1px);
-        }
-        @media(max-width:991.98px){
-            .oh-topbar-left, .oh-topbar-right { gap: .75rem; }
-            .oh-topbar-left a:not(.btn-topbar), .oh-topbar-right a:not(.btn-topbar) { font-size: .72rem; }
-        }
-        @media(max-width:575.98px){
-            .oh-topbar { display: none; }
-        }
-        /*  Homepage Footer  */
-        .oh-footer{padding:4rem 0 1.5rem;background:#080d1a;color:rgba(255,255,255,.6);border-top:1px solid rgba(255,255,255,.05);position:relative;width:100vw;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw)}
-        .oh-footer::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(59,130,246,.15),transparent)}
-        .oh-footer-inner{max-width:1200px;margin:0 auto;padding:0 32px;width:100%}
-        .oh-footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:2rem;margin-bottom:2.5rem}
-        .oh-footer-brand h5%font-weight:800;color:#fff;margin-bottom:.6rem;font-size:1.1rem}
-        .oh-footer-brand p{font-size:.82rem;line-height:1.7}
-        .oh-footer-col h6%font-weight:700;color:#fff;font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.85rem}
-        .oh-footer-col a{display:block;font-size:.78rem;color:rgba(255,255,255,.45);text-decoration:none;padding:.3rem 0;transition:all .25s}
-        .oh-footer-col a:hover{color:#fff;transform:translateX(3px)}
-        .oh-footer-bottom{border-top:1px solid rgba(255,255,255,.05);padding-top:1.5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;font-size:.72rem}
-        .oh-footer-legal a{color:rgba(255,255,255,.35);text-decoration:none;margin-left:1.25rem;transition:color .25s}
-        .oh-footer-legal a:hover{color:#fff}
-        @media(max-width:991.98px){.oh-footer-grid{grid-template-columns:1fr 1fr}}
-        @media(max-width:575.98px){.oh-footer-grid{grid-template-columns:1fr}}
+      /* The Tailwind Play CDN generates a `.collapse { visibility: collapse }`
+         utility because Bootstrap uses the same class name on collapsible
+         components. For non-table elements that behaves like `hidden`, so the
+         navbar menu (and other collapses) render blank. Neutralize Tailwind's
+         utility so Bootstrap's `.collapse` component keeps its intended
+         visibility (it shows/hides via `display`, not `visibility`). */
+      .collapse { visibility: visible !important; }
     </style>
+
+    <!-- Tailwind CSS (Play CDN — prototyping/preview only; use a compiled Tailwind
+         build in production). preflight is disabled so Tailwind does NOT reset
+         Bootstrap's base styles, and the container plugin is disabled so it does
+         not override Bootstrap's .container across the site. -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = { corePlugins: { preflight: false, container: false } };
+    </script>
+    <style type="text/tailwindcss">
+      @layer components {
+        /* Bootstrap underlines links by default and Tailwind's preflight is
+           disabled, so neutralize the base decoration inside the header. */
+        .owh-header a,
+        .owh-header a:hover { text-decoration: none; }
+
+        /* ---- Unified navigation bar (adaptive, ~80px, sticky) ----
+           The header mirrors the background of the page section currently
+           behind it and flips its foreground tokens for contrast. Every color
+           flows through CSS custom properties, so the bar adopts any page
+           theme with no per-page overrides. Defaults below = light theme. */
+        .owh-header {
+          --owh-bg-color: #FFFFFF;
+          --owh-bg-image: none;
+          --owh-bg-image-opacity: 0;
+          --owh-fg: #0F172A;
+          --owh-muted: #94A3B8;
+          --owh-border: #E6EAF2;
+          --owh-hover-bg: #F7F5FE;
+          --owh-hover-fg: #7C3AED;
+          --owh-accent: #7C3AED;
+          --owh-icon: #334155;
+          --owh-icon-hover-bg: #F1F5F9;
+          --owh-search-bg: #F1F5F9;
+          --owh-search-fg: #0F172A;
+          --owh-logo-filter: none;
+          background-color: var(--owh-bg-color);
+          transition: background-color .35s ease;
+        }
+        /* Gradient sections: mirror the exact gradient in a fade-able layer so
+           the swap between solid and gradient backgrounds stays smooth. */
+        .owh-header::before {
+          content: ""; position: absolute; inset: 0; z-index: 0;
+          background-image: var(--owh-bg-image);
+          background-size: cover; background-position: center;
+          opacity: var(--owh-bg-image-opacity);
+          transition: opacity .35s ease;
+          pointer-events: none;
+        }
+        /* Dark contrast mode: light foreground tokens for readable text. */
+        .owh-header[data-nav-theme="dark"] {
+          --owh-fg: #F8FAFC;
+          --owh-muted: #A5B4FC;
+          --owh-border: rgba(255,255,255,.16);
+          --owh-hover-bg: rgba(255,255,255,.12);
+          --owh-hover-fg: #FFFFFF;
+          --owh-accent: #C4B5FD;
+          --owh-icon: #E2E8F0;
+          --owh-icon-hover-bg: rgba(255,255,255,.14);
+          --owh-search-bg: rgba(255,255,255,.14);
+          --owh-search-fg: #F8FAFC;
+          --owh-logo-filter: brightness(0) invert(1);
+        }
+        .owh-bar-inner {
+          position: relative; z-index: 1;
+          max-width: 1280px; margin: 0 auto; height: 80px;
+          display: grid; grid-template-columns: 1fr auto 1fr;
+          align-items: center; gap: 16px; padding: 0 24px;
+        }
+        .owh-brand { justify-self: start; display: flex; align-items: center; }
+        .owh-logo { display: inline-flex; align-items: center; gap: 10px; }
+        .owh-logo-img { height: 52px; width: auto; display: block; filter: var(--owh-logo-filter); transition: filter .35s ease; }
+        .owh-admin-tag { font-size: 12px; font-weight: 600; color: var(--owh-accent); transition: color .35s ease; }
+        .owh-wordmark {
+          font-size: 20px; font-weight: 800; letter-spacing: -.02em; white-space: nowrap;
+          background: linear-gradient(120deg, #14B8A6 0%, #7C3AED 100%);
+          -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
+
+        /* ---- Center navigation ---- */
+        .owh-nav { justify-self: center; display: flex; align-items: center; gap: 2px; }
+        .owh-nav-link {
+          position: relative; display: inline-flex; align-items: center; gap: 6px;
+          padding: 10px 14px; border: 0; background: none; cursor: pointer;
+          font-family: inherit; font-size: 15px; font-weight: 500; line-height: 1;
+          color: var(--owh-fg); border-radius: 10px;
+          transition: color .2s ease, background .2s ease;
+        }
+        .owh-nav-link:hover { color: var(--owh-hover-fg); background: var(--owh-hover-bg); }
+        .owh-nav-link.show,
+        .owh-nav-link[aria-expanded="true"] { color: var(--owh-hover-fg); background: var(--owh-hover-bg); }
+        /* Custom chevron instead of Bootstrap's default caret triangle. */
+        .owh-header .owh-nav-link.dropdown-toggle::after { display: none; }
+        .owh-caret { font-size: .6rem; opacity: .5; transition: transform .2s ease; }
+        .owh-nav-link.show .owh-caret,
+        .owh-nav-link[aria-expanded="true"] .owh-caret { transform: rotate(180deg); }
+
+        /* ---- Dropdown panels ---- */
+        .owh-dropdown-panel {
+          border: 1px solid #EDF0F6 !important;
+          border-radius: 16px !important;
+          padding: 10px !important;
+          min-width: 274px;
+          box-shadow: 0 24px 60px -20px rgba(15,23,42,.28), 0 8px 24px -12px rgba(15,23,42,.14);
+          animation: owhDropIn .18s cubic-bezier(.22,1,.36,1);
+        }
+        .owh-dropdown-panel.owh-panel-wide { min-width: 600px; }
+        .owh-mega-cols { display: flex; gap: 6px; }
+        .owh-drop-group { min-width: 250px; display: flex; flex-direction: column; gap: 2px; }
+        .owh-drop-eyebrow {
+          display: block; padding: 8px 12px 4px; font-size: .68rem; font-weight: 700;
+          text-transform: uppercase; letter-spacing: .1em; color: #94A3B8;
+        }
+        .owh-header .owh-drop-item {
+          display: flex; align-items: center; gap: 12px;
+          padding: 9px 12px; border-radius: 11px;
+          color: #0F172A; font-size: 14px; font-weight: 500; line-height: 1.25;
+          white-space: normal; transition: background .16s ease, color .16s ease;
+        }
+        .owh-header .owh-drop-item:hover,
+        .owh-header .owh-drop-item:focus { background: #F7F5FE; color: #0F172A; }
+        .owh-ni {
+          display: inline-flex; align-items: center; justify-content: center;
+          width: 32px; height: 32px; flex: 0 0 32px; border-radius: 9px;
+          background: linear-gradient(135deg, rgba(37,99,235,.10), rgba(124,58,237,.14));
+          color: #6D28D9; font-size: .8rem;
+          transition: background .16s ease, color .16s ease;
+        }
+        .owh-header .owh-drop-item:hover .owh-ni,
+        .owh-header .owh-drawer-link:hover .owh-ni { background: linear-gradient(135deg, #2563EB, #7C3AED); color: #fff; }
+        .owh-badge-new {
+          margin-left: auto; background: #F3E8FF; color: #7C3AED;
+          font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+          padding: 2px 7px; border-radius: 999px;
+        }
+
+        /* ---- Right-hand actions ---- */
+        .owh-actions { justify-self: end; display: flex; align-items: center; gap: 10px; }
+        .owh-header .navsearch-input {
+          width: 190px; height: 40px;
+          background: var(--owh-search-bg); color: var(--owh-search-fg);
+          border-color: transparent; border-radius: 11px;
+          transition: width .2s ease, background .3s ease, color .3s ease;
+        }
+        .owh-header .navsearch-input::placeholder { color: var(--owh-muted); }
+        .owh-header .navsearch-input:focus { width: 230px; }
+        .owh-header .navsearch-icon,
+        .owh-header .navsearch-clear { color: var(--owh-muted); transition: color .3s ease; }
+        .owh-cta {
+          display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+          padding: 7px 15px; border-radius: 10px;
+          background-image: linear-gradient(135deg, #7C3AED 0%, #6D28D9 45%, #2563EB 100%);
+          background-size: 170% 170%; background-position: 0% 50%;
+          color: #fff !important; font-size: 13px; font-weight: 700; letter-spacing: -.01em;
+          box-shadow: 0 8px 20px -10px rgba(124,58,237,.6), 0 2px 6px rgba(37,99,235,.16), inset 0 1px 0 rgba(255,255,255,.28);
+          transition: transform .22s cubic-bezier(.22,1,.36,1), box-shadow .22s ease, background-position .4s ease, filter .22s ease;
+        }
+        .owh-cta:hover {
+          transform: translateY(-1px); color: #fff !important; filter: brightness(1.03);
+          background-position: 100% 50%;
+          box-shadow: 0 18px 40px -12px rgba(124,58,237,.72), 0 4px 12px rgba(37,99,235,.26), inset 0 1px 0 rgba(255,255,255,.36);
+        }
+        .owh-cta:active { transform: translateY(0) scale(.985); }
+        .owh-cta:focus-visible { outline: 2px solid #7C3AED; outline-offset: 3px; }
+        .owh-cta i { transition: transform .22s cubic-bezier(.22,1,.36,1); }
+        .owh-cta:hover i { transform: translateX(3px); }
+        .owh-iconbtn {
+          display: inline-flex; align-items: center; justify-content: center;
+          width: 40px; height: 40px; border-radius: 10px; border: 0; background: none;
+          color: var(--owh-icon); font-size: 1rem; cursor: pointer;
+          transition: background .3s ease, color .3s ease;
+        }
+        .owh-iconbtn:hover { background: var(--owh-icon-hover-bg); color: var(--owh-fg); }
+        .owh-hamburger { display: none; }
+
+        /* ---- Mobile drawer ---- */
+        .owh-drawer {
+          position: relative; z-index: 1;
+          background: var(--owh-bg-color); border-top: 1px solid var(--owh-border);
+          max-height: calc(100vh - 80px); overflow-y: auto;
+          transition: background-color .35s ease, border-color .35s ease;
+        }
+        .owh-drawer[hidden] { display: none; }
+        .owh-drawer-inner { padding: 16px 20px 28px; display: flex; flex-direction: column; gap: 4px; }
+        .owh-drawer-head {
+          display: flex; align-items: center; justify-content: space-between;
+          width: 100%; padding: 13px 6px; border: 0; background: none; cursor: pointer;
+          font-family: inherit; font-size: 15px; font-weight: 600; color: var(--owh-fg);
+          border-bottom: 1px solid var(--owh-border); text-align: left;
+          transition: color .3s ease, border-color .3s ease;
+        }
+        .owh-drawer-head i { font-size: .7rem; color: var(--owh-muted); transition: transform .2s ease, color .3s ease; }
+        .owh-drawer-head[aria-expanded="true"] i { transform: rotate(180deg); }
+        .owh-drawer-group { padding: 6px 0 10px; display: flex; flex-direction: column; gap: 2px; }
+        .owh-header .owh-drawer-link {
+          display: flex; align-items: center; gap: 12px;
+          padding: 10px; border-radius: 10px; color: var(--owh-fg);
+          font-size: 14.5px; font-weight: 500;
+          transition: background .3s ease, color .3s ease;
+        }
+        .owh-header .owh-drawer-link:hover { background: var(--owh-hover-bg); }
+        .owh-drawer-foot { margin-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+      }
+      @keyframes owhDropIn {
+        from { opacity: 0; transform: translateY(-6px); }
+        to   { opacity: 1; transform: translateY(0); }
+      }
+      /* Responsive: collapse the desktop nav/search into the drawer. */
+      @media (max-width: 1279px) {
+        .owh-bar-inner { grid-template-columns: auto 1fr; }
+        .owh-nav { display: none; }
+        .owh-search { display: none; }
+        .owh-hamburger { display: inline-flex; }
+        .owh-mega-cols { display: block; }
+      }
+      @media (max-width: 639px) {
+        .owh-bar-inner { padding: 0 16px; }
+      }
+      @media (min-width: 1280px) {
+        .owh-drawer { display: none !important; }
+      }
+      /* Respect reduced-motion: keep theme changes instant, no cross-fade. */
+      @media (prefers-reduced-motion: reduce) {
+        .owh-header, .owh-header::before,
+        .owh-header *, .owh-drawer { transition-duration: .01ms !important; }
+      }
+    </style>
+    
     
     <script>
         // Theme Toggle Logic
@@ -539,10 +329,9 @@
 
     {% block extra_head %}{% endblock %}
     {% block extra_css %}{% endblock %}
-    <link rel="stylesheet" href="{% static 'css/chatbot.css' %}">
     <script src="{% static 'js/chatbot.js' %}" defer></script>
 </head>
-<body>
+<body{% block body_class %}{% endblock %}>
     <div class="bg-blob blob-1"></div>
     <div class="bg-blob blob-2"></div>
     
@@ -552,282 +341,139 @@
     <!-- Superusers get the dedicated admin navbar everywhere -->
     {% include "_admin_navbar.html" %}
     {% else %}
-    <!-- Top Bar -->
-    <div class="oh-topbar">
-        <div class="container d-flex align-items-center justify-content-between">
-            <div class="oh-topbar-left">
-                <a class="oh-topbar-community" href="{% url 'community:home' %}">{% trans 'Community' %}<span class="oh-topbar-new" data-community-badge>{% trans 'New' %}</span></a>
-                <a href="{% url 'home:about' %}">{% trans 'About Us' %}</a>
-                <a href="{% url 'blog:index' %}">{% trans 'Insights' %}</a>
-            </div>
-            <div class="oh-topbar-right">
-                <a href="{% url 'contact:contact' %}">{% trans 'Support' %}</a>
-                <div class="oh-topbar-divider"></div>
-                {% if user.is_authenticated %}
-                    {% if user.is_staff %}
-                        <a class="btn-topbar" href="{% url 'chatbot:call_center' %}" data-cc-open-count-wrap>{% trans 'Call Center' %} <span class="oh-topbar-count" data-cc-open-count>0</span></a>
-                    {% endif %}
-                    {% if user.is_superuser %}
-                        <a href="{% url 'projects:admin_dashboard' %}" class="btn-topbar"><i class="fas fa-shield-halved"></i> {% trans 'Admin Dashboard' %}</a>
-                    {% elif user.is_staff %}
-                        <a href="{% url 'projects:team_member_projects' user.username %}" class="btn-topbar"><i class="fas fa-tasks"></i> {% trans 'My Assignments' %}</a>
-                    {% else %}
-                        <a href="{% url 'crm:client_tracking_portal' %}" class="btn-topbar"><i class="fas fa-th-large"></i> {% trans 'Client Dashboard' %}</a>
-                    {% endif %}
-                {% else %}
-                    <a href="{% url 'users:login_view' %}" class="btn-topbar"><i class="fas fa-sign-in-alt"></i> {% trans 'Sign In' %}</a>
-                {% endif %}
-            </div>
-        </div>
-    </div>
+    <!-- Unified navigation: white sticky bar (logo · centered nav · actions) -->
+    <header class="owh-header sticky top-0 z-40">
+        <div class="owh-bar-inner">
 
-    <nav class="navbar navbar-expand-lg navbar-glass {% block navbar_class %}sticky-top{% endblock %} py-2">
-        <div class="container">
+          <!-- Left: primary logo (role-aware destination) -->
+          <div class="owh-brand">
             {% if user.is_authenticated and user.is_staff and not user.is_superuser %}
-                <a class="navbar-brand py-0 d-flex align-items-center gap-2" href="{% url 'projects:team_member_projects' user.username %}">
-                    <img src="{% static 'img/logo.png' %}" alt="OnWebApp" height="32" class="d-inline-block align-text-top">
-                    <span class="fw-800 text-slate-900">OnWebApp</span>
-                </a>
+            <a class="owh-logo" href="{% url 'projects:team_member_projects' user.username %}">
+              <img src="{% static 'img/logo.png' %}" alt="OnWebApp" class="owh-logo-img">
+              <span class="owh-wordmark">OnWebApp</span>
+            </a>
             {% elif '/projects/admin/' in request.path %}
-                <a class="navbar-brand py-0 d-flex align-items-center gap-2" href="{% url 'projects:admin_dashboard' %}">
-                    <img src="{% static 'img/logo.png' %}" alt="OnWebApp" height="28" class="d-inline-block align-text-top me-1">
-                    <span class="fw-800">OnWebApp</span> <span class="text-primary fw-medium small">Admin</span>
-                </a>
+            <a class="owh-logo" href="{% url 'projects:admin_dashboard' %}">
+              <img src="{% static 'img/logo.png' %}" alt="OnWebApp" class="owh-logo-img">
+              <span class="owh-wordmark">OnWebApp</span>
+              <span class="owh-admin-tag">{% trans 'Admin' %}</span>
+            </a>
             {% else %}
-                <a class="navbar-brand py-0 d-flex align-items-center gap-2" href="{% url 'home:home' %}">
-                    <img src="{% static 'img/logo.png' %}" alt="OnWebApp" height="32" class="d-inline-block align-text-top">
-                    <span class="fw-800 text-slate-900">OnWebApp</span>
-                </a>
+            <a class="owh-logo" href="{% url 'home:home' %}">
+              <img src="{% static 'img/logo.png' %}" alt="OnWebApp" class="owh-logo-img">
+              <span class="owh-wordmark">OnWebApp</span>
+            </a>
             {% endif %}
-            
-            <div class="d-flex align-items-center order-lg-2 gap-2">
-                <!-- Navbar site search (desktop) -->
-                <div class="navsearch d-none d-lg-block">
-                    {% include "chatbot/_search_form.html" with search_id="navSearch" %}
-                </div>
-            <!-- Auth & Utilities -->
+          </div>
+
+          <!-- Center: primary navigation (desktop) -->
+          <nav class="owh-nav" aria-label="{% trans 'Primary' %}">
+
+            <div class="dropdown">
+              <button class="owh-nav-link dropdown-toggle" type="button" id="navSolutions" data-bs-toggle="dropdown" data-bs-offset="0,12" aria-expanded="false">
+                {% trans 'Solutions' %}<i class="fas fa-chevron-down owh-caret" aria-hidden="true"></i>
+              </button>
+              <div class="dropdown-menu owh-dropdown-panel" aria-labelledby="navSolutions">
+                {% include "nav/_solutions_links.html" with item_class="dropdown-item owh-drop-item" %}
+              </div>
+            </div>
+
+            <div class="dropdown">
+              <button class="owh-nav-link dropdown-toggle" type="button" id="navSoftware" data-bs-toggle="dropdown" data-bs-offset="0,12" aria-expanded="false">
+                {% trans 'Software' %}<i class="fas fa-chevron-down owh-caret" aria-hidden="true"></i>
+              </button>
+              <div class="dropdown-menu owh-dropdown-panel" aria-labelledby="navSoftware">
+                {% include "nav/_software_links.html" with item_class="dropdown-item owh-drop-item" %}
+              </div>
+            </div>
+
+            <div class="dropdown">
+              <button class="owh-nav-link dropdown-toggle" type="button" id="navTechnology" data-bs-toggle="dropdown" data-bs-offset="0,12" aria-expanded="false">
+                {% trans 'Technology' %}<i class="fas fa-chevron-down owh-caret" aria-hidden="true"></i>
+              </button>
+              <div class="dropdown-menu owh-dropdown-panel owh-panel-wide" aria-labelledby="navTechnology">
+                {% include "nav/_technology_links.html" with item_class="dropdown-item owh-drop-item" %}
+              </div>
+            </div>
+
+            <div class="dropdown">
+              <button class="owh-nav-link dropdown-toggle" type="button" id="navResources" data-bs-toggle="dropdown" data-bs-offset="0,12" aria-expanded="false">
+                {% trans 'Resources' %}<i class="fas fa-chevron-down owh-caret" aria-hidden="true"></i>
+              </button>
+              <div class="dropdown-menu owh-dropdown-panel" aria-labelledby="navResources">
+                {% include "nav/_resources_links.html" with item_class="dropdown-item owh-drop-item" %}
+              </div>
+            </div>
+
+            <div class="dropdown">
+              <button class="owh-nav-link dropdown-toggle" type="button" id="navCompany" data-bs-toggle="dropdown" data-bs-offset="0,12" aria-expanded="false">
+                {% trans 'Company' %}<i class="fas fa-chevron-down owh-caret" aria-hidden="true"></i>
+              </button>
+              <div class="dropdown-menu owh-dropdown-panel" aria-labelledby="navCompany">
+                {% include "nav/_company_links.html" with item_class="dropdown-item owh-drop-item" %}
+              </div>
+            </div>
+          </nav>
+
+          <!-- Right: search · sign in · get started -->
+          <div class="owh-actions">
+
+            <div class="owh-search navsearch">
+              {% include "chatbot/_search_form.html" with search_id="navSearch" %}
+            </div>
+
+            {% if user.is_authenticated and user.is_staff %}
+            <a href="{% url 'chatbot:call_center' %}" class="owh-iconbtn" title="{% trans 'Call Center' %}" aria-label="{% trans 'Call Center' %}">
+              <i class="fas fa-headset" aria-hidden="true"></i>
+            </a>
+            {% endif %}
+
             {% if user.is_authenticated %}
-                <div class="dropdown">
-                    <button class="user-dropdown-toggle d-flex align-items-center gap-2" type="button" id="userMenu" data-bs-toggle="dropdown" aria-expanded="false">
-                        <div class="user-avatar-sm">
-                            {{ user.username|slice:":1"|upper }}
-                        </div>
-                        <i class="fas fa-chevron-down small opacity-50"></i>
-                    </button>
-                    <ul class="dropdown-menu dropdown-menu-end shadow-xl border-0 rounded-24 p-3" aria-labelledby="userMenu" style="min-width: 260px;">
-                        <li class="px-3 py-2 mb-2 text-center border-bottom" style="border-color:rgba(0,0,0,.06) !important;">
-                            <div class="user-avatar-sm mx-auto mb-2" style="width:48px;height:48px;font-size:1.1rem;border-radius:50%;">
-                                {{ user.username|slice:":1"|upper }}
-                            </div>
-                            <span class="d-block fw-800" style="color:#111827;font-size:.9rem;">{{ user.username }}</span>
-                            <span class="d-block" style="color:#6b7280;font-size:.72rem;">{{ user.email }}</span>
-                        </li>
-                        
-                        {% if user.is_staff and not user.is_superuser %}
-                            <li><a class="dropdown-item rounded-2 py-2 px-3" href="{% url 'projects:team_member_projects' user.username %}">
-                                <span class="service-icon"><i class="fas fa-tasks"></i></span>
-                                My Assignments
-                            </a></li>
-                            <li><a class="dropdown-item rounded-2 py-2 px-3" href="{% url 'documents:admin_list' %}">
-                                <span class="service-icon"><i class="fas fa-file-signature"></i></span>
-                                {% trans 'Documents' %}
-                            </a></li>
-                            <li><a class="dropdown-item rounded-2 py-2 px-3" href="{% url 'workload:dashboard' %}">
-                                <span class="service-icon"><i class="fas fa-gauge-high"></i></span>
-                                {% trans 'Workload' %}
-                            </a></li>
-                        {% elif '/projects/admin/' not in request.path %}
-                            <li><a class="dropdown-item rounded-2 py-2 px-3" href="{% url 'crm:client_tracking_portal' %}">
-                                <span class="service-icon"><i class="fas fa-th-large"></i></span>
-                                {% trans 'Client Dashboard' %}
-                            </a></li>
-                            <li><a class="dropdown-item rounded-2 py-2 px-3" href="{% url 'documents:client_list' %}">
-                                <span class="service-icon"><i class="fas fa-file-signature"></i></span>
-                                {% trans 'My Documents' %}
-                            </a></li>
-                            <li><a class="dropdown-item rounded-2 py-2 px-3" href="{% url 'workload:dashboard' %}">
-                                <span class="service-icon"><i class="fas fa-gauge-high"></i></span>
-                                {% trans 'My Workload' %}
-                            </a></li>
-                            <li><a class="dropdown-item rounded-2 py-2 px-3" href="{% url 'users:profile_dashboard' %}">
-                                <span class="service-icon"><i class="fas fa-user-circle"></i></span>
-                                {% trans 'Profile' %}
-                            </a></li>
-                        {% endif %}
-
-                        {% if user.is_staff and user.is_superuser %}
-                            <li><hr class="dropdown-divider" style="border-color:rgba(0,0,0,.06);margin:.5rem 0;"></li>
-                            <li class="dropdown-header px-3 py-1" style="font-size:.65rem;text-transform:uppercase;letter-spacing:.1em;color:#6b7280;font-weight:700;">Admin Control</li>
-                            <li><a class="dropdown-item rounded-2 py-2 px-3" href="{% url 'root_dashboard:command_center' %}">
-                                <span class="service-icon" style="background: rgba(239, 68, 68, 0.1); color: #ef4444;"><i class="fas fa-crown"></i></span>
-                                Root Command Center
-                            </a></li>
-                            <li><a class="dropdown-item rounded-2 py-2 px-3" href="{% monitoring_url %}">
-                                <span class="service-icon"><i class="fas fa-heartbeat"></i></span>
-                                Platform Monitoring
-                            </a></li>
-                            <li><a class="dropdown-item rounded-2 py-2 px-3" href="{% url 'projects:platform_dashboard' %}">
-                                <span class="service-icon"><i class="fas fa-tachometer-alt"></i></span>
-                                Platform
-                            </a></li>
-                            <li><a class="dropdown-item rounded-2 py-2 px-3" href="{% url 'crm:dashboard' %}">
-                                <span class="service-icon"><i class="fas fa-users"></i></span>
-                                CRM Center
-                            </a></li>
-                            <li><a class="dropdown-item rounded-2 py-2 px-3" href="{% url 'documents:admin_list' %}">
-                                <span class="service-icon"><i class="fas fa-file-signature"></i></span>
-                                Documents &amp; E-Signature
-                            </a></li>
-                            <li><a class="dropdown-item rounded-2 py-2 px-3" href="{% url 'workload:dashboard' %}">
-                                <span class="service-icon"><i class="fas fa-gauge-high"></i></span>
-                                Workload Management
-                            </a></li>
-                            <li><a class="dropdown-item rounded-2 py-2 px-3" href="{% url 'admin:home_apirequest_changelist' %}">
-                                <span class="service-icon"><i class="fas fa-code"></i></span>
-                                {% trans 'API Requests' %}
-                            </a></li>
-                        {% endif %}
-
-                        <li><hr class="dropdown-divider" style="border-color:rgba(0,0,0,.06);margin:.5rem 0;"></li>
-                        
-                        <!-- Theme Toggle -->
-                        <li class="px-3 py-2 d-flex justify-content-between align-items-center">
-                            <span style="font-size:.8rem;font-weight:600;color:#374151;">{% trans 'Theme' %}</span>
-                            {% if request.resolver_match.url_name != 'login_view' and request.resolver_match.url_name != 'signup' %}
-                            <button id="themeToggle" class="btn btn-sm rounded-pill px-3 py-1 border-0" style="background:#f3f4f6;font-size:.72rem;font-weight:600;color:#374151;" title="{% trans 'Toggle theme' %}">
-                                <i id="themeIcon" class="fas fa-moon me-1"></i> {% trans 'Mode' %}
-                            </button>
-                            {% endif %}
-                        </li>
-
-                        <!-- Language Selector -->
-                        <li class="px-3 py-2">
-                            <form action="{% url 'set_language' %}" method="post">
-                                {% csrf_token %}
-                                <input type="hidden" name="next" value="{{ request.path }}">
-                                <select name="language" class="form-select form-select-sm rounded-pill border-0" style="background:#f3f4f6;font-size:.75rem;font-weight:600;color:#374151;padding:.4rem .75rem;" onchange="this.form.submit()" aria-label="{% trans 'Select language' %}">
-                                    {% get_current_language as LANGUAGE_CODE %}
-                                    {% get_available_languages as LANGUAGES %}
-                                    {% for lang in LANGUAGES %}
-                                        <option value="{{ lang.0 }}" {% if lang.0 == LANGUAGE_CODE %}selected{% endif %}>{{ lang.1 }}</option>
-                                    {% endfor %}
-                                </select>
-                            </form>
-                        </li>
-
-                        <li class="px-3 pt-2 mt-1 border-top" style="border-color:rgba(0,0,0,.06) !important;">
-                            <a class="btn btn-sm w-100 rounded-pill fw-700 py-2" style="background:#fee2e2;color:#dc2626;font-size:.8rem;" href="{% url 'users:logout' %}">
-                                <i class="fas fa-sign-out-alt me-2"></i>{% trans 'Log Out' %}
-                            </a>
-                        </li>
-                    </ul>
-                </div>
+              {% include "_nav_auth_menus.html" %}
             {% else %}
-                <!-- Compact Guest Settings -->
-                <div class="dropdown me-2">
-                    <button class="btn btn-sm btn-light rounded-pill px-3 py-2 border-0" type="button" id="guestSettings" data-bs-toggle="dropdown" aria-expanded="false">
-                        <i class="fas fa-cog opacity-50"></i>
-                    </button>
-                    <ul class="dropdown-menu dropdown-menu-end shadow-xl border-0 rounded-24 p-3" aria-labelledby="guestSettings">
-                        <li class="px-3 py-2 d-flex justify-content-between align-items-center">
-                            <span class="small fw-600 text-slate-600">{% trans 'Theme' %}</span>
-                            <button id="themeToggle" class="btn btn-xs btn-light rounded-pill px-3 py-1 border-0" title="{% trans 'Toggle theme' %}">
-                                <i id="themeIcon" class="fas fa-moon me-1"></i> <span class="x-small fw-700">Mode</span>
-                            </button>
-                        </li>
-                        <li class="px-3 py-2">
-                            <form action="{% url 'set_language' %}" method="post" class="d-flex align-items-center">
-                                {% csrf_token %}
-                                <input type="hidden" name="next" value="{{ request.path }}">
-                                <select name="language" class="form-select form-select-sm x-small fw-700 rounded-pill bg-light border-0" onchange="this.form.submit()" aria-label="{% trans 'Select language' %}">
-                                    {% get_current_language as LANGUAGE_CODE %}
-                                    {% get_available_languages as LANGUAGES %}
-                                    {% for lang in LANGUAGES %}
-                                        <option value="{{ lang.0 }}" {% if lang.0 == LANGUAGE_CODE %}selected{% endif %}>{{ lang.1 }}</option>
-                                    {% endfor %}
-                                </select>
-                            </form>
-                        </li>
-                    </ul>
-                </div>
+              <a href="{% url 'users:login_view' %}" class="owh-cta"><i class="fas fa-arrow-right-to-bracket" aria-hidden="true"></i>{% trans 'Sign In' %}</a>
             {% endif %}
-            
-            <!-- Mobile menu toggle -->
-            <button class="navbar-toggler ms-2 border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" 
-                    aria-controls="navbarNav" aria-expanded="false" aria-label="{% trans 'Toggle navigation' %}">
-                <div class="hamburger">
-                    <span></span>
-                    <span></span>
-                </div>
+
+            <button id="mobileNavToggle" type="button" class="owh-iconbtn owh-hamburger"
+                    aria-controls="mobileNav" aria-expanded="false" aria-label="{% trans 'Toggle navigation' %}">
+              <svg id="mobileNavIconOpen" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" style="width:24px;height:24px;"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5M3.75 17.25h16.5" /></svg>
+              <svg id="mobileNavIconClose" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" style="width:24px;height:24px;display:none;"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
             </button>
+          </div>
         </div>
-        
-        <!-- Services Navigation Menu -->
-        <div class="collapse navbar-collapse order-lg-1" id="navbarNav">
-            <ul class="navbar-nav ms-auto">
 
-                <!-- Navbar site search (mobile) -->
-                <li class="nav-item d-lg-none px-3 pt-2 pb-1">
-                    <div class="navsearch navsearch-mobile">
-                        {% include "chatbot/_search_form.html" with search_id="navSearchMobile" %}
-                    </div>
-                </li>
+      <!-- Mobile drawer -->
+      <div id="mobileNav" class="owh-drawer" hidden>
+        <div class="owh-drawer-inner">
+          <div class="owh-search-mobile navsearch navsearch-mobile">
+            {% include "chatbot/_search_form.html" with search_id="navSearchMobile" %}
+          </div>
 
-                <!-- Unified nav (same as homepage on all pages) -->
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="servicesMenuUnified" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            {% trans 'Services' %}
-                        </a>
-                        {% include "./_services_dropdown.html" with menu_id="servicesMenuUnified" %}
-                    </li>
-                    {% if request.user.is_authenticated %}
-                        <li class="nav-item">
-                            <a class="nav-link" href="{% url 'home:home' %}">{% trans 'Home' %}</a>
-                        </li>
-                    {% endif %}
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="softwareMenuUnified" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            {% trans 'Software' %}
-                        </a>
-                        {% include "./_software_dropdown.html" with menu_id="softwareMenuUnified" %}
-                    </li>
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="technologyMenuUnified" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            {% trans 'Technology' %}
-                        </a>
-                        <ul class="dropdown-menu shadow-xl border-0 rounded-24 p-3" aria-labelledby="technologyMenuUnified" style="min-width:240px;">
-                            <li><span class="dropdown-header px-3 py-1" style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#64748b;">{% trans 'Integration' %}</span></li>
-                            <li><a class="dropdown-item rounded-2 py-2 px-3" href="{% url 'integration:integration_homepage' %}"><i class="fas fa-plug me-2" style="color:#2563eb;font-size:.8rem;"></i>{% trans 'Integration Services' %}</a></li>
-                            <li><a class="dropdown-item rounded-2 py-2 px-3" href="{% url 'integration:system_integration' %}"><i class="fas fa-project-diagram me-2" style="color:#4F46E5;font-size:.8rem;"></i>{% trans 'System Integration' %}</a></li>
-                            <li><a class="dropdown-item rounded-2 py-2 px-3" href="{% url 'integration:data_integration' %}"><i class="fas fa-database me-2" style="color:#0ea5e9;font-size:.8rem;"></i>{% trans 'Data Integration' %}</a></li>
-                            <li><a class="dropdown-item rounded-2 py-2 px-3" href="{% url 'integration:b2b_integration' %}"><i class="fas fa-handshake me-2" style="color:#7c3aed;font-size:.8rem;"></i>{% trans 'B2B Integration' %}</a></li>
-                            <li><a class="dropdown-item rounded-2 py-2 px-3" href="{% url 'integration:social_media_integration' %}"><i class="fas fa-hashtag me-2" style="color:#9333ea;font-size:.8rem;"></i>{% trans 'Social Media Integration' %}</a></li>
-                            <li><hr class="dropdown-divider border-0" style="border-top:1px solid rgba(15,23,42,.08);margin:4px 0"></li>
-                            <li><span class="dropdown-header px-3 py-1" style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#64748b;">{% trans 'Automation' %}</span></li>
-                            <li><a class="dropdown-item rounded-2 py-2 px-3" href="{% url 'home:automation_home' %}"><i class="fas fa-house me-2" style="color:#D9A441;font-size:.8rem;"></i>{% trans 'Automation Home' %}</a></li>
-                            <li><a class="dropdown-item rounded-2 py-2 px-3" href="{% url 'home:enterprise_automation' %}"><i class="fas fa-sitemap me-2" style="color:#F97316;font-size:.8rem;"></i>{% trans 'Enterprise Automation' %}</a></li>
-                            <li><a class="dropdown-item rounded-2 py-2 px-3" href="{% url 'home:website_automation' %}"><i class="fas fa-window-maximize me-2" style="color:#0F172A;font-size:.8rem;"></i>{% trans 'Website Automation' %}</a></li>
-                            <li><a class="dropdown-item rounded-2 py-2 px-3" href="{% url 'home:rpa_solutions' %}"><i class="fas fa-gears me-2" style="color:#5B21B6;font-size:.8rem;"></i>{% trans 'RPA Solutions' %}</a></li>
-                            <li><a class="dropdown-item rounded-2 py-2 px-3" href="{% url 'home:rpa_bpa' %}"><i class="fas fa-robot me-2" style="color:#7c3aed;font-size:.8rem;"></i>{% trans 'RPA & BPA' %}</a></li>
-                        </ul>
-                    </li>
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="seoMenuUnified" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            {% trans 'SEO' %}
-                        </a>
-                        <ul class="dropdown-menu shadow-xl border-0 rounded-24 p-3" aria-labelledby="seoMenuUnified" style="min-width:220px;">
-                            <li><a class="dropdown-item rounded-2 py-2 px-3" href="{% url 'seo_analyzer:seo_home_marketing' %}"><i class="fas fa-search me-2" style="color:#1e40af;font-size:.8rem;"></i>{% trans 'SEO Home' %}</a></li>
-                            <li><a class="dropdown-item rounded-2 py-2 px-3" href="{% url 'seo_analyzer:seo_keyword_marketing' %}"><i class="fas fa-key me-2" style="color:#1e40af;font-size:.8rem;"></i>{% trans 'SEO Keywords' %}</a></li>
-                            <li><a class="dropdown-item rounded-2 py-2 px-3" href="{% url 'seo_analyzer:seo_content_marketing' %}"><i class="fas fa-file-alt me-2" style="color:#1e40af;font-size:.8rem;"></i>{% trans 'SEO Content' %}</a></li>
-                            <li><a class="dropdown-item rounded-2 py-2 px-3" href="{% url 'seo_analyzer:seo_url_marketing' %}"><i class="fas fa-link me-2" style="color:#1e40af;font-size:.8rem;"></i>{% trans 'URL for SEO' %}</a></li>
-                            <li><a class="dropdown-item rounded-2 py-2 px-3" href="{% url 'seo_analyzer:seo_links_marketing' %}"><i class="fas fa-project-diagram me-2" style="color:#1e40af;font-size:.8rem;"></i>{% trans 'SEO Links' %}</a></li>
-                        </ul>
-                    </li>
-            </ul>
-            
-            <!-- Mobile Auth is now handled by the user-dropdown in order-lg-2 -->
+          <button class="owh-drawer-head" type="button" data-bs-toggle="collapse" data-bs-target="#mNavSolutions" aria-expanded="false" aria-controls="mNavSolutions">{% trans 'Solutions' %}<i class="fas fa-chevron-down" aria-hidden="true"></i></button>
+          <div class="collapse" id="mNavSolutions"><div class="owh-drawer-group">{% include "nav/_solutions_links.html" with item_class="owh-drawer-link" %}</div></div>
+
+          <button class="owh-drawer-head" type="button" data-bs-toggle="collapse" data-bs-target="#mNavSoftware" aria-expanded="false" aria-controls="mNavSoftware">{% trans 'Software' %}<i class="fas fa-chevron-down" aria-hidden="true"></i></button>
+          <div class="collapse" id="mNavSoftware"><div class="owh-drawer-group">{% include "nav/_software_links.html" with item_class="owh-drawer-link" %}</div></div>
+
+          <button class="owh-drawer-head" type="button" data-bs-toggle="collapse" data-bs-target="#mNavTechnology" aria-expanded="false" aria-controls="mNavTechnology">{% trans 'Technology' %}<i class="fas fa-chevron-down" aria-hidden="true"></i></button>
+          <div class="collapse" id="mNavTechnology"><div class="owh-drawer-group">{% include "nav/_technology_links.html" with item_class="owh-drawer-link" %}</div></div>
+
+          <button class="owh-drawer-head" type="button" data-bs-toggle="collapse" data-bs-target="#mNavResources" aria-expanded="false" aria-controls="mNavResources">{% trans 'Resources' %}<i class="fas fa-chevron-down" aria-hidden="true"></i></button>
+          <div class="collapse" id="mNavResources"><div class="owh-drawer-group">{% include "nav/_resources_links.html" with item_class="owh-drawer-link" %}</div></div>
+
+          <button class="owh-drawer-head" type="button" data-bs-toggle="collapse" data-bs-target="#mNavCompany" aria-expanded="false" aria-controls="mNavCompany">{% trans 'Company' %}<i class="fas fa-chevron-down" aria-hidden="true"></i></button>
+          <div class="collapse" id="mNavCompany"><div class="owh-drawer-group">{% include "nav/_company_links.html" with item_class="owh-drawer-link" %}</div></div>
+
+          <div class="owh-drawer-foot">
+            {% if user.is_authenticated %}
+            <a class="owh-cta" style="justify-content:center;" href="{% url 'users:dashboard' %}">{% trans 'Dashboard' %}</a>
+            {% else %}
+            <a class="owh-cta" style="justify-content:center;" href="{% url 'users:login_view' %}"><i class="fas fa-arrow-right-to-bracket" aria-hidden="true"></i>{% trans 'Sign In' %}</a>
+            {% endif %}
+          </div>
         </div>
-    </nav>
+      </div>
+    </header>
     {% endif %}
     {% endblock %}
 
@@ -1043,15 +689,19 @@
     // Navbar Scroll Logic
     document.addEventListener('DOMContentLoaded', function() {
         const navbar = document.querySelector('.navbar');
-        
-        window.addEventListener('scroll', function() {
-            if (window.scrollY > 50) {
-                navbar.classList.add('navbar-scrolled');
-            } else {
-                navbar.classList.remove('navbar-scrolled');
-            }
-        });
-        
+
+        // Only wire scroll effects when a Bootstrap navbar is present (admin
+        // shell). The public two-tier header does not use .navbar.
+        if (navbar) {
+            window.addEventListener('scroll', function() {
+                if (window.scrollY > 50) {
+                    navbar.classList.add('navbar-scrolled');
+                } else {
+                    navbar.classList.remove('navbar-scrolled');
+                }
+            });
+        }
+
         // Active Link Highlighting
         const currentPath = window.location.pathname;
         const navLinks = document.querySelectorAll('.nav-link');
@@ -1062,6 +712,26 @@
             }
         });
 
+        // Unified header: mobile drawer toggle
+        const mobileNavToggle = document.getElementById('mobileNavToggle');
+        const mobileNav = document.getElementById('mobileNav');
+        const iconOpen = document.getElementById('mobileNavIconOpen');
+        const iconClose = document.getElementById('mobileNavIconClose');
+
+        if (mobileNavToggle && mobileNav) {
+            mobileNavToggle.addEventListener('click', function() {
+                const nowOpen = mobileNav.hasAttribute('hidden');
+                if (nowOpen) {
+                    mobileNav.removeAttribute('hidden');
+                } else {
+                    mobileNav.setAttribute('hidden', '');
+                }
+                mobileNavToggle.setAttribute('aria-expanded', String(nowOpen));
+                if (iconOpen) iconOpen.style.display = nowOpen ? 'none' : 'inline';
+                if (iconClose) iconClose.style.display = nowOpen ? 'inline' : 'none';
+            });
+        }
+
         // Initialize Lucide Icons if they exist
         if (typeof lucide !== 'undefined') {
             lucide.createIcons();
@@ -1070,144 +740,9 @@
     </script>
     
     
-    <style>
-    /* Navbar site search */
-    .navsearch { position: relative; }
-    .navsearch-form { position: relative; }
-    .navsearch-input {
-        width: 210px;
-        max-width: 42vw;
-        height: 38px;
-        padding: 0 34px 0 34px;
-        font-size: .82rem;
-        border-radius: 20px;
-        border: 1px solid var(--border-color);
-        background: var(--bg-surface-secondary, #f3f4f6);
-        color: var(--text-primary);
-        transition: width .2s ease, border-color .2s ease, box-shadow .2s ease;
-    }
-    .navsearch-input:focus {
-        width: 280px;
-        max-width: 52vw;
-        outline: none;
-        border-color: #7c3aed;
-        box-shadow: 0 0 0 3px rgba(124, 58, 237, .15);
-    }
-    .navsearch-input::-webkit-search-cancel-button { cursor: pointer; }
-    .navsearch-icon {
-        position: absolute;
-        left: 13px;
-        top: 50%;
-        transform: translateY(-50%);
-        font-size: .78rem;
-        color: var(--text-secondary);
-        pointer-events: none;
-    }
-    .navsearch-clear {
-        position: absolute;
-        right: 8px;
-        top: 50%;
-        transform: translateY(-50%);
-        border: none;
-        background: transparent;
-        color: var(--text-secondary);
-        cursor: pointer;
-        font-size: .78rem;
-        line-height: 1;
-        padding: 4px;
-        display: none;
-    }
-    .navsearch-clear.visible { display: block; }
-    .navsearch-menu {
-        position: absolute;
-        top: calc(100% + 8px);
-        right: 0;
-        width: 380px;
-        max-width: 88vw;
-        /* Must stay scrollable: a tall result list that runs past the viewport
-           with overflow:hidden swallows the wheel and looks like a frozen page. */
-        max-height: min(58vh, 420px);
-        overflow-y: auto;
-        overscroll-behavior: contain;
-        background: var(--bg-surface, #fff);
-        border: 1px solid var(--border-color);
-        border-radius: 14px;
-        box-shadow: 0 12px 34px rgba(0, 0, 0, .14);
-        z-index: 1060;
-    }
-    .navsearch-menu[hidden] { display: none; }
-    .navsearch-item {
-        display: block;
-        padding: 10px 14px;
-        text-decoration: none;
-        border-bottom: 1px solid var(--border-color);
-        transition: background .15s;
-    }
-    .navsearch-item:last-child { border-bottom: none; }
-    .navsearch-item:hover,
-    .navsearch-item.active { background: rgba(124, 58, 237, .08); }
-    .navsearch-item-title {
-        font-size: .84rem;
-        font-weight: 600;
-        color: var(--text-primary);
-        display: flex;
-        align-items: center;
-        gap: 6px;
-    }
-    .navsearch-item-path {
-        font-size: .7rem;
-        color: #7c3aed;
-        overflow-wrap: anywhere;
-    }
-    .navsearch-item-snippet {
-        font-size: .76rem;
-        color: var(--text-secondary);
-        margin-top: 2px;
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-    }
-    .navsearch-status {
-        padding: 12px 14px;
-        font-size: .8rem;
-        color: var(--text-secondary);
-        text-align: center;
-    }
-    .navsearch-all {
-        display: block;
-        padding: 10px 14px;
-        font-size: .78rem;
-        font-weight: 600;
-        color: #7c3aed;
-        text-align: center;
-        text-decoration: none;
-        background: var(--bg-surface-secondary, #f3f4f6);
-        border-top: 1px solid var(--border-color);
-        /* Pinned so it stays reachable while the result list scrolls. */
-        position: sticky;
-        bottom: 0;
-    }
-    .navsearch-all:hover { background: rgba(124, 58, 237, .1); }
-    /* Full-width variant inside the mobile collapse menu */
-    .navsearch-mobile .navsearch-input { width: 100%; max-width: none; }
-    .navsearch-mobile .navsearch-input:focus { width: 100%; max-width: none; }
-    .navsearch-mobile .navsearch-menu {
-        position: static;
-        width: 100%;
-        max-width: none;
-        /* Capped so the sticky navbar cannot grow past the viewport and push
-           the rest of the page out of reach. */
-        max-height: 40vh;
-        margin-top: 6px;
-        box-shadow: none;
-    }
-    .navsearch-mobile { position: static; }
 
-    </style>
-
-    <!-- Chatbot widget. Behaviour lives in static/js/chatbot.js and
-         static/css/chatbot.css, shared with the /chatbot/ full page. -->
+    <!-- Chatbot widget. Behaviour lives in static/js/chatbot.js; chat styles
+         live in static/css/styles.css, shared with the /chatbot/ full page. -->
     <div class="owa-chat" data-chat-root
          data-chat-defer="1"
            data-chat-endpoint="{% url 'chatbot:chatbot_suggestions' %}"
@@ -1273,6 +808,156 @@
         
         document.querySelectorAll('.animate-on-scroll').forEach(el => observer.observe(el));
     });
+    </script>
+
+    <script>
+    // Smart Adaptive Navbar
+    // Detects the page section currently behind the sticky header and mirrors
+    // its background (solid color or gradient), flipping the header's contrast
+    // tokens for readability. Reusable across every page — no per-page colors.
+    (function () {
+        'use strict';
+        var header = document.querySelector('.owh-header');
+        if (!header) return;   // admin shell / pages without the unified bar
+
+        // ---- color helpers -------------------------------------------------
+        function parseColor(str) {
+            if (!str) return null;
+            str = String(str).trim().toLowerCase();
+            if (str === 'transparent') return { r: 0, g: 0, b: 0, a: 0 };
+            var m = str.match(/^rgba?\(([^)]+)\)$/);
+            if (m) {
+                var p = m[1].split(',').map(function (s) { return parseFloat(s); });
+                return { r: p[0] || 0, g: p[1] || 0, b: p[2] || 0, a: p.length > 3 ? p[3] : 1 };
+            }
+            var h = str.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/);
+            if (h) {
+                var v = h[1];
+                if (v.length === 3) v = v[0] + v[0] + v[1] + v[1] + v[2] + v[2];
+                return { r: parseInt(v.slice(0, 2), 16), g: parseInt(v.slice(2, 4), 16), b: parseInt(v.slice(4, 6), 16), a: 1 };
+            }
+            return null;
+        }
+
+        function luminance(c) {
+            function ch(v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
+            return 0.2126 * ch(c.r) + 0.7152 * ch(c.g) + 0.0722 * ch(c.b);
+        }
+
+        function averageGradient(bgImage) {
+            if (!bgImage || bgImage === 'none' || bgImage.indexOf('gradient') === -1) return null;
+            var stops = bgImage.match(/rgba?\([^)]+\)/g) || [];
+            if (!stops.length) return null;
+            var r = 0, g = 0, b = 0, n = 0;
+            stops.forEach(function (s) {
+                var c = parseColor(s);
+                if (c) { r += c.r; g += c.g; b += c.b; n++; }
+            });
+            return n ? { r: r / n, g: g / n, b: b / n, a: 1 } : null;
+        }
+
+        // Resolve the effective background of an element, walking up ancestors
+        // when a section is transparent so inherited page colors still count.
+        function effectiveBackground(el) {
+            var node = el;
+            while (node && node.nodeType === 1 && node !== document.documentElement) {
+                var cs = getComputedStyle(node);
+                var color = parseColor(cs.backgroundColor);
+                var solid = color && color.a > 0.05;
+                var img = cs.backgroundImage;
+                var gradient = (img && img !== 'none' && img.indexOf('gradient') !== -1) ? img : null;
+                if (gradient) {
+                    return { color: solid ? color : (averageGradient(img) || color), gradient: gradient };
+                }
+                if (solid) return { color: color, gradient: null };
+                node = node.parentElement;
+            }
+            return { color: { r: 255, g: 255, b: 255, a: 1 }, gradient: null };
+        }
+
+        var currentKey = '';
+        function apply(section) {
+            var bg = effectiveBackground(section);
+            var c = bg.color || { r: 255, g: 255, b: 255 };
+            var rgb = 'rgb(' + Math.round(c.r) + ',' + Math.round(c.g) + ',' + Math.round(c.b) + ')';
+            var mode = luminance(c) > 0.5 ? 'light' : 'dark';
+            var key = rgb + '|' + (bg.gradient || '') + '|' + mode;
+            if (key === currentKey) return;   // skip redundant writes → no flicker
+            currentKey = key;
+
+            header.style.setProperty('--owh-bg-color', rgb);
+            if (bg.gradient) {
+                header.style.setProperty('--owh-bg-image', bg.gradient);
+                header.style.setProperty('--owh-bg-image-opacity', '1');
+            } else {
+                header.style.setProperty('--owh-bg-image-opacity', '0');
+            }
+            header.setAttribute('data-nav-theme', mode);
+        }
+
+        // ---- sections to watch --------------------------------------------
+        function collectSections() {
+            var scope = document.querySelector('main') || document.body;
+            var nodes = scope.querySelectorAll('section');
+            // Fallback for pages built from plain band <div>s.
+            if (nodes.length < 2) nodes = scope.querySelectorAll(':scope > div, :scope > section');
+            return Array.prototype.slice.call(nodes).filter(function (n) {
+                if (n.offsetHeight <= 4) return false;
+                var st = getComputedStyle(n);
+                // Keep only in-flow page bands — skip fixed decorative layers
+                // (background blobs, the chat widget, etc.).
+                return st.display !== 'none' && st.position !== 'fixed' && !n.classList.contains('bg-blob');
+            });
+        }
+
+        var sections = [];
+        var scores = new WeakMap();
+        var observer = null;
+
+        function pickBest() {
+            var best = null, bestScore = -1;
+            sections.forEach(function (el) {
+                var s = scores.get(el) || 0;
+                if (s > bestScore) { bestScore = s; best = el; }
+            });
+            if (best && bestScore > 0) apply(best);
+        }
+
+        function build() {
+            if (observer) observer.disconnect();
+            sections = collectSections();
+            scores = new WeakMap();
+            if (!sections.length) return;
+            var band = Math.max(header.offsetHeight || 80, 1);
+            var bottomMargin = -Math.max(window.innerHeight - band, 1);
+            observer = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (!entry.isIntersecting) { scores.set(entry.target, 0); return; }
+                    var ir = entry.intersectionRect, rb = entry.rootBounds;
+                    var area = (ir && rb) ? ir.width * ir.height : 0;
+                    var bandArea = (rb && rb.width * rb.height) || 1;
+                    scores.set(entry.target, area / bandArea);
+                });
+                pickBest();
+            }, {
+                root: null,
+                rootMargin: '0px 0px ' + bottomMargin + 'px 0px',
+                threshold: [0, 0.01, 0.25, 0.5, 0.75, 1]
+            });
+            sections.forEach(function (el) { observer.observe(el); });
+        }
+
+        // Apply as early as possible, then rebuild after full load and on
+        // viewport changes (the detection band depends on viewport height).
+        apply(collectSections()[0] || document.body);
+        build();
+        window.addEventListener('load', build);
+        var raf;
+        window.addEventListener('resize', function () {
+            cancelAnimationFrame(raf);
+            raf = requestAnimationFrame(build);
+        });
+    })();
     </script>
 
     {% block extra_js %}{% endblock %}

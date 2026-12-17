@@ -162,7 +162,14 @@ def fail_action(
     classification: str,
     metadata: dict[str, Any] | None = None,
 ) -> ActionExecution | None:
-    """Record a bounded failure or an ambiguous external outcome."""
+    """Record a bounded failure or an ambiguous external outcome.
+
+    A ``failed`` action is finished for the current worker but remains eligible
+    for a bounded retry. Its lease is released inside the same ownership-guarded
+    UPDATE, so a replacement worker can acquire it only after the old worker's
+    token is invalidated. Ambiguous outcomes keep their token and are never
+    auto-retried; operator confirmation is still the only way to reset them.
+    """
     state = 'outcome_unknown' if classification in AMBIGUOUS_CLASSIFICATIONS else 'failed'
     values = {
         'state': state,
@@ -171,6 +178,8 @@ def fail_action(
         'failure_code': str(code or '')[:64],
         'result_metadata': redact_mapping(metadata or {}),
     }
+    if state == 'failed':
+        values['worker_token'] = ''
     updated = ActionExecution.objects.filter(
         pk=record.pk, state='running', worker_token=worker_token,
     ).update(**values)
@@ -178,6 +187,21 @@ def fail_action(
         return None
     record.refresh_from_db()
     return record
+
+
+def invalidate_failed_action_leases(execution_id: int, *, expected_worker_token: str) -> int:
+    """Release leases left on legacy ``failed`` action rows by a lost worker.
+
+    Recovery uses this only after it has conditionally revoked the execution's
+    lease. The action UPDATE is also conditional: it touches only ``failed``
+    rows carrying the exact token being invalidated. Running, succeeded,
+    ``outcome_unknown`` and ``needs_review`` rows are never unlocked here.
+    """
+    return ActionExecution.objects.filter(
+        execution_id=execution_id,
+        state='failed',
+        worker_token=expected_worker_token,
+    ).exclude(worker_token='').update(worker_token='')
 
 
 def escalate_to_review(

@@ -1,101 +1,122 @@
 {% extends 'base.html' %}
 
-{% block content %}
-<div class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2>Operations & HR Dashboard</h2>
-        {% if user.is_staff %}
-        <a href="{% url 'onboard_employee' %}" class="btn btn-success"><i class="fas fa-user-plus"></i> Onboard Employee</a>
-        {% endif %}
+{% block title %}Operations &amp; HR Dashboard | OnWebApp{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item active">Operations &amp; HR</li>
+{% endblock %}
+
+{% block page_title %}Operations &amp; HR Dashboard{% endblock %}
+{% block page_subtitle %}Leaves, tasks, and incidents across the operations team.{% endblock %}
+
+{% block page_actions %}
+{% if user.is_staff %}
+<a href="{% url 'onboard_employee' %}" class="btn btn-primary rounded-pill px-4 fw-700">
+    <i data-lucide="user-plus" class="me-1" style="width:18px;"></i>Onboard Employee
+</a>
+{% endif %}
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="row g-4">
+    <!-- Sidebar / Stats -->
+    <div class="col-md-3">
+        <div class="row g-3 mb-3">
+            <div class="col-6 col-md-12">
+                <div class="dash-stat">
+                    <div class="dash-stat-top">
+                        <span class="dash-stat-label">Leaves Taken</span>
+                        <span class="dash-stat-icon bg-primary-soft text-primary"><i data-lucide="calendar-off" style="width:20px;"></i></span>
+                    </div>
+                    <div class="dash-stat-value">{{ my_leaves|length }}</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-12">
+                <div class="dash-stat">
+                    <div class="dash-stat-top">
+                        <span class="dash-stat-label">Open Tasks</span>
+                        <span class="dash-stat-icon bg-warning-soft text-warning"><i data-lucide="clipboard-list" style="width:20px;"></i></span>
+                    </div>
+                    <div class="dash-stat-value">{{ my_tasks.count }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-grid gap-2">
+            <a href="{% url 'submit_leave' %}" class="btn btn-primary rounded-pill px-4 fw-700">Request Leave</a>
+            <a href="{% url 'report_incident' %}" class="btn btn-light border rounded-pill px-4 fw-700 text-danger">Report Incident</a>
+        </div>
     </div>
 
-    <div class="row">
-        <!-- Sidebar / Stats -->
-        <div class="col-md-3 mb-4">
-            <div class="card mb-3">
-                <div class="card-header bg-primary text-white">My Stats</div>
-                <div class="card-body">
-                    <h6>Leaves Taken: {{ my_leaves|length }}</h6>
-                    <h6>Open Tasks: {{ my_tasks.count }}</h6>
-                </div>
+    <!-- Main Content -->
+    <div class="col-md-9">
+
+        <!-- Pending Approvals (Manager Only) -->
+        {% if pending_approvals %}
+        <div class="dash-card mb-4">
+            <div class="dash-card-head">
+                <h5 class="dash-card-title"><i data-lucide="pen-line" class="me-2 text-warning" style="width:18px;"></i>Pending Leave Approvals</h5>
             </div>
-            
-            <div class="d-grid gap-2">
-                <a href="{% url 'submit_leave' %}" class="btn btn-outline-primary">Request Leave</a>
-                <a href="{% url 'report_incident' %}" class="btn btn-outline-danger">Report Incident</a>
+            <div class="list-group list-group-flush">
+                {% for req in pending_approvals %}
+                <div class="list-group-item d-flex justify-content-between align-items-center py-3">
+                    <div>
+                        <span class="fw-800 text-slate-900">{{ req.employee.get_full_name }}</span> requested {{ req.leave_type }}
+                        <br>
+                        <small class="text-secondary">{{ req.start_date }} to {{ req.end_date }} ({{ req.reason }})</small>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'approve_leave' req.id 'approve' %}" class="btn btn-sm btn-success rounded-pill px-3 fw-700">Approve</a>
+                        <a href="{% url 'approve_leave' req.id 'reject' %}" class="btn btn-sm btn-light border rounded-pill px-3 fw-700 text-danger">Reject</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- My Tasks -->
+        <div class="dash-card mb-4">
+            <div class="dash-card-head">
+                <h5 class="dash-card-title"><i data-lucide="list-checks" class="me-2 text-primary" style="width:18px;"></i>My Operations Tasks</h5>
+            </div>
+            <div class="list-group list-group-flush">
+                {% for task in my_tasks %}
+                <div class="list-group-item py-3">
+                    <div class="d-flex w-100 justify-content-between align-items-center">
+                        <h6 class="mb-0 fw-800 text-slate-900">{{ task.title }}</h6>
+                        <span class="badge bg-{{ task.priority|lower|yesno:'info,warning,danger,danger' }}-soft text-{{ task.priority|lower|yesno:'info,warning,danger,danger' }} rounded-pill px-3 py-2 fw-800">{{ task.priority }}</span>
+                    </div>
+                    <p class="mb-1 text-secondary">{{ task.description }}</p>
+                    <small class="text-secondary">Due: {{ task.due_date|default:"No deadline" }}</small>
+                </div>
+                {% empty %}
+                <div class="list-group-item text-secondary fw-600 py-3">No active tasks.</div>
+                {% endfor %}
             </div>
         </div>
 
-        <!-- Main Content -->
-        <div class="col-md-9">
-            
-            <!-- Pending Approvals (Manager Only) -->
-            {% if pending_approvals %}
-            <div class="card mb-4 border-warning">
-                <div class="card-header bg-warning text-dark">
-                    <h5 class="mb-0"><i class="fas fa-signature"></i> Pending Leave Approvals</h5>
-                </div>
-                <div class="list-group list-group-flush">
-                    {% for req in pending_approvals %}
-                    <div class="list-group-item d-flex justify-content-between align-items-center">
-                        <div>
-                            <strong>{{ req.employee.get_full_name }}</strong> requested {{ req.leave_type }}
-                            <br>
-                            <small>{{ req.start_date }} to {{ req.end_date }} ({{ req.reason }})</small>
-                        </div>
-                        <div>
-                            <a href="{% url 'approve_leave' req.id 'approve' %}" class="btn btn-sm btn-success">Approve</a>
-                            <a href="{% url 'approve_leave' req.id 'reject' %}" class="btn btn-sm btn-danger">Reject</a>
-                        </div>
-                    </div>
-                    {% endfor %}
-                </div>
+        <!-- Active Incidents -->
+        <div class="dash-card mb-4">
+            <div class="dash-card-head">
+                <h5 class="dash-card-title"><i data-lucide="triangle-alert" class="me-2 text-danger" style="width:18px;"></i>Active Incidents</h5>
             </div>
-            {% endif %}
-
-            <!-- My Tasks -->
-            <div class="card mb-4">
-                <div class="card-header">
-                    <h5 class="mb-0"><i class="fas fa-tasks"></i> My Operations Tasks</h5>
-                </div>
-                <div class="list-group list-group-flush">
-                    {% for task in my_tasks %}
-                    <div class="list-group-item">
-                        <div class="d-flex w-100 justify-content-between">
-                            <h6 class="mb-1">{{ task.title }}</h6>
-                            <small class="badge bg-{{ task.priority|lower|yesno:'info,warning,danger,danger' }}">{{ task.priority }}</small>
-                        </div>
-                        <p class="mb-1">{{ task.description }}</p>
-                        <small>Due: {{ task.due_date|default:"No deadline" }}</small>
+            <div class="list-group list-group-flush">
+                {% for inc in active_incidents %}
+                <div class="list-group-item py-3">
+                    <div class="d-flex w-100 justify-content-between align-items-center">
+                        <h6 class="mb-0 fw-800 text-slate-900"><span class="text-danger">[{{ inc.get_severity_display }}]</span> {{ inc.title }}</h6>
+                        <small class="text-secondary">{{ inc.get_status_display }}</small>
                     </div>
-                    {% empty %}
-                    <div class="list-group-item">No active tasks.</div>
-                    {% endfor %}
+                    <p class="mb-1 text-secondary">{{ inc.description }}</p>
+                    <small class="text-secondary">Reported by {{ inc.reported_by.username }} on {{ inc.created_at|date }}</small>
                 </div>
+                {% empty %}
+                <div class="list-group-item text-secondary fw-600 py-3">No active incidents.</div>
+                {% endfor %}
             </div>
-
-            <!-- Active Incidents -->
-            <div class="card mb-4 border-danger">
-                <div class="card-header bg-danger text-white">
-                    <h5 class="mb-0"><i class="fas fa-exclamation-triangle"></i> Active Incidents</h5>
-                </div>
-                <div class="list-group list-group-flush">
-                    {% for inc in active_incidents %}
-                    <div class="list-group-item">
-                        <div class="d-flex w-100 justify-content-between">
-                            <h6 class="mb-1">[{{ inc.get_severity_display }}] {{ inc.title }}</h6>
-                            <small>{{ inc.get_status_display }}</small>
-                        </div>
-                        <p class="mb-1">{{ inc.description }}</p>
-                        <small>Reported by {{ inc.reported_by.username }} on {{ inc.created_at|date }}</small>
-                    </div>
-                    {% empty %}
-                    <div class="list-group-item">No active incidents.</div>
-                    {% endfor %}
-                </div>
-            </div>
-
         </div>
+
     </div>
 </div>
 {% endblock %}

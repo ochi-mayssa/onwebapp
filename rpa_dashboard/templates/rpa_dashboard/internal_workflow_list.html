@@ -5,36 +5,36 @@
 {% block page_subtitle %}{% trans "Staff-managed automation workflows only." %}{% endblock %}
 
 {% block operations_content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h2 class="h5 mb-0">Workflow inventory</h2>
-  <a class="btn btn-sm btn-outline-secondary" href="{% url 'automation:internal_workflow_create' %}">Create workflow</a>
-</div>
+<div class="dash-card">
+  <div class="dash-card-head">
+    <h5 class="dash-card-title">Workflow inventory</h5>
+    <a class="btn btn-light border rounded-pill px-3 fw-700" href="{% url 'automation:internal_workflow_create' %}">Create workflow</a>
+  </div>
 
 {% if workflows %}
-<div class="table-responsive card border-0 shadow-sm rounded-4">
-  <table class="table align-middle mb-0">
-    <thead>
-      <tr><th>Workflow</th><th>Customer</th><th>Status</th><th>Active versions</th><th>Linked work items</th></tr>
-    </thead>
-    <tbody>
-      {% for workflow in workflows %}
-      <tr>
-        <td>
-          <a href="{% url 'rpa_dashboard:internal_workflow_detail' workflow.pk %}">{{ workflow.title }}</a>
-          <div class="small text-muted">#{{ workflow.pk }} · {{ workflow.get_trigger_display }}</div>
-        </td>
-        <td>{{ workflow.customer.name }}</td>
-        <td><span class="badge bg-secondary">{{ workflow.get_status_display }}</span></td>
-        <td>{{ workflow.versions.count }}</td>
-        <td>{{ workflow.workload_items.count }}</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-</div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr><th class="px-4 py-3">Workflow</th><th class="px-4 py-3">Customer</th><th class="px-4 py-3">Status</th><th class="px-4 py-3">Active versions</th><th class="px-4 py-3">Linked work items</th></tr>
+      </thead>
+      <tbody>
+        {% for workflow in workflows %}
+        <tr>
+          <td class="px-4 py-3">
+            <a href="{% url 'rpa_dashboard:internal_workflow_detail' workflow.pk %}">{{ workflow.title }}</a>
+            <div class="small text-secondary">#{{ workflow.pk }} · {{ workflow.get_trigger_display }}</div>
+          </td>
+          <td class="px-4 py-3">{{ workflow.customer.name }}</td>
+          <td class="px-4 py-3"><span class="badge bg-surface-secondary text-secondary rounded-pill px-3 py-2 fw-800">{{ workflow.get_status_display }}</span></td>
+          <td class="px-4 py-3">{{ workflow.versions.count }}</td>
+          <td class="px-4 py-3">{{ workflow.workload_items.count }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 {% else %}
-<div class="card border-0 shadow-sm rounded-4 p-4">
-  <p class="text-muted mb-0">No internal workflows exist yet. Create one in the Phase 2 workflow editor.</p>
-</div>
+  <div class="dash-empty"><i data-lucide="inbox" style="width:40px;"></i><p class="mt-2 mb-0">No internal workflows exist yet. Create one in the Phase 2 workflow editor.</p></div>
 {% endif %}
+</div>
 {% endblock %}

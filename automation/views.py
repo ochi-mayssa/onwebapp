@@ -5,7 +5,7 @@ import logging
 
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required, user_passes_test
+from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db.models import Q
 from django.http import HttpResponse, JsonResponse
@@ -15,8 +15,15 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
 
 from crm.models import Customer
-from workload.permissions import is_global_manager
 
+from .access import (
+    can_approve,
+    can_manage,
+    rpa_approve_required,
+    rpa_manage_required,
+    rpa_operate_required,
+    rpa_view_required,
+)
 from .billing.base import BillingError, WebhookVerificationError
 from .billing.service import process_webhook, start_checkout
 from .execution.engine import (
@@ -32,6 +39,14 @@ from .forms import (
     InternalWorkflowCreateForm,
     InternalWorkflowForm,
     WorkflowVersionForm,
+)
+from .intake import (
+    IntakeError,
+    convert_chat_lead,
+    convert_consultation,
+    ensure_draft_workflow,
+    pending_chat_leads,
+    pending_consultations,
 )
 from .models import (
     AutomationExecution,
@@ -52,7 +67,7 @@ from .operations import (
     step_history,
     visible_artifacts,
 )
-from .security.redaction import redact_mapping, redact_text
+from .security.redaction import customer_safe_mapping, customer_safe_text
 from .services import (
     SIDE_EFFECT_CONFIRMATION,
     retry_blockers,
@@ -99,12 +114,6 @@ def _client_execution_qs(user):
             execution_context=AutomationExecution.CONTEXT_INTERNAL,
         )
     return queryset
-
-
-internal_rpa_required = user_passes_test(
-    is_global_manager,
-    login_url='home:home',
-)
 
 
 def _wants_json(request) -> bool:
@@ -183,7 +192,15 @@ def my_automations(request):
 @login_required
 def automation_detail(request, pk):
     workflow = get_object_or_404(_customer_workflows(request.user), pk=pk)
-    executions = _client_execution_qs(request.user).filter(workflow=workflow).order_by('-created_at')[:10]
+    executions = list(
+        _client_execution_qs(request.user)
+        .filter(workflow=workflow)
+        .order_by('-created_at')[:10]
+    )
+    # Never render a raw engine/driver error to a customer: strip secrets,
+    # tracebacks, server paths and private hosts first.
+    for execution in executions:
+        execution.customer_error = customer_safe_text(execution.error_message)
     subscription = (
         Subscription.objects.filter(customer=workflow.customer).order_by('-created_at').first()
     )
@@ -263,7 +280,7 @@ def execution_status(request, pk):
         'status': execution.status,
         'attempt_count': execution.attempt_count,
         'failure_code': execution.failure_code,
-        'error_message': redact_text(execution.error_message),
+        'error_message': customer_safe_text(execution.error_message),
         'next_retry_at': execution.next_retry_at.isoformat() if execution.next_retry_at else None,
         'started_at': execution.started_at.isoformat() if execution.started_at else None,
         'completed_at': execution.completed_at.isoformat() if execution.completed_at else None,
@@ -272,8 +289,8 @@ def execution_status(request, pk):
                 'level': log.level,
                 # Legacy/pre-redaction rows may still hold raw secrets, so apply
                 # the same recursive redaction used by the staff operations view.
-                'message': redact_text(log.message),
-                'payload': redact_mapping(log.payload),
+                'message': customer_safe_text(log.message),
+                'payload': customer_safe_mapping(log.payload),
                 'created_at': log.created_at.isoformat(),
             }
             for log in logs
@@ -371,24 +388,105 @@ def stripe_webhook(request):
 
 
 @login_required
-@internal_rpa_required
+@rpa_approve_required
 def admin_queue(request):
     requests = AutomationRequest.objects.select_related('customer', 'requested_by').order_by('-created_at')
-    return render(request, 'automation/admin_queue.html', {'requests': requests})
+    return render(request, 'automation/admin_queue.html', {
+        'requests': requests,
+        'consultations': pending_consultations(),
+        'chat_leads': pending_chat_leads(),
+        'can_approve': can_approve(request.user),
+        'can_manage': can_manage(request.user),
+    })
 
 
 @login_required
-@internal_rpa_required
+@rpa_approve_required
+@require_POST
+def intake_convert_consultation(request, pk):
+    from home.models import RPAConsultationRequest
+
+    consultation = get_object_or_404(RPAConsultationRequest, pk=pk)
+    try:
+        automation_request, created = convert_consultation(
+            consultation,
+            actor=request.user,
+            email=(request.POST.get('email') or '').strip() or None,
+        )
+    except IntakeError as exc:
+        messages.error(request, str(exc))
+    else:
+        messages.success(
+            request,
+            f'Consultation {consultation.reference} converted to request '
+            f'#{automation_request.pk}.' if created else
+            f'Consultation {consultation.reference} was already converted.',
+        )
+    return redirect('automation:admin_queue')
+
+
+@login_required
+@rpa_approve_required
+@require_POST
+def intake_convert_chat_lead(request, pk):
+    from chatbot.models import ChatLead
+
+    lead = get_object_or_404(ChatLead, pk=pk)
+    try:
+        automation_request, created = convert_chat_lead(
+            lead,
+            actor=request.user,
+            email=(request.POST.get('email') or '').strip() or None,
+        )
+    except IntakeError as exc:
+        messages.error(request, str(exc))
+    else:
+        messages.success(
+            request,
+            f'Chat lead #{lead.pk} converted to request #{automation_request.pk}.'
+            if created else f'Chat lead #{lead.pk} was already converted.',
+        )
+    return redirect('automation:admin_queue')
+
+
+@login_required
+@rpa_manage_required
+@require_POST
+def request_create_workflow(request, pk):
+    automation_request = get_object_or_404(AutomationRequest, pk=pk)
+    workflow, created = ensure_draft_workflow(automation_request, actor=request.user)
+    if created:
+        messages.success(
+            request,
+            f'Draft workflow #{workflow.pk} created. Configure version v1 and '
+            f'approve it before execution.',
+        )
+    else:
+        messages.info(request, f'A workflow already exists for this request (#{workflow.pk}).')
+    return redirect('automation:admin_queue')
+
+
+@login_required
+@rpa_approve_required
 @require_POST
 def approve_request(request, pk):
     automation_request = get_object_or_404(AutomationRequest, pk=pk)
     automation_request.approve(request.user)
+    automation_request.log_event('request_approved', actor=request.user)
+
     workflow = automation_request.workflows.filter(customer=automation_request.customer).first()
-    if workflow:
+    if workflow is None:
+        workflow, _created = ensure_draft_workflow(automation_request, actor=request.user)
+        messages.success(
+            request,
+            f'Automation request approved. Draft workflow #{workflow.pk} created; '
+            f'configure and approve a version before execution.',
+        )
+    else:
         workflow.status = 'approved'
         workflow.approved_by = request.user
         workflow.save(update_fields=['status', 'approved_by', 'updated_at'])
-    messages.success(request, 'Automation request approved.')
+        messages.success(request, 'Automation request approved.')
     return redirect('automation:admin_queue')
 
 
@@ -404,7 +502,7 @@ def record_execution(request, pk):
 # ===========================================================================
 
 @login_required
-@internal_rpa_required
+@rpa_view_required
 def internal_dashboard(request):
     workflows = (
         AutomationWorkflow.objects
@@ -425,7 +523,7 @@ def internal_dashboard(request):
 
 
 @login_required
-@internal_rpa_required
+@rpa_manage_required
 def internal_workflow_create(request):
     if request.method == 'POST':
         form = InternalWorkflowCreateForm(request.POST)
@@ -451,7 +549,7 @@ def internal_workflow_create(request):
 
 
 @login_required
-@internal_rpa_required
+@rpa_view_required
 def internal_workflow_detail(request, pk):
     workflow = get_object_or_404(
         AutomationWorkflow.objects.filter(managed_internally=True).select_related('customer'),
@@ -472,7 +570,7 @@ def internal_workflow_detail(request, pk):
 
 
 @login_required
-@internal_rpa_required
+@rpa_manage_required
 def internal_workflow_edit(request, pk):
     workflow = get_object_or_404(AutomationWorkflow, pk=pk, managed_internally=True)
     if request.method == 'POST':
@@ -491,7 +589,7 @@ def internal_workflow_edit(request, pk):
 
 
 @login_required
-@internal_rpa_required
+@rpa_manage_required
 def internal_version_create(request, pk):
     workflow = get_object_or_404(AutomationWorkflow, pk=pk, managed_internally=True)
     if request.method == 'POST':
@@ -513,7 +611,7 @@ def internal_version_create(request, pk):
 
 
 @login_required
-@internal_rpa_required
+@rpa_approve_required
 @require_POST
 def internal_version_approve(request, pk):
     version = get_object_or_404(
@@ -530,7 +628,7 @@ def internal_version_approve(request, pk):
 
 
 @login_required
-@internal_rpa_required
+@rpa_operate_required
 def internal_execution_create(request):
     if request.method == 'POST':
         form = InternalExecutionForm(request.POST)
@@ -572,7 +670,7 @@ def internal_execution_create(request):
 
 
 @login_required
-@internal_rpa_required
+@rpa_view_required
 def internal_execution_list(request):
     from .operations import internal_execution_queryset
 
@@ -588,7 +686,7 @@ def internal_execution_list(request):
 
 
 @login_required
-@internal_rpa_required
+@rpa_view_required
 def internal_execution_detail(request, pk):
     execution = get_object_or_404(
         AutomationExecution.objects.select_related(

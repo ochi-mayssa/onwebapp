@@ -14,6 +14,7 @@ from io import StringIO
 from unittest.mock import patch
 
 from cryptography.fernet import Fernet
+from django.conf import settings
 from django.core.management import call_command
 from django.test import TestCase, override_settings
 from django.utils import timezone
@@ -21,15 +22,18 @@ from django.utils import timezone
 from .execution.engine import (
     _claim_execution,
     _finish,
+    _finish_retry_exhausted,
     _owned_update,
     enqueue_workflow_execution,
     run_execution,
 )
 from .execution.errors import ExecutionRejected
-from .models import AutomationExecution, ExecutionLog
+from .management.commands.requeue_stale_executions import run_recovery
+from .models import ActionExecution, AutomationExecution, ExecutionLog
 from .operations import compute_dashboard_metrics, internal_execution_queryset
 from .security.ssrf import safe_http_request
 from .services import SIDE_EFFECT_CONFIRMATION, retry_blockers, retry_internal_execution
+from .tasks import recover_stale_executions_task
 from .testing import (
     make_customer,
     make_plan,
@@ -193,6 +197,10 @@ class AtomicClaimTests(ReliabilityFixtures):
         self.assertEqual(len(execution.failure_history), 1)
         self.assertEqual(execution.failure_history[0]['event'], 'terminal_failure')
 
+        action = ActionExecution.objects.get(execution=execution, action_index=0)
+        self.assertEqual(action.state, 'succeeded')
+        self.assertEqual(action.failure_code, '')
+
     def test_preflight_failure_cannot_overwrite_a_concurrent_claim(self):
         execution = self._execution()
         original_token = execution.worker_token
@@ -204,6 +212,92 @@ class AtomicClaimTests(ReliabilityFixtures):
         )
         execution.refresh_from_db()
         self.assertEqual(execution.status, 'running')
+
+
+class RetryExhaustionFinalizationTests(ReliabilityFixtures):
+    def _exhausted(self, key: str, *, token: str, heartbeat=None):
+        execution = self._execution(key=key)
+        stamp = heartbeat or timezone.now() - timedelta(minutes=1)
+        AutomationExecution.objects.filter(pk=execution.pk).update(
+            status='running',
+            worker_token=token,
+            attempt_count=3,
+            started_at=stamp,
+            last_heartbeat_at=stamp,
+        )
+        execution.refresh_from_db()
+        return execution
+
+    def test_retry_exhausted_finalizes_with_current_owned_token(self):
+        execution = self._exhausted('exhausted-owned', token='owner-worker')
+
+        finalized = _finish_retry_exhausted(
+            execution.pk,
+            result={'completed_steps': []},
+            owned_token='owner-worker',
+            max_attempts=3,
+        )
+
+        self.assertTrue(finalized)
+        execution.refresh_from_db()
+        self.assertEqual(execution.status, 'failed')
+        self.assertEqual(execution.failure_code, 'retry_exhausted')
+        self.assertEqual(execution.worker_token, 'owner-worker')
+        self.assertEqual(len(execution.failure_history), 1)
+        self.assertEqual(execution.failure_history[-1]['event'], 'terminal_failure')
+        self.assertEqual(execution.failure_history[-1]['code'], 'retry_exhausted')
+        self.assertEqual(execution.attempt_count, 3)
+
+    def test_abandoned_exhausted_lease_is_revoked_and_finalized(self):
+        old = timezone.now() - timedelta(seconds=3600)
+        execution = self._exhausted('exhausted-abandoned', token='dead-worker', heartbeat=old)
+
+        finalized = _finish_retry_exhausted(
+            execution.pk,
+            result={'completed_steps': []},
+            owned_token=None,
+            max_attempts=3,
+        )
+
+        self.assertTrue(finalized)
+        execution.refresh_from_db()
+        self.assertEqual(execution.status, 'failed')
+        self.assertEqual(execution.failure_code, 'retry_exhausted')
+        self.assertEqual(execution.worker_token, '')
+
+    @patch('automation.management.commands.requeue_stale_executions.dispatch_execution')
+    def test_finalized_exhausted_execution_is_not_requeued(self, dispatch):
+        execution = self._exhausted('exhausted-finalized', token='owner-worker')
+        _finish_retry_exhausted(
+            execution.pk,
+            result={'completed_steps': []},
+            owned_token='owner-worker',
+            max_attempts=3,
+        )
+
+        call_command('requeue_stale_executions', stdout=StringIO())
+
+        dispatch.assert_not_called()
+        execution.refresh_from_db()
+        self.assertEqual(execution.status, 'failed')
+
+    def test_stale_worker_cannot_finalize_after_another_worker_claimed(self):
+        execution = self._exhausted(
+            'exhausted-new-owner', token='new-worker', heartbeat=timezone.now(),
+        )
+
+        finalized = _finish_retry_exhausted(
+            execution.pk,
+            result={'completed_steps': []},
+            owned_token='old-worker',
+            max_attempts=3,
+        )
+
+        self.assertFalse(finalized)
+        execution.refresh_from_db()
+        self.assertEqual(execution.status, 'running')
+        self.assertEqual(execution.worker_token, 'new-worker')
+        self.assertEqual(execution.failure_history, [])
 
 
 @override_settings(AUTOMATION_EXECUTION_MODE='celery')
@@ -273,6 +367,107 @@ class DispatchRecoveryTests(ReliabilityFixtures):
         execution.refresh_from_db()
         self.assertTrue(execution.dispatch_failed)
         dispatch.assert_called_once_with(execution.pk)
+
+
+class ScheduledRecoveryTests(ReliabilityFixtures):
+    """Celery Beat wiring and idempotency for automatic stale recovery."""
+
+    def test_beat_schedule_runs_recovery_every_five_minutes(self):
+        entry = settings.CELERY_BEAT_SCHEDULE[
+            'recover-stale-automation-executions-every-5-minutes'
+        ]
+        self.assertEqual(entry['task'], recover_stale_executions_task.name)
+        self.assertEqual(entry['task'], 'automation.recover_stale_executions')
+        self.assertEqual(entry['schedule'], 300.0)
+
+    @patch('automation.tasks.run_recovery')
+    def test_scheduled_task_invokes_recovery_with_limit(self, recovery_mock):
+        recovery_mock.return_value = {'candidates': 0, 'requeued': []}
+
+        summary = recover_stale_executions_task.run(limit=25)
+
+        self.assertEqual(summary, {'candidates': 0, 'requeued': []})
+        self.assertEqual(recovery_mock.call_args.kwargs['limit'], 25)
+        self.assertIn('stdout', recovery_mock.call_args.kwargs)
+
+    @patch('automation.tasks.run_recovery', side_effect=RuntimeError('database unavailable'))
+    def test_scheduled_task_logs_and_propagates_failure(self, _recovery_mock):
+        with self.assertLogs('automation', level='ERROR') as captured:
+            with self.assertRaises(RuntimeError):
+                recover_stale_executions_task.run()
+
+        self.assertTrue(
+            any('recovery failed' in line.lower() for line in captured.output)
+        )
+
+    @patch('automation.management.commands.requeue_stale_executions.dispatch_execution')
+    def test_scheduled_task_recovers_stale_running_execution(self, dispatch):
+        execution = self._execution(key='scheduled-stale-exec')
+        old = timezone.now() - timedelta(seconds=3600)
+        AutomationExecution.objects.filter(pk=execution.pk).update(
+            status='running',
+            worker_token='dead-worker',
+            attempt_count=1,
+            started_at=old,
+            last_heartbeat_at=old,
+        )
+
+        summary = recover_stale_executions_task.run()
+
+        dispatch.assert_called_once_with(execution.pk)
+        execution.refresh_from_db()
+        self.assertEqual(execution.status, 'queued')
+        self.assertEqual(execution.worker_token, '')
+        self.assertEqual(summary['requeued'], [execution.pk])
+
+    @patch('automation.management.commands.requeue_stale_executions.dispatch_execution')
+    def test_duplicate_recovery_invocation_dispatches_undelivered_row_once(self, dispatch):
+        execution = self._execution(key='duplicate-recovery-exec')
+        AutomationExecution.objects.filter(pk=execution.pk).update(dispatch_failed=True)
+
+        first = run_recovery(limit=100, stdout=StringIO())
+        second = run_recovery(limit=100, stdout=StringIO())
+
+        dispatch.assert_called_once_with(execution.pk)
+        self.assertEqual(first['requeued'], [execution.pk])
+        self.assertEqual(second['candidates'], 0)
+        execution.refresh_from_db()
+        self.assertEqual(execution.status, 'queued')
+        self.assertFalse(execution.dispatch_failed)
+
+    @patch('automation.management.commands.requeue_stale_executions.dispatch_execution')
+    def test_scheduled_recovery_never_replays_unresolved_action(self, dispatch):
+        execution = self._execution(key='scheduled-review-exec')
+        old = timezone.now() - timedelta(seconds=3600)
+        AutomationExecution.objects.filter(pk=execution.pk).update(
+            status='running',
+            worker_token='dead-worker',
+            attempt_count=1,
+            started_at=old,
+            last_heartbeat_at=old,
+        )
+        action = ActionExecution.objects.create(
+            execution=execution,
+            workflow_version=execution.workflow_version,
+            action_index=0,
+            action_key='v1:0:email',
+            action_type='email',
+            idempotency_key='act-scheduled-review',
+            state='running',
+            worker_token='dead-worker',
+            result_metadata={'failure_phase': 'post_send'},
+        )
+
+        summary = recover_stale_executions_task.run()
+
+        dispatch.assert_not_called()
+        execution.refresh_from_db()
+        action.refresh_from_db()
+        self.assertEqual(execution.status, 'failed')
+        self.assertEqual(execution.failure_code, 'action_outcome_unknown')
+        self.assertEqual(execution.worker_token, '')
+        self.assertEqual(action.state, 'needs_review')
+        self.assertEqual(summary['reviewed'], [execution.pk])
 
 
 class OperatorRetrySafetyTests(ReliabilityFixtures):
@@ -433,6 +628,10 @@ class SecurityAndMonitoringTests(TestCase):
                 AUTOMATION_ARTIFACT_ROOT=artifact_root,
                 AUTOMATION_CREDENTIAL_ENCRYPTION_KEY=TEST_FERNET_KEY,
                 AUTOMATION_EXECUTION_MODE='inline',
+            ), patch(
+                'automation.management.commands.automation_healthcheck.'
+                '_writable_directory_for_browser_worker',
+                return_value=True,
             ):
                 out = StringIO()
                 call_command('automation_healthcheck', '--json', stdout=out)

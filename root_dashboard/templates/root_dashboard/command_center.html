@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% block body_class %} class="pg-root-dashboard-command-center-html"{% endblock %}
 {% load i18n static root_dashboard_tags web_tags %}
 
 {% block title %}{% trans "Root Command Center" %} | OnWebApp{% endblock %}
@@ -94,553 +95,466 @@
 </nav>
 {% endblock %}
 
-{% block content %}
-<div class="container-fluid px-4 py-4" style="max-width: 1600px;">
+{% block page_title %}{% trans "Command Center" %}{% endblock %}
+{% block page_subtitle %}{% trans "OnWebApp Platform Overview" %}{% endblock %}
 
-    <!--  -->
-    <!-- HERO HEADER -->
-    <!--  -->
-    <div class="card border-0 mb-4 overflow-hidden" style="border-radius: var(--radius-xl); background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4338ca 100%);">
-        <div class="card-body p-4 p-lg-5">
-            <div class="row align-items-center">
-                <div class="col-lg-7">
-                    <div class="d-flex align-items-center gap-2 mb-3">
-                        <div style="background:rgba(255,255,255,0.15);width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;">
-                            <i class="fas fa-crown text-white" style="font-size:1.2rem;"></i>
-                        </div>
-                        <div>
-                            <h1 class="text-white fw-800 mb-0" style="font-size: 1.6rem; letter-spacing: -0.02em;">
-                                {% trans "Command Center" %}
-                            </h1>
-                            <p class="text-white-50 mb-0 small">{% trans "OnWebApp Platform Overview" %}</p>
-                        </div>
+{% block page_actions %}
+<div class="d-flex flex-wrap align-items-center justify-content-end gap-2">
+    <span class="badge bg-success-soft text-success rounded-pill px-3 py-2 fw-700 d-none d-lg-inline-flex align-items-center">
+        <i class="fas fa-circle me-2" style="font-size:.5rem;"></i>{% trans "All systems operational" %}
+    </span>
+    <div class="dash-pills">
+        <a href="?period=7d" class="dash-pill {% if time_filter == '7d' %}active{% endif %}">7D</a>
+        <a href="?period=30d" class="dash-pill {% if time_filter == '30d' %}active{% endif %}">30D</a>
+        <a href="?period=90d" class="dash-pill {% if time_filter == '90d' %}active{% endif %}">90D</a>
+        <a href="?period=365d" class="dash-pill {% if time_filter == '365d' %}active{% endif %}">12M</a>
+    </div>
+</div>
+{% endblock %}
+
+{% block dashboard_content %}
+
+<!-- GLOBAL SEARCH -->
+<div class="mb-4" style="max-width: 440px;">
+    <div class="position-relative" id="globalSearchWrapper">
+        <div class="input-group">
+            <span class="input-group-text rounded-start-pill ps-3 bg-surface-secondary border"><i class="fas fa-search text-secondary"></i></span>
+            <input type="text" id="globalSearchInput" class="form-control rounded-end-pill"
+                   placeholder="{% trans 'Search...' %}"
+                   autocomplete="off">
+        </div>
+        <div id="globalSearchResults" class="position-absolute top-100 start-0 w-100 mt-1 shadow-lg border rounded-3 p-3 d-none"
+             style="background: var(--bg-surface); z-index: 1050; max-height: 400px; overflow-y: auto;">
+            <div id="globalSearchLoading" class="text-center py-3 d-none">
+                <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                <span class="ms-2 small text-secondary">{% trans "Searching..." %}</span>
+            </div>
+            <div id="globalSearchEmpty" class="text-center py-3 d-none">
+                <span class="small text-secondary">{% trans "No results found" %}</span>
+            </div>
+            <div id="globalSearchContent"></div>
+        </div>
+    </div>
+</div>
+
+<!-- KPI CARDS -->
+<section class="mb-4">
+    <div class="row g-3">
+        <!-- Users -->
+        <div class="col-xl-3 col-lg-6">
+            <div class="dash-stat">
+                <div class="dash-stat-top">
+                    <span class="dash-stat-label">{% trans "Total Users" %}</span>
+                    <span class="dash-stat-icon bg-primary-soft text-primary"><i class="fas fa-users"></i></span>
+                </div>
+                <div class="dash-stat-value">{{ user_metrics.total|intcomma }}</div>
+                <div class="d-flex flex-column gap-2">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-secondary x-small">{% trans "Active" %}</span>
+                        <span class="fw-700 x-small">{{ user_metrics.active|intcomma }}</span>
                     </div>
-                    <div class="d-flex flex-wrap gap-3 mt-3">
-                        <div class="d-flex align-items-center gap-2">
-                            <div style="background:rgba(16,185,129,0.2);width:10px;height:10px;border-radius:50%;"></div>
-                            <span class="text-white-50 small">{% trans "All systems operational" %}</span>
-                        </div>
-                        <div class="d-flex align-items-center gap-2">
-                            <i class="fas fa-users text-white-50 small"></i>
-                            <span class="text-white-50 small">{{ user_metrics.total|intcomma }} {% trans "users" %}</span>
-                        </div>
-                        <div class="d-flex align-items-center gap-2">
-                            <i class="fas fa-project-diagram text-white-50 small"></i>
-                            <span class="text-white-50 small">{{ project_metrics.active|intcomma }} {% trans "active projects" %}</span>
-                        </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-secondary x-small">{% trans "New (7d)" %}</span>
+                        <span class="fw-700 text-success x-small">+{{ user_metrics.new_7d|intcomma }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-secondary x-small">{% trans "New (30d)" %}</span>
+                        <span class="fw-700 text-success x-small">+{{ user_metrics.new_30d|intcomma }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-secondary x-small">{% trans "Suspended" %}</span>
+                        <span class="fw-700 x-small {% if user_metrics.suspended > 0 %}text-danger{% endif %}">{{ user_metrics.suspended|intcomma }}</span>
                     </div>
                 </div>
-                <div class="col-lg-5 mt-3 mt-lg-0">
-                    <div class="d-flex gap-2 flex-wrap justify-content-lg-end align-items-center">
-                        <!-- Global Search -->
-                        <div class="position-relative flex-grow-1" style="max-width: 280px;" id="globalSearchWrapper">
-                            <div class="input-group input-group-sm">
-                                <span class="input-group-text border-0 rounded-start-pill ps-3" style="background:rgba(255,255,255,0.15);"><i class="fas fa-search text-white-50 small"></i></span>
-                                <input type="text" id="globalSearchInput" class="form-control border-0 rounded-end-pill text-white"
-                                       placeholder="{% trans 'Search...' %}"
-                                       autocomplete="off" style="background:rgba(255,255,255,0.15); font-size:0.85rem;">
-                            </div>
-                            <div id="globalSearchResults" class="position-absolute top-100 start-0 w-100 mt-1 shadow-xl border-0 rounded-24 p-3 d-none"
-                                 style="background: var(--bg-surface-primary); z-index: 1050; max-height: 400px; overflow-y: auto;">
-                                <div id="globalSearchLoading" class="text-center py-3 d-none">
-                                    <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
-                                    <span class="ms-2 small text-secondary">{% trans "Searching..." %}</span>
-                                </div>
-                                <div id="globalSearchEmpty" class="text-center py-3 d-none">
-                                    <span class="small text-secondary">{% trans "No results found" %}</span>
-                                </div>
-                                <div id="globalSearchContent"></div>
-                            </div>
-                        </div>
-                        <!-- Time Filters -->
-                        <div class="d-flex gap-1">
-                            <a href="?period=7d" class="btn btn-sm rounded-pill px-3 {% if time_filter == '7d' %}btn-light{% else %}text-white{% endif %}" style="{% if time_filter != '7d' %}background:rgba(255,255,255,0.1);{% endif %}font-size:0.78rem;">7D</a>
-                            <a href="?period=30d" class="btn btn-sm rounded-pill px-3 {% if time_filter == '30d' %}btn-light{% else %}text-white{% endif %}" style="{% if time_filter != '30d' %}background:rgba(255,255,255,0.1);{% endif %}font-size:0.78rem;">30D</a>
-                            <a href="?period=90d" class="btn btn-sm rounded-pill px-3 {% if time_filter == '90d' %}btn-light{% else %}text-white{% endif %}" style="{% if time_filter != '90d' %}background:rgba(255,255,255,0.1);{% endif %}font-size:0.78rem;">90D</a>
-                            <a href="?period=365d" class="btn btn-sm rounded-pill px-3 {% if time_filter == '365d' %}btn-light{% else %}text-white{% endif %}" style="{% if time_filter != '365d' %}background:rgba(255,255,255,0.1);{% endif %}font-size:0.78rem;">12M</a>
-                        </div>
+            </div>
+        </div>
+
+        <!-- Customers -->
+        <div class="col-xl-3 col-lg-6">
+            <div class="dash-stat">
+                <div class="dash-stat-top">
+                    <span class="dash-stat-label">{% trans "Customers" %}</span>
+                    <span class="dash-stat-icon bg-info-soft text-info"><i class="fas fa-user-tie"></i></span>
+                </div>
+                {% if customer_metrics.unavailable %}
+                    <div class="dash-stat-value text-tertiary">&mdash;</div>
+                {% else %}
+                    <div class="dash-stat-value">{{ customer_metrics.total|intcomma }}</div>
+                {% endif %}
+                {% if not customer_metrics.unavailable %}
+                <div class="d-flex flex-column gap-2">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-secondary x-small">{% trans "Active" %}</span>
+                        <span class="fw-700 x-small">{{ customer_metrics.active|intcomma }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-secondary x-small">{% trans "At-Risk" %}</span>
+                        <span class="fw-700 x-small {% if customer_metrics.at_risk > 0 %}text-danger{% endif %}">{{ customer_metrics.at_risk|intcomma }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-secondary x-small">{% trans "New (30d)" %}</span>
+                        <span class="fw-700 text-success x-small">+{{ customer_metrics.new_30d|intcomma }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-secondary x-small">{% trans "Avg Health" %}</span>
+                        <span class="fw-700 x-small">{{ customer_metrics.avg_health_score }}/100</span>
+                    </div>
+                </div>
+                {% else %}
+                <p class="text-secondary small mb-0">{% trans "Monitoring unavailable" %}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Projects -->
+        <div class="col-xl-3 col-lg-6">
+            <div class="dash-stat">
+                <div class="dash-stat-top">
+                    <span class="dash-stat-label">{% trans "Projects" %}</span>
+                    <span class="dash-stat-icon bg-purple-soft text-purple"><i class="fas fa-project-diagram"></i></span>
+                </div>
+                {% if project_metrics.unavailable %}
+                    <div class="dash-stat-value text-tertiary">&mdash;</div>
+                {% else %}
+                    <div class="dash-stat-value">{{ project_metrics.total|intcomma }}</div>
+                {% endif %}
+                {% if not project_metrics.unavailable %}
+                <div class="d-flex flex-column gap-2">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-secondary x-small">{% trans "Active" %}</span>
+                        <span class="fw-700 text-primary x-small">{{ project_metrics.active|intcomma }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-secondary x-small">{% trans "Completed" %}</span>
+                        <span class="fw-700 text-success x-small">{{ project_metrics.completed|intcomma }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-secondary x-small">{% trans "Delayed" %}</span>
+                        <span class="fw-700 x-small {% if project_metrics.delayed > 0 %}text-danger{% endif %}">{{ project_metrics.delayed|intcomma }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-secondary x-small">{% trans "Avg Progress" %}</span>
+                        <span class="fw-700 x-small">{{ project_metrics.avg_progress }}%</span>
+                    </div>
+                </div>
+                {% else %}
+                <p class="text-secondary small mb-0">{% trans "Monitoring unavailable" %}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Revenue + Subscriptions (combined) -->
+        <div class="col-xl-3 col-lg-6">
+            <div class="dash-stat">
+                <div class="dash-stat-top">
+                    <span class="dash-stat-label">{% trans "Revenue" %}</span>
+                    <span class="dash-stat-icon bg-success-soft text-success"><i class="fas fa-dollar-sign"></i></span>
+                </div>
+                {% if revenue_metrics.data_available %}
+                    <div class="dash-stat-value">{{ revenue_metrics.total_revenue_display }}</div>
+                {% else %}
+                    <div class="dash-stat-value">$0.00</div>
+                {% endif %}
+                <div class="d-flex flex-column gap-2">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-secondary x-small">{% trans "MRR" %}</span>
+                        <span class="fw-700 text-success x-small">{{ revenue_metrics.subscription_mrr_display }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-secondary x-small">{% trans "Payments" %}</span>
+                        <span class="fw-700 x-small">{{ revenue_metrics.payment_count|intcomma }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-secondary x-small">{% trans "Failed" %}</span>
+                        <span class="fw-700 x-small {% if revenue_metrics.payment_failed > 0 %}text-danger{% endif %}">{{ revenue_metrics.payment_failed|intcomma }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-secondary x-small">{% trans "Outstanding" %}</span>
+                        <span class="fw-700 text-warning x-small">${{ revenue_metrics.invoice_outstanding }}</span>
                     </div>
                 </div>
             </div>
         </div>
     </div>
+</section>
 
-    <!--  -->
-    <!-- KPI CARDS -->
-    <!--  -->
-    <section class="mb-4">
-        <div class="row g-3">
-            <!-- Users -->
-            <div class="col-xl-3 col-lg-6">
-                <div class="card border-0 shadow-sm h-100 kpi-card" style="border-radius: var(--radius-xl); border-top: 3px solid #6366f1;">
-                    <div class="card-body p-4">
-                        <div class="d-flex align-items-start justify-content-between mb-3">
-                            <div>
-                                <p class="text-secondary small fw-600 mb-1 text-uppercase" style="font-size:0.7rem; letter-spacing:0.05em;">{% trans "Total Users" %}</p>
-                                <h2 class="fw-800 mb-0" style="font-size: 2rem; color: #1e1b4b;">{{ user_metrics.total|intcomma }}</h2>
-                            </div>
-                            <div style="background:rgba(99,102,241,0.1);color:#6366f1;width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;">
-                                <i class="fas fa-users" style="font-size:1.1rem;"></i>
-                            </div>
-                        </div>
-                        <div class="d-flex flex-column gap-2">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <span class="text-secondary" style="font-size:0.78rem;">{% trans "Active" %}</span>
-                                <span class="fw-700" style="font-size:0.85rem;">{{ user_metrics.active|intcomma }}</span>
-                            </div>
-                            <div class="d-flex justify-content-between align-items-center">
-                                <span class="text-secondary" style="font-size:0.78rem;">{% trans "New (7d)" %}</span>
-                                <span class="fw-700 text-success" style="font-size:0.85rem;">+{{ user_metrics.new_7d|intcomma }}</span>
-                            </div>
-                            <div class="d-flex justify-content-between align-items-center">
-                                <span class="text-secondary" style="font-size:0.78rem;">{% trans "New (30d)" %}</span>
-                                <span class="fw-700 text-success" style="font-size:0.85rem;">+{{ user_metrics.new_30d|intcomma }}</span>
-                            </div>
-                            <div class="d-flex justify-content-between align-items-center">
-                                <span class="text-secondary" style="font-size:0.78rem;">{% trans "Suspended" %}</span>
-                                <span class="fw-700 {% if user_metrics.suspended > 0 %}text-danger{% endif %}" style="font-size:0.85rem;">{{ user_metrics.suspended|intcomma }}</span>
-                            </div>
-                        </div>
-                    </div>
+<!-- PLATFORM HEALTH + ALERTS -->
+<section class="mb-4">
+    <div class="row g-3">
+        <!-- Platform Health -->
+        <div class="col-lg-5">
+            <div class="dash-card h-100">
+                <div class="dash-card-head">
+                    <h2 class="dash-card-title"><i class="fas fa-heartbeat me-2 text-success"></i>{% trans "Platform Health" %}</h2>
+                    <span class="badge bg-success-soft text-success rounded-pill px-3">{% trans "Operational" %}</span>
                 </div>
-            </div>
-
-            <!-- Customers -->
-            <div class="col-xl-3 col-lg-6">
-                <div class="card border-0 shadow-sm h-100 kpi-card" style="border-radius: var(--radius-xl); border-top: 3px solid #0ea5e9;">
-                    <div class="card-body p-4">
-                        <div class="d-flex align-items-start justify-content-between mb-3">
-                            <div>
-                                <p class="text-secondary small fw-600 mb-1 text-uppercase" style="font-size:0.7rem; letter-spacing:0.05em;">{% trans "Customers" %}</p>
-                                {% if customer_metrics.unavailable %}
-                                    <h2 class="fw-800 mb-0 text-tertiary" style="font-size: 2rem;">&mdash;</h2>
-                                {% else %}
-                                    <h2 class="fw-800 mb-0" style="font-size: 2rem; color: #1e1b4b;">{{ customer_metrics.total|intcomma }}</h2>
-                                {% endif %}
-                            </div>
-                            <div style="background:rgba(14,165,233,0.1);color:#0ea5e9;width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;">
-                                <i class="fas fa-user-tie" style="font-size:1.1rem;"></i>
-                            </div>
+                <div class="p-4 d-flex flex-column gap-2">
+                    {% for key, check in platform_health.items %}
+                    <div class="d-flex align-items-center justify-content-between p-2 rounded-3 bg-surface-secondary">
+                        <div class="d-flex align-items-center gap-2">
+                            {{ check.status|status_dot }}
+                            <span class="fw-600 small">{{ check.label }}</span>
                         </div>
-                        {% if not customer_metrics.unavailable %}
-                        <div class="d-flex flex-column gap-2">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <span class="text-secondary" style="font-size:0.78rem;">{% trans "Active" %}</span>
-                                <span class="fw-700" style="font-size:0.85rem;">{{ customer_metrics.active|intcomma }}</span>
-                            </div>
-                            <div class="d-flex justify-content-between align-items-center">
-                                <span class="text-secondary" style="font-size:0.78rem;">{% trans "At-Risk" %}</span>
-                                <span class="fw-700 {% if customer_metrics.at_risk > 0 %}text-danger{% endif %}" style="font-size:0.85rem;">{{ customer_metrics.at_risk|intcomma }}</span>
-                            </div>
-                            <div class="d-flex justify-content-between align-items-center">
-                                <span class="text-secondary" style="font-size:0.78rem;">{% trans "New (30d)" %}</span>
-                                <span class="fw-700 text-success" style="font-size:0.85rem;">+{{ customer_metrics.new_30d|intcomma }}</span>
-                            </div>
-                            <div class="d-flex justify-content-between align-items-center">
-                                <span class="text-secondary" style="font-size:0.78rem;">{% trans "Avg Health" %}</span>
-                                <span class="fw-700" style="font-size:0.85rem;">{{ customer_metrics.avg_health_score }}/100</span>
-                            </div>
-                        </div>
+                        {% if check.status == 'ok' %}
+                        <span class="badge bg-success-soft text-success rounded-pill px-2">{% trans "OK" %}</span>
                         {% else %}
-                        <p class="text-secondary small mb-0">{% trans "Monitoring unavailable" %}</p>
+                        <span class="badge bg-danger-soft text-danger rounded-pill px-2">{% trans "Error" %}</span>
                         {% endif %}
                     </div>
-                </div>
-            </div>
-
-            <!-- Projects -->
-            <div class="col-xl-3 col-lg-6">
-                <div class="card border-0 shadow-sm h-100 kpi-card" style="border-radius: var(--radius-xl); border-top: 3px solid #8b5cf6;">
-                    <div class="card-body p-4">
-                        <div class="d-flex align-items-start justify-content-between mb-3">
-                            <div>
-                                <p class="text-secondary small fw-600 mb-1 text-uppercase" style="font-size:0.7rem; letter-spacing:0.05em;">{% trans "Projects" %}</p>
-                                {% if project_metrics.unavailable %}
-                                    <h2 class="fw-800 mb-0 text-tertiary" style="font-size: 2rem;">&mdash;</h2>
-                                {% else %}
-                                    <h2 class="fw-800 mb-0" style="font-size: 2rem; color: #1e1b4b;">{{ project_metrics.total|intcomma }}</h2>
-                                {% endif %}
-                            </div>
-                            <div style="background:rgba(139,92,246,0.1);color:#8b5cf6;width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;">
-                                <i class="fas fa-project-diagram" style="font-size:1.1rem;"></i>
-                            </div>
-                        </div>
-                        {% if not project_metrics.unavailable %}
-                        <div class="d-flex flex-column gap-2">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <span class="text-secondary" style="font-size:0.78rem;">{% trans "Active" %}</span>
-                                <span class="fw-700 text-primary" style="font-size:0.85rem;">{{ project_metrics.active|intcomma }}</span>
-                            </div>
-                            <div class="d-flex justify-content-between align-items-center">
-                                <span class="text-secondary" style="font-size:0.78rem;">{% trans "Completed" %}</span>
-                                <span class="fw-700 text-success" style="font-size:0.85rem;">{{ project_metrics.completed|intcomma }}</span>
-                            </div>
-                            <div class="d-flex justify-content-between align-items-center">
-                                <span class="text-secondary" style="font-size:0.78rem;">{% trans "Delayed" %}</span>
-                                <span class="fw-700 {% if project_metrics.delayed > 0 %}text-danger{% endif %}" style="font-size:0.85rem;">{{ project_metrics.delayed|intcomma }}</span>
-                            </div>
-                            <div class="d-flex justify-content-between align-items-center">
-                                <span class="text-secondary" style="font-size:0.78rem;">{% trans "Avg Progress" %}</span>
-                                <span class="fw-700" style="font-size:0.85rem;">{{ project_metrics.avg_progress }}%</span>
-                            </div>
-                        </div>
-                        {% else %}
-                        <p class="text-secondary small mb-0">{% trans "Monitoring unavailable" %}</p>
-                        {% endif %}
-                    </div>
-                </div>
-            </div>
-
-            <!-- Revenue + Subscriptions (combined) -->
-            <div class="col-xl-3 col-lg-6">
-                <div class="card border-0 shadow-sm h-100 kpi-card" style="border-radius: var(--radius-xl); border-top: 3px solid #10b981;">
-                    <div class="card-body p-4">
-                        <div class="d-flex align-items-start justify-content-between mb-3">
-                            <div>
-                                <p class="text-secondary small fw-600 mb-1 text-uppercase" style="font-size:0.7rem; letter-spacing:0.05em;">{% trans "Revenue" %}</p>
-                                {% if revenue_metrics.data_available %}
-                                    <h2 class="fw-800 mb-0" style="font-size: 2rem; color: #1e1b4b;">{{ revenue_metrics.total_revenue_display }}</h2>
-                                {% else %}
-                                    <h2 class="fw-800 mb-0" style="font-size: 2rem; color: #1e1b4b;">$0.00</h2>
-                                {% endif %}
-                            </div>
-                            <div style="background:rgba(16,185,129,0.1);color:#10b981;width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;">
-                                <i class="fas fa-dollar-sign" style="font-size:1.1rem;"></i>
-                            </div>
-                        </div>
-                        <div class="d-flex flex-column gap-2">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <span class="text-secondary" style="font-size:0.78rem;">{% trans "MRR" %}</span>
-                                <span class="fw-700 text-success" style="font-size:0.85rem;">{{ revenue_metrics.subscription_mrr_display }}</span>
-                            </div>
-                            <div class="d-flex justify-content-between align-items-center">
-                                <span class="text-secondary" style="font-size:0.78rem;">{% trans "Payments" %}</span>
-                                <span class="fw-700" style="font-size:0.85rem;">{{ revenue_metrics.payment_count|intcomma }}</span>
-                            </div>
-                            <div class="d-flex justify-content-between align-items-center">
-                                <span class="text-secondary" style="font-size:0.78rem;">{% trans "Failed" %}</span>
-                                <span class="fw-700 {% if revenue_metrics.payment_failed > 0 %}text-danger{% endif %}" style="font-size:0.85rem;">{{ revenue_metrics.payment_failed|intcomma }}</span>
-                            </div>
-                            <div class="d-flex justify-content-between align-items-center">
-                                <span class="text-secondary" style="font-size:0.78rem;">{% trans "Outstanding" %}</span>
-                                <span class="fw-700 text-warning" style="font-size:0.85rem;">${{ revenue_metrics.invoice_outstanding }}</span>
-                            </div>
-                        </div>
-                    </div>
+                    {% endfor %}
                 </div>
             </div>
         </div>
-    </section>
 
-    <!--  -->
-    <!-- PLATFORM HEALTH + ALERTS (above fold) -->
-    <!--  -->
-    <section class="mb-4">
-        <div class="row g-3">
-            <!-- Platform Health -->
-            <div class="col-lg-5">
-                <div class="card border-0 shadow-sm h-100" style="border-radius: var(--radius-xl);">
-                    <div class="card-body p-4">
-                        <div class="d-flex align-items-center justify-content-between mb-3">
-                            <h6 class="fw-800 mb-0" style="font-size: 0.95rem;">
-                                <i class="fas fa-heartbeat me-2" style="color:#10b981;"></i>{% trans "Platform Health" %}
-                            </h6>
-                            <span class="badge rounded-pill px-3" style="font-size:0.65rem; background:rgba(16,185,129,0.1); color:#10b981;">{% trans "Operational" %}</span>
+        <!-- Alerts -->
+        <div class="col-lg-7">
+            <div class="dash-card h-100">
+                <div class="dash-card-head">
+                    <h2 class="dash-card-title"><i class="fas fa-exclamation-triangle me-2 text-warning"></i>{% trans "Requires Attention" %}</h2>
+                    {% if alerts %}
+                    <span class="badge bg-warning-soft text-warning rounded-pill px-3">{{ alerts|length }}</span>
+                    {% endif %}
+                </div>
+                <div class="p-4 d-flex flex-column gap-2" style="max-height: 220px; overflow-y: auto;">
+                    {% for alert in alerts %}
+                    <div class="d-flex align-items-start gap-3 p-2 rounded-3 bg-surface-secondary">
+                        <div style="width:4px;min-height:36px;border-radius:2px;background:{% if alert.severity == 'error' %}#ef4444{% elif alert.severity == 'warning' %}#f59e0b{% elif alert.severity == 'success' %}#10b981{% else %}#3b82f6{% endif %};flex-shrink:0;"></div>
+                        <div class="flex-grow-1">
+                            <span class="fw-600 small d-block">{{ alert.title }}</span>
+                            <span class="text-secondary x-small">{{ alert.detail }}</span>
                         </div>
-                        <div class="d-flex flex-column gap-2">
-                            {% for key, check in platform_health.items %}
-                            <div class="d-flex align-items-center justify-content-between p-2 rounded-3" style="background: var(--bg-surface-secondary);">
-                                <div class="d-flex align-items-center gap-2">
-                                    {{ check.status|status_dot }}
-                                    <span class="fw-600 small">{{ check.label }}</span>
-                                </div>
-                                {% if check.status == 'ok' %}
-                                <span class="badge rounded-pill px-2" style="font-size: 0.6rem; background:rgba(16,185,129,0.1); color:#10b981;">{% trans "OK" %}</span>
-                                {% else %}
-                                <span class="badge rounded-pill px-2" style="font-size: 0.6rem; background:rgba(239,68,68,0.1); color:#ef4444;">{% trans "Error" %}</span>
-                                {% endif %}
-                            </div>
-                            {% endfor %}
-                        </div>
+                        <i class="{{ alert.category|category_icon }} small text-tertiary mt-1"></i>
                     </div>
+                    {% empty %}
+                    <div class="dash-empty py-4">
+                        <i class="fas fa-check fa-2x mb-2 d-block"></i>
+                        <span class="fw-600 small d-block">{% trans "All Clear" %}</span>
+                        <span class="x-small">{% trans "No issues detected." %}</span>
+                    </div>
+                    {% endfor %}
                 </div>
             </div>
+        </div>
+    </div>
+</section>
 
-            <!-- Alerts -->
-            <div class="col-lg-7">
-                <div class="card border-0 shadow-sm h-100" style="border-radius: var(--radius-xl);">
-                    <div class="card-body p-4">
-                        <div class="d-flex align-items-center justify-content-between mb-3">
-                            <h6 class="fw-800 mb-0" style="font-size: 0.95rem;">
-                                <i class="fas fa-exclamation-triangle me-2" style="color:#f59e0b;"></i>{% trans "Requires Attention" %}
-                            </h6>
-                            {% if alerts %}
-                            <span class="badge rounded-pill px-3" style="font-size:0.65rem; background:rgba(245,158,11,0.1); color:#f59e0b;">{{ alerts|length }}</span>
-                            {% endif %}
-                        </div>
-                        <div class="d-flex flex-column gap-2" style="max-height: 220px; overflow-y: auto;">
-                            {% for alert in alerts %}
-                            <div class="d-flex align-items-start gap-3 p-2 rounded-3" style="background: var(--bg-surface-secondary);">
-                                <div style="width:4px;min-height:36px;border-radius:2px;background:{% if alert.severity == 'error' %}#ef4444{% elif alert.severity == 'warning' %}#f59e0b{% elif alert.severity == 'success' %}#10b981{% else %}#3b82f6{% endif %};flex-shrink:0;"></div>
-                                <div class="flex-grow-1">
-                                    <span class="fw-600 small d-block">{{ alert.title }}</span>
-                                    <span class="text-secondary" style="font-size: 0.72rem;">{{ alert.detail }}</span>
-                                </div>
-                                <i class="{{ alert.category|category_icon }} small text-tertiary mt-1"></i>
+<!-- CHARTS -->
+<section class="mb-4">
+    <div class="row g-3">
+        <div class="col-lg-6">
+            <div class="dash-card h-100">
+                <div class="dash-card-head">
+                    <h2 class="dash-card-title"><i class="fas fa-chart-line me-2 text-primary"></i>{% trans "User Growth" %}</h2>
+                </div>
+                <div class="p-4">
+                    {% if charts.user_growth.values %}
+                    <canvas id="chartUserGrowth" height="180"></canvas>
+                    {% else %}
+                    <div class="dash-empty">
+                        <i class="fas fa-chart-line fa-2x mb-2 d-block"></i>
+                        <span class="small">{% trans "No data available for this period" %}</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="dash-card h-100">
+                <div class="dash-card-head">
+                    <h2 class="dash-card-title"><i class="fas fa-project-diagram me-2 text-purple"></i>{% trans "Project Activity" %}</h2>
+                </div>
+                <div class="p-4">
+                    {% if charts.project_activity.values %}
+                    <canvas id="chartProjectActivity" height="180"></canvas>
+                    {% else %}
+                    <div class="dash-empty">
+                        <i class="fas fa-project-diagram fa-2x mb-2 d-block"></i>
+                        <span class="small">{% trans "No data available for this period" %}</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="mb-4">
+    <div class="row g-3">
+        <div class="col-lg-6">
+            <div class="dash-card h-100">
+                <div class="dash-card-head">
+                    <h2 class="dash-card-title"><i class="fas fa-dollar-sign me-2 text-success"></i>{% trans "Revenue" %}</h2>
+                </div>
+                <div class="p-4">
+                    {% if charts.revenue.values %}
+                    <canvas id="chartRevenue" height="180"></canvas>
+                    {% else %}
+                    <div class="dash-empty">
+                        <i class="fas fa-dollar-sign fa-2x mb-2 d-block"></i>
+                        <span class="small">{% trans "No data available for this period" %}</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="dash-card h-100">
+                <div class="dash-card-head">
+                    <h2 class="dash-card-title"><i class="fas fa-credit-card me-2 text-warning"></i>{% trans "Subscriptions" %}</h2>
+                </div>
+                <div class="p-4">
+                    {% if charts.subscriptions.values %}
+                    <canvas id="chartSubscriptions" height="180"></canvas>
+                    {% else %}
+                    <div class="dash-empty">
+                        <i class="fas fa-credit-card fa-2x mb-2 d-block"></i>
+                        <span class="small">{% trans "No data available for this period" %}</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SERVICES + ACTIVITY -->
+<section class="mb-4">
+    <div class="row g-3">
+        <div class="col-lg-5">
+            <div class="dash-card h-100">
+                <div class="dash-card-head">
+                    <h2 class="dash-card-title"><i class="fas fa-th-large me-2 text-primary"></i>{% trans "Services" %}</h2>
+                </div>
+                <div class="p-4 d-flex flex-column gap-2">
+                    {% for svc in service_overview %}
+                    <div class="d-flex align-items-center justify-content-between p-2 rounded-3 bg-surface-secondary">
+                        <div class="d-flex align-items-center gap-2">
+                            <div style="width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:{{ svc.color }}15;">
+                                <i class="{{ svc.icon }}" style="color: {{ svc.color }}; font-size:0.85rem;"></i>
                             </div>
+                            <div>
+                                <span class="fw-600 small d-block">{{ svc.name }}</span>
+                                {% if svc.stats.active is not None %}
+                                <span class="text-secondary x-small">{{ svc.stats.active }} active</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="fw-700 x-small">{{ svc.stats.total|intcomma|default:"—" }}</span>
+                            {{ svc.status|status_dot }}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="dash-card h-100">
+                <div class="dash-card-head">
+                    <h2 class="dash-card-title"><i class="fas fa-history me-2 text-purple"></i>{% trans "Recent Activity" %}</h2>
+                    <span class="badge bg-surface-secondary text-secondary rounded-pill px-3">{{ recent_activity|length }}</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th class="ps-4 py-3 border-0 small text-uppercase fw-700 text-secondary">{% trans "User" %}</th>
+                                <th class="py-3 border-0 small text-uppercase fw-700 text-secondary">{% trans "Action" %}</th>
+                                <th class="py-3 border-0 small text-uppercase fw-700 text-secondary">{% trans "Time" %}</th>
+                                <th class="pe-4 py-3 border-0 small text-uppercase fw-700 text-secondary text-end">{% trans "IP" %}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in recent_activity %}
+                            <tr>
+                                <td class="ps-4 py-2">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="user-avatar-sm" style="width:30px;height:30px;font-size:0.7rem;">{{ item.user|slice:":1"|upper }}</div>
+                                        <span class="fw-600 small text-truncate" style="max-width: 150px;">{{ item.user }}</span>
+                                    </div>
+                                </td>
+                                <td class="py-2"><span class="badge bg-surface-secondary text-secondary rounded-pill px-2 py-1">{{ item.action }}</span></td>
+                                <td class="py-2"><span class="text-secondary small">{{ item.timestamp|timesince }} {% trans "ago" %}</span></td>
+                                <td class="pe-4 py-2 text-end"><code class="small text-tertiary">{{ item.ip_address|default:"—" }}</code></td>
+                            </tr>
                             {% empty %}
-                            <div class="text-center py-4">
-                                <div style="background:rgba(16,185,129,0.1);color:#10b981;width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;">
-                                    <i class="fas fa-check"></i>
-                                </div>
-                                <span class="fw-600 small d-block">{% trans "All Clear" %}</span>
-                                <span class="text-secondary" style="font-size:0.72rem;">{% trans "No issues detected." %}</span>
-                            </div>
+                            <tr><td colspan="4" class="text-center py-4 text-secondary small">{% trans "No recent activity" %}</td></tr>
                             {% endfor %}
-                        </div>
-                    </div>
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>
-    </section>
+    </div>
+</section>
 
-    <!--  -->
-    <!-- CHARTS -->
-    <!--  -->
-    <section class="mb-4">
-        <div class="row g-3">
-            <div class="col-lg-6">
-                <div class="card border-0 shadow-sm" style="border-radius: var(--radius-xl);">
-                    <div class="card-body p-4">
-                        <div class="d-flex align-items-center justify-content-between mb-3">
-                            <h6 class="fw-800 mb-0" style="font-size:0.95rem;"><i class="fas fa-chart-line me-2" style="color:#6366f1;"></i>{% trans "User Growth" %}</h6>
+<!-- QUICK ACTIONS -->
+<section class="mb-4">
+    <div class="dash-card">
+        <div class="dash-card-head">
+            <h2 class="dash-card-title"><i class="fas fa-bolt me-2 text-warning"></i>{% trans "Quick Actions" %}</h2>
+        </div>
+        <div class="p-4">
+            <div class="row g-2">
+                <div class="col-lg-2 col-md-4 col-6">
+                    <a href="{% url 'users:dashboard' %}" class="d-flex align-items-center gap-2 p-2 rounded-3 text-decoration-none quick-action-row">
+                        <span class="dash-stat-icon bg-primary-soft text-primary" style="width:36px;height:36px;flex:0 0 36px;font-size:.85rem;"><i class="fas fa-tachometer-alt"></i></span>
+                        <div>
+                            <span class="fw-600 small text-slate-900 d-block">{% trans "Dashboard" %}</span>
+                            <span class="text-secondary x-small">{% trans "Users" %}</span>
                         </div>
-                        {% if charts.user_growth.values %}
-                        <canvas id="chartUserGrowth" height="180"></canvas>
-                        {% else %}
-                        <div class="text-center py-5">
-                            <i class="fas fa-chart-line fa-2x mb-2 d-block" style="color:#cbd5e1;"></i>
-                            <span class="small text-secondary">{% trans "No data available for this period" %}</span>
-                        </div>
-                        {% endif %}
-                    </div>
+                    </a>
                 </div>
-            </div>
-            <div class="col-lg-6">
-                <div class="card border-0 shadow-sm" style="border-radius: var(--radius-xl);">
-                    <div class="card-body p-4">
-                        <div class="d-flex align-items-center justify-content-between mb-3">
-                            <h6 class="fw-800 mb-0" style="font-size:0.95rem;"><i class="fas fa-project-diagram me-2" style="color:#8b5cf6;"></i>{% trans "Project Activity" %}</h6>
+                <div class="col-lg-2 col-md-4 col-6">
+                    <a href="{% url 'crm:customer_list' %}" class="d-flex align-items-center gap-2 p-2 rounded-3 text-decoration-none quick-action-row">
+                        <span class="dash-stat-icon bg-info-soft text-info" style="width:36px;height:36px;flex:0 0 36px;font-size:.85rem;"><i class="fas fa-user-tie"></i></span>
+                        <div>
+                            <span class="fw-600 small text-slate-900 d-block">{% trans "Customers" %}</span>
+                            <span class="text-secondary x-small">{% trans "CRM" %}</span>
                         </div>
-                        {% if charts.project_activity.values %}
-                        <canvas id="chartProjectActivity" height="180"></canvas>
-                        {% else %}
-                        <div class="text-center py-5">
-                            <i class="fas fa-project-diagram fa-2x mb-2 d-block" style="color:#cbd5e1;"></i>
-                            <span class="small text-secondary">{% trans "No data available for this period" %}</span>
+                    </a>
+                </div>
+                <div class="col-lg-2 col-md-4 col-6">
+                    <a href="{% url 'payments:plans' %}" class="d-flex align-items-center gap-2 p-2 rounded-3 text-decoration-none quick-action-row">
+                        <span class="dash-stat-icon bg-success-soft text-success" style="width:36px;height:36px;flex:0 0 36px;font-size:.85rem;"><i class="fas fa-credit-card"></i></span>
+                        <div>
+                            <span class="fw-600 small text-slate-900 d-block">{% trans "Payments" %}</span>
+                            <span class="text-secondary x-small">{% trans "Plans" %}</span>
                         </div>
-                        {% endif %}
-                    </div>
+                    </a>
+                </div>
+                <div class="col-lg-2 col-md-4 col-6">
+                    <a href="{% url 'projects:admin_dashboard' %}" class="d-flex align-items-center gap-2 p-2 rounded-3 text-decoration-none quick-action-row">
+                        <span class="dash-stat-icon bg-purple-soft text-purple" style="width:36px;height:36px;flex:0 0 36px;font-size:.85rem;"><i class="fas fa-project-diagram"></i></span>
+                        <div>
+                            <span class="fw-600 small text-slate-900 d-block">{% trans "Projects" %}</span>
+                            <span class="text-secondary x-small">{% trans "Admin" %}</span>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-lg-2 col-md-4 col-6">
+                    <a href="{% url 'branding:dashboard' %}" class="d-flex align-items-center gap-2 p-2 rounded-3 text-decoration-none quick-action-row">
+                        <span class="dash-stat-icon bg-warning-soft text-warning" style="width:36px;height:36px;flex:0 0 36px;font-size:.85rem;"><i class="fas fa-palette"></i></span>
+                        <div>
+                            <span class="fw-600 small text-slate-900 d-block">{% trans "Branding" %}</span>
+                            <span class="text-secondary x-small">{% trans "Requests" %}</span>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-lg-2 col-md-4 col-6">
+                    <a href="{% monitoring_url %}" class="d-flex align-items-center gap-2 p-2 rounded-3 text-decoration-none quick-action-row">
+                        <span class="dash-stat-icon bg-info-soft text-info" style="width:36px;height:36px;flex:0 0 36px;font-size:.85rem;"><i class="fas fa-desktop"></i></span>
+                        <div>
+                            <span class="fw-600 small text-slate-900 d-block">{% trans "Monitoring" %}</span>
+                            <span class="text-secondary x-small">{% trans "Platform" %}</span>
+                        </div>
+                    </a>
                 </div>
             </div>
         </div>
-    </section>
-
-    <section class="mb-4">
-        <div class="row g-3">
-            <div class="col-lg-6">
-                <div class="card border-0 shadow-sm" style="border-radius: var(--radius-xl);">
-                    <div class="card-body p-4">
-                        <div class="d-flex align-items-center justify-content-between mb-3">
-                            <h6 class="fw-800 mb-0" style="font-size:0.95rem;"><i class="fas fa-dollar-sign me-2" style="color:#10b981;"></i>{% trans "Revenue" %}</h6>
-                        </div>
-                        {% if charts.revenue.values %}
-                        <canvas id="chartRevenue" height="180"></canvas>
-                        {% else %}
-                        <div class="text-center py-5">
-                            <i class="fas fa-dollar-sign fa-2x mb-2 d-block" style="color:#cbd5e1;"></i>
-                            <span class="small text-secondary">{% trans "No data available for this period" %}</span>
-                        </div>
-                        {% endif %}
-                    </div>
-                </div>
-            </div>
-            <div class="col-lg-6">
-                <div class="card border-0 shadow-sm" style="border-radius: var(--radius-xl);">
-                    <div class="card-body p-4">
-                        <div class="d-flex align-items-center justify-content-between mb-3">
-                            <h6 class="fw-800 mb-0" style="font-size:0.95rem;"><i class="fas fa-credit-card me-2" style="color:#f59e0b;"></i>{% trans "Subscriptions" %}</h6>
-                        </div>
-                        {% if charts.subscriptions.values %}
-                        <canvas id="chartSubscriptions" height="180"></canvas>
-                        {% else %}
-                        <div class="text-center py-5">
-                            <i class="fas fa-credit-card fa-2x mb-2 d-block" style="color:#cbd5e1;"></i>
-                            <span class="small text-secondary">{% trans "No data available for this period" %}</span>
-                        </div>
-                        {% endif %}
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!--  -->
-    <!-- SERVICES + ACTIVITY -->
-    <!--  -->
-    <section class="mb-4">
-        <div class="row g-3">
-            <div class="col-lg-5">
-                <div class="card border-0 shadow-sm h-100" style="border-radius: var(--radius-xl);">
-                    <div class="card-body p-4">
-                        <h6 class="fw-800 mb-3" style="font-size:0.95rem;"><i class="fas fa-th-large me-2" style="color:#6366f1;"></i>{% trans "Services" %}</h6>
-                        <div class="d-flex flex-column gap-2">
-                            {% for svc in service_overview %}
-                            <div class="d-flex align-items-center justify-content-between p-2 rounded-3" style="background: var(--bg-surface-secondary);">
-                                <div class="d-flex align-items-center gap-2">
-                                    <div style="width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:{{ svc.color }}15;">
-                                        <i class="{{ svc.icon }}" style="color: {{ svc.color }}; font-size:0.85rem;"></i>
-                                    </div>
-                                    <div>
-                                        <span class="fw-600 small d-block">{{ svc.name }}</span>
-                                        {% if svc.stats.active is not None %}
-                                        <span class="text-secondary" style="font-size:0.68rem;">{{ svc.stats.active }} active</span>
-                                        {% endif %}
-                                    </div>
-                                </div>
-                                <div class="d-flex align-items-center gap-2">
-                                    <span class="fw-700" style="font-size:0.85rem;">{{ svc.stats.total|intcomma|default:"—" }}</span>
-                                    {{ svc.status|status_dot }}
-                                </div>
-                            </div>
-                            {% endfor %}
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-lg-7">
-                <div class="card border-0 shadow-sm h-100" style="border-radius: var(--radius-xl);">
-                    <div class="card-body p-4">
-                        <div class="d-flex align-items-center justify-content-between mb-3">
-                            <h6 class="fw-800 mb-0" style="font-size:0.95rem;"><i class="fas fa-history me-2" style="color:#8b5cf6;"></i>{% trans "Recent Activity" %}</h6>
-                            <span class="badge rounded-pill px-3" style="font-size:0.65rem; background:var(--bg-surface-secondary); color:var(--text-secondary);">{{ recent_activity|length }}</span>
-                        </div>
-                        <div class="table-responsive">
-                            <table class="table table-hover align-middle mb-0">
-                                <thead>
-                                    <tr>
-                                        <th class="border-0 small text-uppercase fw-700 text-secondary" style="font-size:0.7rem; letter-spacing:0.05em;">{% trans "User" %}</th>
-                                        <th class="border-0 small text-uppercase fw-700 text-secondary" style="font-size:0.7rem; letter-spacing:0.05em;">{% trans "Action" %}</th>
-                                        <th class="border-0 small text-uppercase fw-700 text-secondary" style="font-size:0.7rem; letter-spacing:0.05em;">{% trans "Time" %}</th>
-                                        <th class="border-0 small text-uppercase fw-700 text-secondary text-end" style="font-size:0.7rem; letter-spacing:0.05em;">{% trans "IP" %}</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {% for item in recent_activity %}
-                                    <tr>
-                                        <td>
-                                            <div class="d-flex align-items-center gap-2">
-                                                <div class="user-avatar-sm" style="width:30px;height:30px;font-size:0.7rem; background: linear-gradient(135deg, #6366f1, #8b5cf6);">{{ item.user|slice:":1"|upper }}</div>
-                                                <span class="fw-600 small text-truncate" style="max-width: 150px;">{{ item.user }}</span>
-                                            </div>
-                                        </td>
-                                        <td><span class="badge rounded-pill px-2 py-1" style="font-size: 0.68rem; background:var(--bg-surface-secondary);">{{ item.action }}</span></td>
-                                        <td><span class="text-secondary small">{{ item.timestamp|timesince }} {% trans "ago" %}</span></td>
-                                        <td class="text-end"><code class="small text-tertiary">{{ item.ip_address|default:"—" }}</code></td>
-                                    </tr>
-                                    {% empty %}
-                                    <tr><td colspan="4" class="text-center py-4 text-secondary small">{% trans "No recent activity" %}</td></tr>
-                                    {% endfor %}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!--  -->
-    <!-- QUICK ACTIONS -->
-    <!--  -->
-    <section class="mb-4">
-        <div class="card border-0 shadow-sm" style="border-radius: var(--radius-xl);">
-            <div class="card-body p-4">
-                <h6 class="fw-800 mb-3" style="font-size:0.95rem;"><i class="fas fa-bolt me-2" style="color:#f59e0b;"></i>{% trans "Quick Actions" %}</h6>
-                <div class="row g-2">
-                    <div class="col-lg-2 col-md-4 col-6">
-                        <a href="{% url 'users:dashboard' %}" class="d-flex align-items-center gap-2 p-2 rounded-3 text-decoration-none quick-action-row" style="transition: background 0.2s;">
-                            <div style="background:rgba(99,102,241,0.1);color:#6366f1;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                                <i class="fas fa-tachometer-alt small"></i>
-                            </div>
-                            <div>
-                                <span class="fw-600 small text-dark d-block" style="font-size:0.8rem;">{% trans "Dashboard" %}</span>
-                                <span class="text-secondary" style="font-size:0.65rem;">{% trans "Users" %}</span>
-                            </div>
-                        </a>
-                    </div>
-                    <div class="col-lg-2 col-md-4 col-6">
-                        <a href="{% url 'crm:customer_list' %}" class="d-flex align-items-center gap-2 p-2 rounded-3 text-decoration-none quick-action-row" style="transition: background 0.2s;">
-                            <div style="background:rgba(14,165,233,0.1);color:#0ea5e9;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                                <i class="fas fa-user-tie small"></i>
-                            </div>
-                            <div>
-                                <span class="fw-600 small text-dark d-block" style="font-size:0.8rem;">{% trans "Customers" %}</span>
-                                <span class="text-secondary" style="font-size:0.65rem;">{% trans "CRM" %}</span>
-                            </div>
-                        </a>
-                    </div>
-                    <div class="col-lg-2 col-md-4 col-6">
-                        <a href="{% url 'payments:plans' %}" class="d-flex align-items-center gap-2 p-2 rounded-3 text-decoration-none quick-action-row" style="transition: background 0.2s;">
-                            <div style="background:rgba(16,185,129,0.1);color:#10b981;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                                <i class="fas fa-credit-card small"></i>
-                            </div>
-                            <div>
-                                <span class="fw-600 small text-dark d-block" style="font-size:0.8rem;">{% trans "Payments" %}</span>
-                                <span class="text-secondary" style="font-size:0.65rem;">{% trans "Plans" %}</span>
-                            </div>
-                        </a>
-                    </div>
-                    <div class="col-lg-2 col-md-4 col-6">
-                        <a href="{% url 'projects:admin_dashboard' %}" class="d-flex align-items-center gap-2 p-2 rounded-3 text-decoration-none quick-action-row" style="transition: background 0.2s;">
-                            <div style="background:rgba(139,92,246,0.1);color:#8b5cf6;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                                <i class="fas fa-project-diagram small"></i>
-                            </div>
-                            <div>
-                                <span class="fw-600 small text-dark d-block" style="font-size:0.8rem;">{% trans "Projects" %}</span>
-                                <span class="text-secondary" style="font-size:0.65rem;">{% trans "Admin" %}</span>
-                            </div>
-                        </a>
-                    </div>
-                    <div class="col-lg-2 col-md-4 col-6">
-                        <a href="{% url 'branding:dashboard' %}" class="d-flex align-items-center gap-2 p-2 rounded-3 text-decoration-none quick-action-row" style="transition: background 0.2s;">
-                            <div style="background:rgba(249,115,22,0.1);color:#f97316;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                                <i class="fas fa-palette small"></i>
-                            </div>
-                            <div>
-                                <span class="fw-600 small text-dark d-block" style="font-size:0.8rem;">{% trans "Branding" %}</span>
-                                <span class="text-secondary" style="font-size:0.65rem;">{% trans "Requests" %}</span>
-                            </div>
-                        </a>
-                    </div>
-                    <div class="col-lg-2 col-md-4 col-6">
-                        <a href="{% monitoring_url %}" class="d-flex align-items-center gap-2 p-2 rounded-3 text-decoration-none quick-action-row" style="transition: background 0.2s;">
-                            <div style="background:rgba(20,184,166,0.1);color:#14b8a6;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                                <i class="fas fa-desktop small"></i>
-                            </div>
-                            <div>
-                                <span class="fw-600 small text-dark d-block" style="font-size:0.8rem;">{% trans "Monitoring" %}</span>
-                                <span class="text-secondary" style="font-size:0.65rem;">{% trans "Platform" %}</span>
-                            </div>
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-</div>
+    </div>
+</section>
 
 <!-- Chart.js -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
@@ -728,7 +642,7 @@ document.addEventListener('DOMContentLoaded', function() {
     createLineChart('chartRevenue', chartsData.revenue, '#10b981');
     createLineChart('chartSubscriptions', chartsData.subscriptions, '#f59e0b');
 
-    //  Global Search 
+    //  Global Search
     const searchInput = document.getElementById('globalSearchInput');
     const searchResults = document.getElementById('globalSearchResults');
     const searchContent = document.getElementById('globalSearchContent');
@@ -789,46 +703,4 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 
-<style>
-/* KPI Cards */
-.kpi-card {
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-.kpi-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 30px rgba(0,0,0,0.08) !important;
-}
-
-/* Quick Actions Row */
-.quick-action-row:hover {
-    background: var(--bg-surface-secondary) !important;
-}
-.quick-action-row:hover div:first-child {
-    transform: scale(1.05);
-    transition: transform 0.2s ease;
-}
-
-/* Scrollbar */
-::-webkit-scrollbar {
-    width: 5px;
-}
-::-webkit-scrollbar-track {
-    background: transparent;
-}
-::-webkit-scrollbar-thumb {
-    background: #cbd5e1;
-    border-radius: 10px;
-}
-[data-theme="dark"] ::-webkit-scrollbar-thumb {
-    background: #475569;
-}
-
-/* Table rows */
-.table tbody tr {
-    transition: background 0.15s ease;
-}
-.table tbody tr:hover {
-    background: var(--bg-surface-secondary) !important;
-}
-</style>
 {% endblock %}

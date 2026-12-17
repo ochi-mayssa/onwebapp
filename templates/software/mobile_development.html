@@ -1,119 +1,30 @@
 {% extends "base.html" %}
+{% block body_class %} class="pg-software-mobile-development-html"{% endblock %}
 {% load i18n static %}
 
 {% block title %}{% trans "Mobile App Development" %} | OnWebApp{% endblock %}
-
 {% block meta_description %}{% trans "Native and cross-platform mobile app development for iOS and Android. React Native, Flutter, and native development." %}{% endblock %}
-
 {% block og_title %}{% trans "Mobile Apps Built for iOS and Android" %} | OnWebApp{% endblock %}
-
 {% block og_description %}{% trans "Native and cross-platform mobile app development. React Native, Flutter, Swift and Kotlin — designed, built, tested and shipped to the App Store and Google Play." %}{% endblock %}
 
 {% block extra_css %}
 {% include 'automation/_ax_styles.html' %}
 <style>
-    /* ---- Page-scoped extensions. Prefix: md-. Shares tokens with _ax_styles.html ---- */
-    .ax-grad{background:linear-gradient(120deg,#c4b5fd 0%,#a78bfa 45%,#67e8f9 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
-    .md-hero{background:#000308 url('{% static "img/mob.jpg" %}') right center/cover no-repeat}
-    .ax-sec--dark .ax-label{color:#a78bfa}
-
-    /* Platform plates (media panels for the deep-dive rows) */
-    .md-plate{position:relative;overflow:hidden;border-radius:18px;border:1px solid rgba(255,255,255,.08);background:linear-gradient(150deg,#0F172A 0%,#1E293B 58%,#0F172A 100%);box-shadow:0 24px 60px rgba(15,23,42,.25);min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;padding:3rem 2rem}
-    .md-plate::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 32%,rgba(124,58,237,.22),transparent 65%);pointer-events:none}
-    .md-plate>*{position:relative;z-index:1}
-    .md-plate__icon{font-size:3.4rem;opacity:.9;margin-bottom:1rem}
-    .md-plate__name{font-family:'Fraunces',Georgia,serif;font-size:1.5rem;font-weight:600;margin:0 0 .35rem;letter-spacing:-.01em}
-    .md-plate__stack{color:rgba(255,255,255,.6);font-size:.85rem;margin:0;letter-spacing:.01em}
-    .md-plate__tags{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;margin-top:1.5rem}
-    .md-plate__tag{display:inline-flex;align-items:center;gap:.45rem;padding:.4rem .85rem;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);font-size:.75rem;font-weight:600;color:rgba(255,255,255,.85)}
-    .md-plate__tag i{color:#a78bfa;font-size:.68rem}
-
-    /* Two-column check grid used inside the deep-dive copy */
-    .md-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem 1.25rem;list-style:none;padding:0;margin:1.35rem 0 0}
-    .md-checks li{display:flex;align-items:center;gap:.55rem;font-size:.85rem;font-weight:600;color:var(--ax-ink)}
-    .md-checks li i{color:var(--ax-violet);font-size:.78rem;flex:0 0 auto}
-
-    /* Process steps */
-    .md-step{display:flex;align-items:flex-start;gap:1.5rem;padding:1.75rem 0;border-bottom:1px solid rgba(15,23,42,.07)}
-    .md-step:last-child{border-bottom:none;padding-bottom:0}
-    .md-step__num{flex:0 0 auto;font-family:'Fraunces',Georgia,serif;font-size:2.2rem;font-weight:600;line-height:1;color:rgba(124,58,237,.28);min-width:56px}
-    .md-step__body h3{font-weight:700;color:var(--ax-ink);font-size:1.05rem;margin:0 0 .4rem;line-height:1.3}
-    .md-step__body p{color:var(--ax-body);font-size:.92rem;line-height:1.7;margin:0 0 1rem}
-    .md-chips{display:flex;flex-wrap:wrap;gap:.5rem}
-    .md-chip{display:inline-flex;align-items:center;gap:.45rem;background:#fff;border:1px solid rgba(15,23,42,.07);border-radius:999px;padding:.4rem .85rem;font-size:.76rem;font-weight:600;color:var(--ax-ink)}
-    .md-chip i{color:var(--ax-violet);font-size:.65rem}
-
-    /* Native vs cross-platform compare (dark) */
-    .md-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem;margin-top:2.25rem}
-    .md-compare__card{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:1.9rem 1.75rem}
-    .md-compare__head{display:flex;align-items:center;gap:.75rem;margin-bottom:.85rem}
-    .md-compare__icon{flex:0 0 auto;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1rem;background:rgba(167,139,250,.16);color:#a78bfa}
-    .md-compare__head h3{color:#fff;font-size:1.05rem;font-weight:700;margin:0}
-    .md-compare__lead{color:rgba(255,255,255,.6);font-size:.88rem;line-height:1.65;margin:0 0 1.1rem}
-    .md-stack{display:flex;flex-direction:column;gap:.6rem;margin-bottom:1.25rem}
-    .md-stack__row{display:flex;align-items:center;gap:.6rem;color:rgba(255,255,255,.9);font-size:.85rem;font-weight:600}
-    .md-stack__row i{flex:0 0 22px;width:22px;text-align:center;font-size:1rem;color:#a78bfa}
-    .md-compare__list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.55rem;color:rgba(255,255,255,.6);font-size:.84rem}
-    .md-compare__list li{display:flex;align-items:flex-start;gap:.55rem;padding-top:.55rem;border-top:1px solid rgba(255,255,255,.07)}
-    .md-compare__list li:first-child{border-top:none;padding-top:0}
-    .md-compare__list li i{color:#a78bfa;font-size:.72rem;margin-top:.2rem;flex:0 0 auto}
-
-    /* Backend tech rows */
-    .md-tech{display:flex;flex-direction:column;gap:.75rem}
-    .md-tech__row{display:flex;align-items:center;gap:.9rem;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:1rem 1.15rem;transition:border-color .25s,background .25s}
-    .md-tech__row:hover{border-color:rgba(167,139,250,.4);background:rgba(255,255,255,.07)}
-    .md-tech__row i{flex:0 0 24px;width:24px;text-align:center;font-size:1.05rem;color:#a78bfa}
-    .md-tech__row span{color:#fff;font-size:.88rem;font-weight:600}
-
-    /* Industries */
-    .md-ind{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem}
-    .md-ind__chip{display:inline-flex;align-items:center;gap:.5rem;background:#fff;border:1px solid rgba(15,23,42,.07);border-radius:999px;padding:.55rem 1.1rem;font-size:.83rem;font-weight:600;color:var(--ax-ink);transition:border-color .25s,color .25s}
-    .md-ind__chip:hover{border-color:rgba(124,58,237,.4);color:var(--ax-violet)}
-    .md-ind__chip i{color:var(--ax-violet);font-size:.8rem}
-
-    /* Engagement plans (no prices published) */
-    .md-plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem;max-width:1040px;margin:0 auto}
-    .md-plan{background:#fff;border:1px solid rgba(15,23,42,.06);border-radius:16px;padding:1.9rem 1.6rem;display:flex;flex-direction:column;text-align:left}
-    .md-plan--featured{border:1px solid rgba(124,58,237,.3);background:linear-gradient(180deg,#fff 0%,#f7f3ff 100%);box-shadow:0 18px 40px rgba(124,58,237,.1);transform:translateY(-8px)}
-    .md-plan__tag{display:inline-flex;align-self:flex-start;padding:.3rem .7rem;border-radius:999px;background:rgba(124,58,237,.08);color:var(--ax-violet);font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
-    .md-plan h3{font-family:'Fraunces',Georgia,serif;font-size:1.35rem;font-weight:600;color:var(--ax-ink);margin:.7rem 0 .5rem;line-height:1.15}
-    .md-plan p{color:var(--ax-body);font-size:.86rem;line-height:1.65;margin:0 0 1.1rem}
-    .md-plan__list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.55rem}
-    .md-plan__list li{display:flex;align-items:flex-start;gap:.55rem;font-size:.84rem;color:var(--ax-body);line-height:1.5}
-    .md-plan__list li::before{content:"\f00c";font-family:"Font Awesome 6 Free";font-weight:900;color:var(--ax-violet);font-size:.72rem;margin-top:.25rem}
-
-    /* FAQ — native details/summary, keyboard accessible, no JS */
-    .md-faq{max-width:820px;margin:0 auto}
-    .md-faq__item{background:#fff;border:1px solid rgba(15,23,42,.06);border-radius:14px;margin-bottom:.7rem;overflow:hidden;transition:border-color .25s}
-    .md-faq__item[open]{border-color:rgba(124,58,237,.28)}
-    .md-faq__item summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.1rem 1.3rem;font-weight:700;font-size:.93rem;color:var(--ax-ink)}
-    .md-faq__item summary::-webkit-details-marker{display:none}
-    .md-faq__item summary i{transition:transform .25s;flex:0 0 auto;color:var(--ax-violet);font-size:.8rem}
-    .md-faq__item[open] summary i{transform:rotate(180deg)}
-    .md-faq__item summary:focus-visible{outline:2px solid var(--ax-violet);outline-offset:-2px}
-    .md-faq__a{padding:0 1.3rem 1.2rem;color:var(--ax-body);font-size:.88rem;line-height:1.75;margin:0}
-
-    @media(max-width:991px){
-        .md-compare{grid-template-columns:1fr}
-        .md-plans{grid-template-columns:1fr}
-        .md-plan--featured{transform:none}
-    }
-    @media(max-width:767px){
-        .md-step{flex-direction:column;gap:.6rem}
-        .md-step__num{min-width:0}
-        .md-plate{min-height:280px;padding:2.5rem 1.5rem}
-    }
-    @media(max-width:575px){
-        .md-checks{grid-template-columns:1fr}
-    }
-    @media(prefers-reduced-motion:reduce){
-        .ax-btn:hover{transform:none}
-        .md-faq__item summary i,.md-tech__row,.md-ind__chip{transition:none}
-    }
+.md-hero{
+  background-image:url('{% static "img/Flux.png" %}');
+  background-size:cover;
+  background-position:center;
+  background-repeat:no-repeat;
+  background-color:#FFFFFF;
+}
+/* Blend the sticky navbar into the hero: no separating border line on this page */
+header.owh-header{border-bottom-color:transparent}
 </style>
 {% endblock %}
 
 {% block content %}
+<main class="md-page">
+
 <!-- HERO -->
 <section class="ax-hero md-hero">
     <div class="ax-hero__shade"></div>
@@ -121,58 +32,115 @@
     <div class="wrap ax-hero__inner">
         <span class="ax-hero__eyebrow">{% trans "OnWebApp — Mobile Development" %}</span>
         <h1 class="ax-hero__title">{% trans "Mobile Apps " %}<span class="ax-grad">{% trans "Users Love" %}</span></h1>
-        <p class="ax-hero__sub">{% trans "We build native and cross-platform mobile applications for iOS and Android that deliver exceptional user experiences." %}</p>
+        <p class="ax-hero__sub">{% trans "We design and develop native and cross-platform mobile applications for iOS and Android. From the first idea to launch, we turn complex requirements into useful, reliable digital experiences." %}</p>
         <div class="ax-hero__actions">
             <a href="{% url 'home:build_website' %}" class="ax-btn ax-btn--primary">{% trans "Start Your Project" %} <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
-            <a href="#md-process" class="ax-btn ax-btn--ghost">{% trans "Our Process" %} <i class="fas fa-arrow-down" aria-hidden="true"></i></a>
+            <a href="#md-process" class="ax-btn ax-btn--ghost">{% trans "Explore Our Process" %} <i class="fas fa-arrow-down" aria-hidden="true"></i></a>
         </div>
         <div class="ax-chips" style="margin-top:1.75rem">
-            <span class="ax-chip ax-chip--violet"><i class="fab fa-apple" aria-hidden="true"></i>{% trans "iOS" %}</span>
-            <span class="ax-chip ax-chip--indigo"><i class="fab fa-android" aria-hidden="true"></i>{% trans "Android" %}</span>
-            <span class="ax-chip ax-chip--blue"><i class="fas fa-layer-group" aria-hidden="true"></i>{% trans "Native &amp; Cross-Platform" %}</span>
-            <span class="ax-chip ax-chip--violet"><i class="fas fa-arrow-up-from-bracket" aria-hidden="true"></i>{% trans "App Store Submission" %}</span>
+            <span class="ax-chip"><i class="fab fa-apple" aria-hidden="true"></i>{% trans "iOS" %}</span>
+            <span class="ax-chip"><i class="fab fa-android" aria-hidden="true"></i>{% trans "Android" %}</span>
+            <span class="ax-chip"><i class="fas fa-layer-group" aria-hidden="true"></i>{% trans "Native & Cross-Platform" %}</span>
+            <span class="ax-chip"><i class="fas fa-cloud-arrow-up" aria-hidden="true"></i>{% trans "App Store Delivery" %}</span>
+        </div>
+    </div>
+</section>
+
+<!-- INTRO / USER EXPERIENCE -->
+<section class="ax-sec">
+    <div class="wrap">
+        <div class="ax-center md-reveal">
+            <span class="ax-label">{% trans "Beyond the Screen" %}</span>
+            <h2 class="ax-h2">{% trans "Technology That Fits the Way People Live" %}</h2>
+            <p class="ax-lead">{% trans "A successful mobile application is more than a collection of screens. It connects people, services and information through a fast, intuitive and reliable experience." %}</p>
+        </div>
+        <div class="md-showcase">
+            <div class="md-showcase__media md-reveal">
+                <img src="https://images.unsplash.com/photo-1551650975-87deedd944c3?auto=format&fit=crop&w=1400&q=85" alt="{% trans 'Mobile application interface displayed on a smartphone' %}" loading="lazy">
+            </div>
+            <div class="md-showcase__copy md-reveal md-reveal-delay-1">
+                <span class="ax-label">{% trans "Designed Around Users" %}</span>
+                <h3>{% trans "Experiences That Feel Natural From the First Tap" %}</h3>
+                <p>{% trans "We combine thoughtful interface design with practical functionality to make applications easier to navigate, faster to use and accessible across different devices." %}</p>
+                <div class="md-showcase__points">
+                    <div class="md-showcase__point"><i class="fas fa-check-circle"></i>{% trans "Intuitive navigation" %}</div>
+                    <div class="md-showcase__point"><i class="fas fa-check-circle"></i>{% trans "Responsive interfaces" %}</div>
+                    <div class="md-showcase__point"><i class="fas fa-check-circle"></i>{% trans "Accessible design" %}</div>
+                    <div class="md-showcase__point"><i class="fas fa-check-circle"></i>{% trans "Consistent experience" %}</div>
+                </div>
+            </div>
+        </div>
+        <div class="md-capabilities md-reveal">
+            <div class="md-capability"><strong>{% trans "Performance" %}</strong><span>{% trans "Optimized loading and smooth interactions." %}</span></div>
+            <div class="md-capability"><strong>{% trans "Connectivity" %}</strong><span>{% trans "Reliable communication with your backend." %}</span></div>
+            <div class="md-capability"><strong>{% trans "Security" %}</strong><span>{% trans "Secure authentication and data handling." %}</span></div>
+            <div class="md-capability"><strong>{% trans "Scalability" %}</strong><span>{% trans "Architecture ready for future growth." %}</span></div>
         </div>
     </div>
 </section>
 
 <!-- WHAT WE BUILD -->
-<section class="ax-sec">
+<section class="ax-sec ax-sec--soft">
     <div class="wrap">
-        <div class="ax-center">
+        <div class="ax-center md-reveal">
             <span class="ax-label">{% trans "What We Build" %}</span>
             <h2 class="ax-h2">{% trans "Mobile Apps for Every Purpose" %}</h2>
-            <p class="ax-lead">{% trans "From consumer-facing apps to enterprise mobile solutions, we deliver applications that users genuinely enjoy." %}</p>
+            <p class="ax-lead">{% trans "From customer-facing products to enterprise tools, we create mobile applications around real user needs and business objectives." %}</p>
         </div>
         <div class="ax-grid ax-grid--3">
-            <div class="ax-card">
-                <div class="ax-card__icon ax-card__icon--violet"><i class="fas fa-shopping-bag" aria-hidden="true"></i></div>
+            <article class="ax-card md-reveal">
+                <div class="ax-card__icon ax-card__icon--blue"><i class="fas fa-bag-shopping"></i></div>
                 <h3 class="ax-card__title">{% trans "Consumer Apps" %}</h3>
-                <p class="ax-card__body">{% trans "Engaging apps with smooth UX, push notifications, and social features that keep users coming back." %}</p>
-            </div>
-            <div class="ax-card">
-                <div class="ax-card__icon ax-card__icon--indigo"><i class="fas fa-building" aria-hidden="true"></i></div>
+                <p class="ax-card__body">{% trans "Engaging applications with smooth user journeys, notifications, account features and social experiences." %}</p>
+            </article>
+            <article class="ax-card md-reveal md-reveal-delay-1">
+                <div class="ax-card__icon ax-card__icon--blue"><i class="fas fa-building"></i></div>
                 <h3 class="ax-card__title">{% trans "Enterprise Mobile" %}</h3>
-                <p class="ax-card__body">{% trans "Internal tools, field service apps, and mobile ERP solutions for workforce productivity." %}</p>
-            </div>
-            <div class="ax-card">
-                <div class="ax-card__icon ax-card__icon--blue"><i class="fas fa-store" aria-hidden="true"></i></div>
+                <p class="ax-card__body">{% trans "Internal tools, field-service applications, workforce portals and mobile access to business systems." %}</p>
+            </article>
+            <article class="ax-card md-reveal md-reveal-delay-2">
+                <div class="ax-card__icon ax-card__icon--blue"><i class="fas fa-store"></i></div>
                 <h3 class="ax-card__title">{% trans "E-Commerce Apps" %}</h3>
-                <p class="ax-card__body">{% trans "Mobile shopping experiences with payment integration, order tracking, and loyalty programs." %}</p>
-            </div>
-            <div class="ax-card">
-                <div class="ax-card__icon ax-card__icon--gold"><i class="fas fa-heartbeat" aria-hidden="true"></i></div>
-                <h3 class="ax-card__title">{% trans "Health &amp; Fitness" %}</h3>
-                <p class="ax-card__body">{% trans "Health tracking, telemedicine, fitness coaching, and wearable-connected applications." %}</p>
-            </div>
-            <div class="ax-card">
-                <div class="ax-card__icon ax-card__icon--violet"><i class="fas fa-robot" aria-hidden="true"></i></div>
+                <p class="ax-card__body">{% trans "Shopping experiences with product catalogues, secure payments, order tracking and loyalty features." %}</p>
+            </article>
+            <article class="ax-card md-reveal">
+                <div class="ax-card__icon ax-card__icon--blue"><i class="fas fa-heart-pulse"></i></div>
+                <h3 class="ax-card__title">{% trans "Health & Fitness" %}</h3>
+                <p class="ax-card__body">{% trans "Wellness platforms, appointment experiences, activity tracking and connected health services." %}</p>
+            </article>
+            <article class="ax-card md-reveal md-reveal-delay-1">
+                <div class="ax-card__icon ax-card__icon--blue"><i class="fas fa-brain"></i></div>
                 <h3 class="ax-card__title">{% trans "AI-Powered Apps" %}</h3>
-                <p class="ax-card__body">{% trans "On-device ML, voice interfaces, image recognition, and intelligent mobile experiences." %}</p>
+                <p class="ax-card__body">{% trans "Intelligent search, recommendations, conversational interfaces and image or text recognition." %}</p>
+            </article>
+            <article class="ax-card md-reveal md-reveal-delay-2">
+                <div class="ax-card__icon ax-card__icon--blue"><i class="fas fa-wifi"></i></div>
+                <h3 class="ax-card__title">{% trans "IoT & Wearables" %}</h3>
+                <p class="ax-card__body">{% trans "Mobile experiences connected to smart devices, sensors, wearables and connected environments." %}</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<!-- BUSINESS INTEGRATION -->
+<section class="ax-sec">
+    <div class="wrap">
+        <div class="md-showcase md-showcase--reverse">
+            <div class="md-showcase__media md-reveal">
+                <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1400&q=85" alt="{% trans 'Business team collaborating around digital technology' %}" loading="lazy">
             </div>
-            <div class="ax-card">
-                <div class="ax-card__icon ax-card__icon--indigo"><i class="fas fa-gamepad" aria-hidden="true"></i></div>
-                <h3 class="ax-card__title">{% trans "IoT &amp; Wearables" %}</h3>
-                <p class="ax-card__body">{% trans "Apps that connect to smart devices, wearables, and IoT ecosystems." %}</p>
+            <div class="md-showcase__copy md-reveal md-reveal-delay-1">
+                <span class="ax-label">{% trans "Connected Business Applications" %}</span>
+                <h3>{% trans "Make Your Mobile App Part of Your Business Ecosystem" %}</h3>
+                <p>{% trans "Your mobile application should work with the systems your organization already uses. We connect mobile interfaces with APIs, databases, business platforms and cloud services to keep information moving." %}</p>
+                <div class="md-showcase__points">
+                    <div class="md-showcase__point"><i class="fas fa-check-circle"></i>{% trans "REST API integration" %}</div>
+                    <div class="md-showcase__point"><i class="fas fa-check-circle"></i>{% trans "Authentication systems" %}</div>
+                    <div class="md-showcase__point"><i class="fas fa-check-circle"></i>{% trans "Cloud databases" %}</div>
+                    <div class="md-showcase__point"><i class="fas fa-check-circle"></i>{% trans "Admin dashboards" %}</div>
+                    <div class="md-showcase__point"><i class="fas fa-check-circle"></i>{% trans "Payment integration" %}</div>
+                    <div class="md-showcase__point"><i class="fas fa-check-circle"></i>{% trans "Analytics and reporting" %}</div>
+                </div>
             </div>
         </div>
     </div>
@@ -181,104 +149,79 @@
 <!-- WHY ONWEBAPP -->
 <section class="ax-sec ax-sec--soft">
     <div class="wrap">
-        <div class="ax-center">
-            <span class="ax-label ax-label--indigo">{% trans "Why OnWebApp" %}</span>
-            <h2 class="ax-h2">{% trans "Built for Mobile-First" %}</h2>
-            <p class="ax-lead">{% trans "We understand that mobile apps demand speed, reliability, and an intuitive experience from the very first tap." %}</p>
+        <div class="ax-center md-reveal">
+            <span class="ax-label">{% trans "Why OnWebApp" %}</span>
+            <h2 class="ax-h2">{% trans "Built for Real-World Mobile Use" %}</h2>
+            <p class="ax-lead">{% trans "Mobile users expect speed, reliability and clarity. We consider the complete experience, from the first interaction to long-term maintenance." %}</p>
         </div>
         <div class="ax-grid ax-grid--4">
-            <div class="ax-card ax-card--center">
-                <div class="ax-card__icon ax-card__icon--violet"><i class="fas fa-mobile-screen-button" aria-hidden="true"></i></div>
-                <h3 class="ax-card__title">{% trans "Pixel-Perfect UI" %}</h3>
-                <p class="ax-card__body">{% trans "Native look and feel on every device with platform-specific design patterns." %}</p>
-            </div>
-            <div class="ax-card ax-card--center">
-                <div class="ax-card__icon ax-card__icon--blue"><i class="fas fa-bolt" aria-hidden="true"></i></div>
-                <h3 class="ax-card__title">{% trans "60fps Performance" %}</h3>
-                <p class="ax-card__body">{% trans "Smooth animations, fast load times, and optimized memory usage." %}</p>
-            </div>
-            <div class="ax-card ax-card--center">
-                <div class="ax-card__icon ax-card__icon--indigo"><i class="fas fa-shield-halved" aria-hidden="true"></i></div>
-                <h3 class="ax-card__title">{% trans "Secure by Default" %}</h3>
-                <p class="ax-card__body">{% trans "Encrypted storage, secure API calls, biometric auth, and certificate pinning." %}</p>
-            </div>
-            <div class="ax-card ax-card--center">
-                <div class="ax-card__icon ax-card__icon--gold"><i class="fas fa-infinity" aria-hidden="true"></i></div>
-                <h3 class="ax-card__title">{% trans "Offline-First" %}</h3>
-                <p class="ax-card__body">{% trans "Apps that work seamlessly with or without an internet connection." %}</p>
-            </div>
+            <article class="ax-card ax-card--center md-reveal">
+                <div class="ax-card__icon ax-card__icon--blue"><i class="fas fa-mobile-screen-button"></i></div>
+                <h3 class="ax-card__title">{% trans "Thoughtful UI" %}</h3>
+                <p class="ax-card__body">{% trans "Interfaces shaped around platform conventions, accessibility and user needs." %}</p>
+            </article>
+            <article class="ax-card ax-card--center md-reveal md-reveal-delay-1">
+                <div class="ax-card__icon ax-card__icon--blue"><i class="fas fa-bolt"></i></div>
+                <h3 class="ax-card__title">{% trans "Performance" %}</h3>
+                <p class="ax-card__body">{% trans "Efficient rendering, optimized assets and responsive interactions." %}</p>
+            </article>
+            <article class="ax-card ax-card--center md-reveal md-reveal-delay-2">
+                <div class="ax-card__icon ax-card__icon--blue"><i class="fas fa-shield-halved"></i></div>
+                <h3 class="ax-card__title">{% trans "Security" %}</h3>
+                <p class="ax-card__body">{% trans "Secure API communication, protected storage and robust authentication." %}</p>
+            </article>
+            <article class="ax-card ax-card--center md-reveal md-reveal-delay-3">
+                <div class="ax-card__icon ax-card__icon--blue"><i class="fas fa-cloud-arrow-down"></i></div>
+                <h3 class="ax-card__title">{% trans "Offline Readiness" %}</h3>
+                <p class="ax-card__body">{% trans "Thoughtful caching and data synchronization where the project requires it." %}</p>
+            </article>
         </div>
     </div>
 </section>
 
-<!-- OUR PROCESS -->
+<!-- PROCESS -->
 <section class="ax-sec" id="md-process">
     <div class="wrap">
-        <div class="ax-center">
+        <div class="ax-center md-reveal">
             <span class="ax-label">{% trans "Our Process" %}</span>
             <h2 class="ax-h2">{% trans "From Idea to App Store" %}</h2>
-            <p class="ax-lead">{% trans "A structured approach to delivering high-quality mobile applications on time and on budget." %}</p>
+            <p class="ax-lead">{% trans "A collaborative, structured approach that keeps product decisions, design and engineering aligned." %}</p>
         </div>
         <div class="ax-grid ax-grid--narrow">
-            <div class="ax-card ax-card--tall" style="padding-top:.5rem">
-                <div class="md-step">
-                    <div class="md-step__num" aria-hidden="true">01</div>
-                    <div class="md-step__body">
-                        <h3>{% trans "Strategy &amp; Research" %}</h3>
-                        <p>{% trans "Market research, user personas, competitor analysis, and defining the app's core value proposition." %}</p>
-                        <div class="md-chips">
-                            <span class="md-chip"><i class="fas fa-check" aria-hidden="true"></i>{% trans "Market Analysis" %}</span>
-                            <span class="md-chip"><i class="fas fa-check" aria-hidden="true"></i>{% trans "User Personas" %}</span>
-                            <span class="md-chip"><i class="fas fa-check" aria-hidden="true"></i>{% trans "Feature Roadmap" %}</span>
-                        </div>
+            <div class="ax-card ax-card--tall" style="padding:1rem 2rem">
+                <div class="md-step md-reveal">
+                    <div class="md-step__num">01</div><div class="md-step__body">
+                        <h3>{% trans "Strategy & Research" %}</h3>
+                        <p>{% trans "We clarify your goals, audience, product requirements and priorities before choosing the technical direction." %}</p>
+                        <div class="md-chips"><span class="md-chip"><i class="fas fa-check"></i>{% trans "Market Analysis" %}</span><span class="md-chip"><i class="fas fa-check"></i>{% trans "User Personas" %}</span><span class="md-chip"><i class="fas fa-check"></i>{% trans "Feature Roadmap" %}</span></div>
                     </div>
                 </div>
-                <div class="md-step">
-                    <div class="md-step__num" aria-hidden="true">02</div>
-                    <div class="md-step__body">
+                <div class="md-step md-reveal">
+                    <div class="md-step__num">02</div><div class="md-step__body">
                         <h3>{% trans "UX/UI Design" %}</h3>
-                        <p>{% trans "Mobile-first design with intuitive navigation, wireframes, and interactive prototypes." %}</p>
-                        <div class="md-chips">
-                            <span class="md-chip"><i class="fas fa-check" aria-hidden="true"></i>{% trans "Wireframes" %}</span>
-                            <span class="md-chip"><i class="fas fa-check" aria-hidden="true"></i>{% trans "Interactive Prototype" %}</span>
-                            <span class="md-chip"><i class="fas fa-check" aria-hidden="true"></i>{% trans "Design System" %}</span>
-                        </div>
+                        <p>{% trans "We map the user journey and create wireframes, visual direction and interactive prototypes for feedback." %}</p>
+                        <div class="md-chips"><span class="md-chip"><i class="fas fa-check"></i>{% trans "Wireframes" %}</span><span class="md-chip"><i class="fas fa-check"></i>{% trans "Interactive Prototype" %}</span><span class="md-chip"><i class="fas fa-check"></i>{% trans "Design System" %}</span></div>
                     </div>
                 </div>
-                <div class="md-step">
-                    <div class="md-step__num" aria-hidden="true">03</div>
-                    <div class="md-step__body">
+                <div class="md-step md-reveal">
+                    <div class="md-step__num">03</div><div class="md-step__body">
                         <h3>{% trans "Development" %}</h3>
-                        <p>{% trans "Cross-platform (React Native/Flutter) or native iOS/Android development with clean architecture." %}</p>
-                        <div class="md-chips">
-                            <span class="md-chip"><i class="fas fa-check" aria-hidden="true"></i>{% trans "Agile Sprints" %}</span>
-                            <span class="md-chip"><i class="fas fa-check" aria-hidden="true"></i>{% trans "Code Reviews" %}</span>
-                            <span class="md-chip"><i class="fas fa-check" aria-hidden="true"></i>{% trans "CI/CD Pipeline" %}</span>
-                        </div>
+                        <p>{% trans "We build the mobile application and its required services using maintainable architecture and iterative delivery." %}</p>
+                        <div class="md-chips"><span class="md-chip"><i class="fas fa-check"></i>{% trans "Agile Sprints" %}</span><span class="md-chip"><i class="fas fa-check"></i>{% trans "Code Reviews" %}</span><span class="md-chip"><i class="fas fa-check"></i>{% trans "CI/CD Pipeline" %}</span></div>
                     </div>
                 </div>
-                <div class="md-step">
-                    <div class="md-step__num" aria-hidden="true">04</div>
-                    <div class="md-step__body">
-                        <h3>{% trans "Testing &amp; QA" %}</h3>
-                        <p>{% trans "Device testing, performance optimization, security audits, and user acceptance testing." %}</p>
-                        <div class="md-chips">
-                            <span class="md-chip"><i class="fas fa-check" aria-hidden="true"></i>{% trans "Device Testing" %}</span>
-                            <span class="md-chip"><i class="fas fa-check" aria-hidden="true"></i>{% trans "Performance Profiling" %}</span>
-                            <span class="md-chip"><i class="fas fa-check" aria-hidden="true"></i>{% trans "Security Audits" %}</span>
-                        </div>
+                <div class="md-step md-reveal">
+                    <div class="md-step__num">04</div><div class="md-step__body">
+                        <h3>{% trans "Testing & Quality Assurance" %}</h3>
+                        <p>{% trans "We validate functionality, usability, device compatibility, performance and security before release." %}</p>
+                        <div class="md-chips"><span class="md-chip"><i class="fas fa-check"></i>{% trans "Device Testing" %}</span><span class="md-chip"><i class="fas fa-check"></i>{% trans "Performance Checks" %}</span><span class="md-chip"><i class="fas fa-check"></i>{% trans "Security Review" %}</span></div>
                     </div>
                 </div>
-                <div class="md-step">
-                    <div class="md-step__num" aria-hidden="true">05</div>
-                    <div class="md-step__body">
-                        <h3>{% trans "Launch &amp; Support" %}</h3>
-                        <p>{% trans "App Store submission, monitoring, updates, and ongoing maintenance." %}</p>
-                        <div class="md-chips">
-                            <span class="md-chip"><i class="fas fa-check" aria-hidden="true"></i>{% trans "App Store Optimization" %}</span>
-                            <span class="md-chip"><i class="fas fa-check" aria-hidden="true"></i>{% trans "Crash Monitoring" %}</span>
-                            <span class="md-chip"><i class="fas fa-check" aria-hidden="true"></i>{% trans "Ongoing Updates" %}</span>
-                        </div>
+                <div class="md-step md-reveal">
+                    <div class="md-step__num">05</div><div class="md-step__body">
+                        <h3>{% trans "Launch & Support" %}</h3>
+                        <p>{% trans "We prepare store assets, support submission, monitor the release and plan improvements after launch." %}</p>
+                        <div class="md-chips"><span class="md-chip"><i class="fas fa-check"></i>{% trans "Store Submission" %}</span><span class="md-chip"><i class="fas fa-check"></i>{% trans "Crash Monitoring" %}</span><span class="md-chip"><i class="fas fa-check"></i>{% trans "Ongoing Updates" %}</span></div>
                     </div>
                 </div>
             </div>
@@ -286,175 +229,157 @@
     </div>
 </section>
 
-<!-- NATIVE VS CROSS-PLATFORM -->
+<!-- NATIVE VS CROSS PLATFORM -->
 <section class="ax-sec ax-sec--dark">
     <div class="wrap">
-        <div class="ax-center" style="margin-bottom:0">
+        <div class="ax-center md-reveal" style="margin-bottom:0">
             <span class="ax-label">{% trans "Choose Your Path" %}</span>
             <h2 class="ax-h2 ax-h2--light">{% trans "Native vs Cross-Platform" %}</h2>
-            <p class="ax-lead ax-lead--dark">{% trans "We help you choose the right approach based on your budget, timeline, and performance needs." %}</p>
+            <p class="ax-lead ax-lead--dark">{% trans "We help select the right approach based on product requirements, target devices, budget and long-term plans." %}</p>
         </div>
         <div class="md-compare">
-            <div class="md-compare__card">
-                <div class="md-compare__head">
-                    <div class="md-compare__icon"><i class="fas fa-microchip" aria-hidden="true"></i></div>
-                    <h3>{% trans "Native Development" %}</h3>
-                </div>
-                <p class="md-compare__lead">{% trans "Platform-specific code for maximum performance and access to all device features." %}</p>
+            <article class="md-compare__card md-reveal">
+                <div class="md-compare__head"><div class="md-compare__icon"><i class="fas fa-microchip"></i></div><h3>{% trans "Native Development" %}</h3></div>
+                <p class="md-compare__lead">{% trans "Platform-specific development for deep device integration and highly specialized experiences." %}</p>
                 <div class="md-stack">
-                    <div class="md-stack__row"><i class="fab fa-apple" aria-hidden="true"></i><span>{% trans "iOS — Swift / SwiftUI" %}</span></div>
-                    <div class="md-stack__row"><i class="fab fa-android" aria-hidden="true"></i><span>{% trans "Android — Kotlin / Jetpack Compose" %}</span></div>
+                    <div class="md-stack__row"><i class="fab fa-apple"></i><span>{% trans "iOS — Swift / SwiftUI" %}</span></div>
+                    <div class="md-stack__row"><i class="fab fa-android"></i><span>{% trans "Android — Kotlin / Jetpack Compose" %}</span></div>
                 </div>
                 <ul class="md-compare__list">
-                    <li><i class="fas fa-check" aria-hidden="true"></i>{% trans "Best possible performance" %}</li>
-                    <li><i class="fas fa-check" aria-hidden="true"></i>{% trans "Full access to device APIs" %}</li>
-                    <li><i class="fas fa-check" aria-hidden="true"></i>{% trans "Platform-native UX patterns" %}</li>
-                    <li><i class="fas fa-check" aria-hidden="true"></i>{% trans "Best for GPU-heavy or real-time apps" %}</li>
+                    <li><i class="fas fa-check"></i>{% trans "Direct access to platform capabilities" %}</li>
+                    <li><i class="fas fa-check"></i>{% trans "Platform-specific user experience" %}</li>
+                    <li><i class="fas fa-check"></i>{% trans "Fine-grained performance control" %}</li>
+                    <li><i class="fas fa-check"></i>{% trans "Suitable for specialized device features" %}</li>
                 </ul>
-            </div>
-            <div class="md-compare__card">
-                <div class="md-compare__head">
-                    <div class="md-compare__icon"><i class="fas fa-layer-group" aria-hidden="true"></i></div>
-                    <h3>{% trans "Cross-Platform" %}</h3>
-                </div>
-                <p class="md-compare__lead">{% trans "Single codebase for both platforms with near-native performance." %}</p>
+            </article>
+            <article class="md-compare__card md-reveal md-reveal-delay-1">
+                <div class="md-compare__head"><div class="md-compare__icon"><i class="fas fa-layer-group"></i></div><h3>{% trans "Cross-Platform" %}</h3></div>
+                <p class="md-compare__lead">{% trans "A shared application codebase for iOS and Android, helping teams deliver consistently across platforms." %}</p>
                 <div class="md-stack">
-                    <div class="md-stack__row"><i class="fab fa-react" aria-hidden="true"></i><span>{% trans "React Native — JavaScript / TypeScript" %}</span></div>
-                    <div class="md-stack__row"><i class="fas fa-diamond" aria-hidden="true"></i><span>{% trans "Flutter — Dart" %}</span></div>
+                    <div class="md-stack__row"><i class="fab fa-react"></i><span>{% trans "React Native — JavaScript / TypeScript" %}</span></div>
+                    <div class="md-stack__row"><i class="fas fa-diamond"></i><span>{% trans "Flutter — Dart" %}</span></div>
                 </div>
                 <ul class="md-compare__list">
-                    <li><i class="fas fa-check" aria-hidden="true"></i>{% trans "One codebase, two platforms" %}</li>
-                    <li><i class="fas fa-check" aria-hidden="true"></i>{% trans "Faster time to market" %}</li>
-                    <li><i class="fas fa-check" aria-hidden="true"></i>{% trans "Lower development cost" %}</li>
-                    <li><i class="fas fa-check" aria-hidden="true"></i>{% trans "Best for most app types" %}</li>
+                    <li><i class="fas fa-check"></i>{% trans "Shared code across platforms" %}</li>
+                    <li><i class="fas fa-check"></i>{% trans "Efficient development workflow" %}</li>
+                    <li><i class="fas fa-check"></i>{% trans "Consistent product experience" %}</li>
+                    <li><i class="fas fa-check"></i>{% trans "A strong fit for many business apps" %}</li>
                 </ul>
-            </div>
+            </article>
         </div>
     </div>
 </section>
 
-<!-- iOS DEEP DIVE -->
+<!-- IOS -->
 <section class="ax-sec">
     <div class="wrap">
         <div class="ax-feat">
-            <div class="ax-feat__copy">
+            <div class="ax-feat__copy md-reveal">
                 <span class="ax-label">{% trans "iOS Development" %}</span>
                 <h2 class="ax-h2">{% trans "Crafted for Apple" %}</h2>
-                <p class="ax-feat__lead">{% trans "We build iOS apps that follow Apple's Human Interface Guidelines, leveraging the full power of the Apple ecosystem including HealthKit, CoreML, ARKit, and Apple Pay." %}</p>
+                <p class="ax-feat__lead">{% trans "We create iOS experiences aligned with Apple's design conventions, using modern tools and platform capabilities where they add value to your product." %}</p>
                 <ul class="md-checks">
-                    <li><i class="fas fa-check-circle" aria-hidden="true"></i>{% trans "Swift &amp; SwiftUI" %}</li>
-                    <li><i class="fas fa-check-circle" aria-hidden="true"></i>{% trans "Core Data &amp; CloudKit" %}</li>
-                    <li><i class="fas fa-check-circle" aria-hidden="true"></i>{% trans "ARKit &amp; CoreML" %}</li>
-                    <li><i class="fas fa-check-circle" aria-hidden="true"></i>{% trans "Apple Pay &amp; Sign in with Apple" %}</li>
-                    <li><i class="fas fa-check-circle" aria-hidden="true"></i>{% trans "Push Notifications &amp; Widgets" %}</li>
-                    <li><i class="fas fa-check-circle" aria-hidden="true"></i>{% trans "HealthKit &amp; WatchOS" %}</li>
+                    <li><i class="fas fa-check-circle"></i>{% trans "Swift & SwiftUI" %}</li>
+                    <li><i class="fas fa-check-circle"></i>{% trans "Core Data & CloudKit" %}</li>
+                    <li><i class="fas fa-check-circle"></i>{% trans "ARKit & CoreML" %}</li>
+                    <li><i class="fas fa-check-circle"></i>{% trans "Apple Pay & Sign in with Apple" %}</li>
+                    <li><i class="fas fa-check-circle"></i>{% trans "Push Notifications & Widgets" %}</li>
+                    <li><i class="fas fa-check-circle"></i>{% trans "HealthKit & watchOS" %}</li>
                 </ul>
             </div>
-            <div class="ax-feat__media">
-                <div class="md-plate">
-                    <i class="fab fa-apple md-plate__icon" aria-hidden="true"></i>
+            <div class="ax-feat__media md-reveal md-reveal-delay-1">
+                <div class="md-plate" style="background-image:url('https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=1200&q=85')">
+                    <i class="fab fa-apple md-plate__icon"></i>
                     <h3 class="md-plate__name">{% trans "iOS Development" %}</h3>
                     <p class="md-plate__stack">{% trans "Swift / SwiftUI / UIKit" %}</p>
-                    <div class="md-plate__tags">
-                        <span class="md-plate__tag"><i class="fas fa-mobile-screen" aria-hidden="true"></i>{% trans "iPhone" %}</span>
-                        <span class="md-plate__tag"><i class="fas fa-clock" aria-hidden="true"></i>{% trans "Watch" %}</span>
-                        <span class="md-plate__tag"><i class="fas fa-tablet-screen-button" aria-hidden="true"></i>{% trans "iPad" %}</span>
-                    </div>
+                    <div class="md-plate__tags"><span class="md-plate__tag"><i class="fas fa-mobile-screen"></i>{% trans "iPhone" %}</span><span class="md-plate__tag"><i class="fas fa-clock"></i>{% trans "Apple Watch" %}</span><span class="md-plate__tag"><i class="fas fa-tablet-screen-button"></i>{% trans "iPad" %}</span></div>
                 </div>
             </div>
         </div>
     </div>
 </section>
 
-<!-- ANDROID DEEP DIVE -->
+<!-- ANDROID -->
 <section class="ax-sec ax-sec--soft">
     <div class="wrap">
         <div class="ax-feat ax-feat--flip">
-            <div class="ax-feat__copy">
-                <span class="ax-label ax-label--indigo">{% trans "Android Development" %}</span>
+            <div class="ax-feat__copy md-reveal">
+                <span class="ax-label">{% trans "Android Development" %}</span>
                 <h2 class="ax-h2">{% trans "Built for Android" %}</h2>
-                <p class="ax-feat__lead">{% trans "We build Android apps using modern Kotlin and Jetpack Compose, following Material Design guidelines and optimized for the wide range of Android devices." %}</p>
+                <p class="ax-feat__lead">{% trans "We build Android applications with modern Kotlin practices and Material Design principles, with careful attention to device diversity and usability." %}</p>
                 <ul class="md-checks">
-                    <li><i class="fas fa-check-circle" aria-hidden="true"></i>{% trans "Kotlin &amp; Jetpack Compose" %}</li>
-                    <li><i class="fas fa-check-circle" aria-hidden="true"></i>{% trans "Material Design 3" %}</li>
-                    <li><i class="fas fa-check-circle" aria-hidden="true"></i>{% trans "Room &amp; DataStore" %}</li>
-                    <li><i class="fas fa-check-circle" aria-hidden="true"></i>{% trans "Google Pay &amp; Firebase" %}</li>
-                    <li><i class="fas fa-check-circle" aria-hidden="true"></i>{% trans "Wear OS &amp; Android TV" %}</li>
-                    <li><i class="fas fa-check-circle" aria-hidden="true"></i>{% trans "ML Kit &amp; TensorFlow Lite" %}</li>
+                    <li><i class="fas fa-check-circle"></i>{% trans "Kotlin & Jetpack Compose" %}</li>
+                    <li><i class="fas fa-check-circle"></i>{% trans "Material Design 3" %}</li>
+                    <li><i class="fas fa-check-circle"></i>{% trans "Room & DataStore" %}</li>
+                    <li><i class="fas fa-check-circle"></i>{% trans "Google Pay & Firebase" %}</li>
+                    <li><i class="fas fa-check-circle"></i>{% trans "Wear OS & Android TV" %}</li>
+                    <li><i class="fas fa-check-circle"></i>{% trans "ML Kit & TensorFlow Lite" %}</li>
                 </ul>
             </div>
-            <div class="ax-feat__media">
-                <div class="md-plate">
-                    <i class="fab fa-android md-plate__icon" aria-hidden="true"></i>
+            <div class="ax-feat__media md-reveal md-reveal-delay-1">
+                <div class="md-plate" style="background-image:url('https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=1200&q=85')">
+                    <i class="fab fa-android md-plate__icon"></i>
                     <h3 class="md-plate__name">{% trans "Android Development" %}</h3>
                     <p class="md-plate__stack">{% trans "Kotlin / Jetpack Compose / Material 3" %}</p>
-                    <div class="md-plate__tags">
-                        <span class="md-plate__tag"><i class="fas fa-mobile-screen" aria-hidden="true"></i>{% trans "Phone" %}</span>
-                        <span class="md-plate__tag"><i class="fas fa-clock" aria-hidden="true"></i>{% trans "Wear OS" %}</span>
-                        <span class="md-plate__tag"><i class="fas fa-tv" aria-hidden="true"></i>{% trans "Android TV" %}</span>
-                    </div>
+                    <div class="md-plate__tags"><span class="md-plate__tag"><i class="fas fa-mobile-screen"></i>{% trans "Phone" %}</span><span class="md-plate__tag"><i class="fas fa-clock"></i>{% trans "Wear OS" %}</span><span class="md-plate__tag"><i class="fas fa-tv"></i>{% trans "Android TV" %}</span></div>
                 </div>
             </div>
         </div>
     </div>
 </section>
 
-<!-- CROSS-PLATFORM DEEP DIVE -->
+<!-- CROSS PLATFORM -->
 <section class="ax-sec">
     <div class="wrap">
         <div class="ax-feat">
-            <div class="ax-feat__copy">
+            <div class="ax-feat__copy md-reveal">
                 <span class="ax-label">{% trans "Cross-Platform Development" %}</span>
                 <h2 class="ax-h2">{% trans "One Codebase, Every Platform" %}</h2>
-                <p class="ax-feat__lead">{% trans "Save time and budget without sacrificing quality. Our cross-platform apps feel native on both iOS and Android." %}</p>
+                <p class="ax-feat__lead">{% trans "Reach iOS and Android users through a shared development approach. We choose the framework and architecture according to your application's requirements." %}</p>
                 <ul class="md-checks">
-                    <li><i class="fas fa-check-circle" aria-hidden="true"></i>{% trans "React Native" %}</li>
-                    <li><i class="fas fa-check-circle" aria-hidden="true"></i>{% trans "Flutter &amp; Dart" %}</li>
-                    <li><i class="fas fa-check-circle" aria-hidden="true"></i>{% trans "Native Module Bridge" %}</li>
-                    <li><i class="fas fa-check-circle" aria-hidden="true"></i>{% trans "Shared Business Logic" %}</li>
-                    <li><i class="fas fa-check-circle" aria-hidden="true"></i>{% trans "Platform-Specific UI" %}</li>
-                    <li><i class="fas fa-check-circle" aria-hidden="true"></i>{% trans "Over-the-Air Updates" %}</li>
+                    <li><i class="fas fa-check-circle"></i>{% trans "React Native" %}</li>
+                    <li><i class="fas fa-check-circle"></i>{% trans "Flutter & Dart" %}</li>
+                    <li><i class="fas fa-check-circle"></i>{% trans "Native Module Bridge" %}</li>
+                    <li><i class="fas fa-check-circle"></i>{% trans "Shared Business Logic" %}</li>
+                    <li><i class="fas fa-check-circle"></i>{% trans "Platform-Specific UI" %}</li>
+                    <li><i class="fas fa-check-circle"></i>{% trans "Over-the-Air Updates" %}</li>
                 </ul>
             </div>
-            <div class="ax-feat__media">
-                <div class="md-plate">
-                    <i class="fas fa-layer-group md-plate__icon" aria-hidden="true"></i>
+            <div class="ax-feat__media md-reveal md-reveal-delay-1">
+                <div class="md-plate" style="background-image:url('https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=1200&q=85')">
+                    <i class="fas fa-layer-group md-plate__icon"></i>
                     <h3 class="md-plate__name">{% trans "Cross-Platform" %}</h3>
                     <p class="md-plate__stack">{% trans "React Native / Flutter" %}</p>
-                    <div class="md-plate__tags">
-                        <span class="md-plate__tag"><i class="fab fa-apple" aria-hidden="true"></i>{% trans "iOS" %}</span>
-                        <span class="md-plate__tag"><i class="fab fa-android" aria-hidden="true"></i>{% trans "Android" %}</span>
-                        <span class="md-plate__tag"><i class="fas fa-code" aria-hidden="true"></i>{% trans "One Codebase" %}</span>
-                    </div>
+                    <div class="md-plate__tags"><span class="md-plate__tag"><i class="fab fa-apple"></i>{% trans "iOS" %}</span><span class="md-plate__tag"><i class="fab fa-android"></i>{% trans "Android" %}</span><span class="md-plate__tag"><i class="fas fa-code"></i>{% trans "Shared Codebase" %}</span></div>
                 </div>
             </div>
         </div>
     </div>
 </section>
 
-<!-- BACKEND & INFRASTRUCTURE -->
+<!-- BACKEND -->
 <section class="ax-sec ax-sec--dark">
     <div class="wrap">
-        <div class="ax-center">
-            <span class="ax-label">{% trans "Backend &amp; Infrastructure" %}</span>
-            <h2 class="ax-h2 ax-h2--light">{% trans "Mobile Backend as a Service" %}</h2>
-            <p class="ax-lead ax-lead--dark">{% trans "We build and integrate robust backends that power your mobile app with real-time data, auth, and storage." %}</p>
+        <div class="ax-center md-reveal">
+            <span class="ax-label">{% trans "Backend & Infrastructure" %}</span>
+            <h2 class="ax-h2 ax-h2--light">{% trans "A Reliable Foundation Behind Every App" %}</h2>
+            <p class="ax-lead ax-lead--dark">{% trans "We build and integrate the services that power your application: identity, data, notifications, APIs and real-time communication." %}</p>
         </div>
         <div class="ax-grid ax-grid--3">
-            <div class="md-tech">
-                <div class="md-tech__row"><i class="fas fa-fire" aria-hidden="true"></i><span>{% trans "Firebase" %}</span></div>
-                <div class="md-tech__row"><i class="fas fa-bolt" aria-hidden="true"></i><span>{% trans "Supabase" %}</span></div>
-                <div class="md-tech__row"><i class="fas fa-server" aria-hidden="true"></i><span>{% trans "AWS Amplify" %}</span></div>
+            <div class="md-tech md-reveal">
+                <div class="md-tech__row"><i class="fas fa-fire"></i><span>{% trans "Firebase" %}</span></div>
+                <div class="md-tech__row"><i class="fas fa-bolt"></i><span>{% trans "Supabase" %}</span></div>
+                <div class="md-tech__row"><i class="fas fa-server"></i><span>{% trans "AWS Amplify" %}</span></div>
             </div>
-            <div class="md-tech">
-                <div class="md-tech__row"><i class="fas fa-database" aria-hidden="true"></i><span>{% trans "Firestore &amp; Realm" %}</span></div>
-                <div class="md-tech__row"><i class="fas fa-bolt" aria-hidden="true"></i><span>{% trans "Redis / Memorystore" %}</span></div>
-                <div class="md-tech__row"><i class="fas fa-database" aria-hidden="true"></i><span>{% trans "PostgreSQL / MongoDB" %}</span></div>
+            <div class="md-tech md-reveal md-reveal-delay-1">
+                <div class="md-tech__row"><i class="fas fa-database"></i><span>{% trans "Firestore & Realm" %}</span></div>
+                <div class="md-tech__row"><i class="fas fa-bolt"></i><span>{% trans "Redis / Memorystore" %}</span></div>
+                <div class="md-tech__row"><i class="fas fa-database"></i><span>{% trans "PostgreSQL / MongoDB" %}</span></div>
             </div>
-            <div class="md-tech">
-                <div class="md-tech__row"><i class="fas fa-bell" aria-hidden="true"></i><span>{% trans "Push Notifications" %}</span></div>
-                <div class="md-tech__row"><i class="fas fa-comments" aria-hidden="true"></i><span>{% trans "Real-Time Sync" %}</span></div>
-                <div class="md-tech__row"><i class="fas fa-image" aria-hidden="true"></i><span>{% trans "CDN &amp; Media Storage" %}</span></div>
+            <div class="md-tech md-reveal md-reveal-delay-2">
+                <div class="md-tech__row"><i class="fas fa-bell"></i><span>{% trans "Push Notifications" %}</span></div>
+                <div class="md-tech__row"><i class="fas fa-comments"></i><span>{% trans "Real-Time Sync" %}</span></div>
+                <div class="md-tech__row"><i class="fas fa-image"></i><span>{% trans "CDN & Media Storage" %}</span></div>
             </div>
         </div>
     </div>
@@ -463,68 +388,68 @@
 <!-- INDUSTRIES -->
 <section class="ax-sec ax-sec--soft">
     <div class="wrap">
-        <div class="ax-center">
-            <span class="ax-label ax-label--indigo">{% trans "Industries We Serve" %}</span>
-            <h2 class="ax-h2">{% trans "Mobile Apps Across Industries" %}</h2>
-            <p class="ax-lead">{% trans "We've built mobile applications for various industries, each with unique requirements and user expectations." %}</p>
+        <div class="ax-center md-reveal">
+            <span class="ax-label">{% trans "Industries We Serve" %}</span>
+            <h2 class="ax-h2">{% trans "Mobile Experiences Across Industries" %}</h2>
+            <p class="ax-lead">{% trans "Different industries need different mobile experiences. We shape each solution around its users, workflows and operational context." %}</p>
         </div>
-        <div class="md-ind">
-            <span class="md-ind__chip"><i class="fas fa-heartbeat" aria-hidden="true"></i>{% trans "Healthcare" %}</span>
-            <span class="md-ind__chip"><i class="fas fa-university" aria-hidden="true"></i>{% trans "Fintech &amp; Banking" %}</span>
-            <span class="md-ind__chip"><i class="fas fa-graduation-cap" aria-hidden="true"></i>{% trans "Education &amp; E-Learning" %}</span>
-            <span class="md-ind__chip"><i class="fas fa-shopping-cart" aria-hidden="true"></i>{% trans "Retail &amp; E-Commerce" %}</span>
-            <span class="md-ind__chip"><i class="fas fa-dumbbell" aria-hidden="true"></i>{% trans "Fitness &amp; Wellness" %}</span>
-            <span class="md-ind__chip"><i class="fas fa-utensils" aria-hidden="true"></i>{% trans "Food &amp; Delivery" %}</span>
-            <span class="md-ind__chip"><i class="fas fa-plane" aria-hidden="true"></i>{% trans "Travel &amp; Hospitality" %}</span>
-            <span class="md-ind__chip"><i class="fas fa-car" aria-hidden="true"></i>{% trans "Transportation &amp; Logistics" %}</span>
-            <span class="md-ind__chip"><i class="fas fa-home" aria-hidden="true"></i>{% trans "Real Estate" %}</span>
-            <span class="md-ind__chip"><i class="fas fa-music" aria-hidden="true"></i>{% trans "Entertainment &amp; Media" %}</span>
-            <span class="md-ind__chip"><i class="fas fa-gamepad" aria-hidden="true"></i>{% trans "Gaming" %}</span>
-            <span class="md-ind__chip"><i class="fas fa-gavel" aria-hidden="true"></i>{% trans "Government &amp; Civic" %}</span>
+        <div class="md-ind md-reveal">
+            <span class="md-ind__chip"><i class="fas fa-heart-pulse"></i>{% trans "Healthcare" %}</span>
+            <span class="md-ind__chip"><i class="fas fa-building-columns"></i>{% trans "Fintech & Banking" %}</span>
+            <span class="md-ind__chip"><i class="fas fa-graduation-cap"></i>{% trans "Education & E-Learning" %}</span>
+            <span class="md-ind__chip"><i class="fas fa-cart-shopping"></i>{% trans "Retail & E-Commerce" %}</span>
+            <span class="md-ind__chip"><i class="fas fa-dumbbell"></i>{% trans "Fitness & Wellness" %}</span>
+            <span class="md-ind__chip"><i class="fas fa-utensils"></i>{% trans "Food & Delivery" %}</span>
+            <span class="md-ind__chip"><i class="fas fa-plane"></i>{% trans "Travel & Hospitality" %}</span>
+            <span class="md-ind__chip"><i class="fas fa-truck"></i>{% trans "Transportation & Logistics" %}</span>
+            <span class="md-ind__chip"><i class="fas fa-house"></i>{% trans "Real Estate" %}</span>
+            <span class="md-ind__chip"><i class="fas fa-photo-film"></i>{% trans "Entertainment & Media" %}</span>
+            <span class="md-ind__chip"><i class="fas fa-gamepad"></i>{% trans "Gaming" %}</span>
+            <span class="md-ind__chip"><i class="fas fa-landmark"></i>{% trans "Public Services" %}</span>
         </div>
     </div>
 </section>
 
-<!-- PRICING -->
+<!-- ENGAGEMENT MODELS -->
 <section class="ax-sec">
     <div class="wrap">
-        <div class="ax-center">
-            <span class="ax-label">{% trans "Pricing" %}</span>
-            <h2 class="ax-h2">{% trans "Transparent Pricing" %}</h2>
-            <p class="ax-lead">{% trans "Flexible engagement models to fit your budget and timeline." %}</p>
+        <div class="ax-center md-reveal">
+            <span class="ax-label">{% trans "Engagement Models" %}</span>
+            <h2 class="ax-h2">{% trans "A Delivery Model That Fits Your Goals" %}</h2>
+            <p class="ax-lead">{% trans "Every project is different. We define the scope, milestones and support model together before development begins." %}</p>
         </div>
         <div class="md-plans">
-            <article class="md-plan">
+            <article class="md-plan md-reveal">
                 <span class="md-plan__tag">{% trans "MVP" %}</span>
-                <h3>{% trans "Minimum Viable Product" %}</h3>
-                <p>{% trans "Perfect for startups validating an idea with core features." %}</p>
+                <h3>{% trans "Validate an Idea" %}</h3>
+                <p>{% trans "A focused first release for startups and teams testing a product concept." %}</p>
                 <ul class="md-plan__list">
-                    <li>{% trans "Core feature set" %}</li>
-                    <li>{% trans "Single platform or cross-platform" %}</li>
-                    <li>{% trans "Basic backend integration" %}</li>
-                    <li>{% trans "App Store submission" %}</li>
+                    <li>{% trans "Prioritized core features" %}</li>
+                    <li>{% trans "Single or cross-platform delivery" %}</li>
+                    <li>{% trans "Essential backend integration" %}</li>
+                    <li>{% trans "Release preparation" %}</li>
                 </ul>
             </article>
-            <article class="md-plan md-plan--featured">
-                <span class="md-plan__tag">{% trans "Full App" %}</span>
-                <h3>{% trans "Production-Ready" %}</h3>
-                <p>{% trans "Complete app with all features, polish, and ongoing support." %}</p>
+            <article class="md-plan md-plan--featured md-reveal md-reveal-delay-1">
+                <span class="md-plan__tag">{% trans "Full Product" %}</span>
+                <h3>{% trans "Production-Ready App" %}</h3>
+                <p>{% trans "A complete application designed for real users, daily operations and future growth." %}</p>
                 <ul class="md-plan__list">
-                    <li>{% trans "Full feature development" %}</li>
-                    <li>{% trans "iOS &amp; Android" %}</li>
-                    <li>{% trans "Custom backend &amp; admin panel" %}</li>
-                    <li>{% trans "3 months free support" %}</li>
+                    <li>{% trans "Complete feature development" %}</li>
+                    <li>{% trans "iOS and Android strategy" %}</li>
+                    <li>{% trans "Custom backend and admin tools" %}</li>
+                    <li>{% trans "Testing and launch support" %}</li>
                 </ul>
             </article>
-            <article class="md-plan">
-                <span class="md-plan__tag">{% trans "Enterprise" %}</span>
-                <h3>{% trans "Scale &amp; Maintain" %}</h3>
-                <p>{% trans "For teams needing continuous development and dedicated resources." %}</p>
+            <article class="md-plan md-reveal md-reveal-delay-2">
+                <span class="md-plan__tag">{% trans "Ongoing" %}</span>
+                <h3>{% trans "Scale & Maintain" %}</h3>
+                <p>{% trans "Continuous improvements for products that need long-term technical support." %}</p>
                 <ul class="md-plan__list">
-                    <li>{% trans "Dedicated development team" %}</li>
-                    <li>{% trans "Priority support &amp; SLA" %}</li>
-                    <li>{% trans "Analytics &amp; monitoring" %}</li>
-                    <li>{% trans "Ongoing maintenance &amp; updates" %}</li>
+                    <li>{% trans "Continuous development" %}</li>
+                    <li>{% trans "Maintenance and OS updates" %}</li>
+                    <li>{% trans "Analytics and monitoring" %}</li>
+                    <li>{% trans "Planned improvements" %}</li>
                 </ul>
             </article>
         </div>
@@ -534,48 +459,95 @@
 <!-- FAQ -->
 <section class="ax-sec ax-sec--soft">
     <div class="wrap">
-        <div class="ax-center">
-            <span class="ax-label ax-label--indigo">{% trans "FAQ" %}</span>
+        <div class="ax-center md-reveal">
+            <span class="ax-label">{% trans "FAQ" %}</span>
             <h2 class="ax-h2">{% trans "Frequently Asked Questions" %}</h2>
+            <p class="ax-lead">{% trans "A few practical answers to help you plan your mobile application project." %}</p>
         </div>
         <div class="md-faq">
-            <details class="md-faq__item">
-                <summary>{% trans "How long does it take to build a mobile app?" %} <i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
-                <p class="md-faq__a">{% trans "A simple MVP takes 6-10 weeks. A full-featured app typically takes 3-5 months. We provide a detailed timeline during the strategy phase." %}</p>
+            <details class="md-faq__item md-reveal">
+                <summary>{% trans "How long does it take to build a mobile app?" %}<i class="fas fa-chevron-down"></i></summary>
+                <p class="md-faq__a">{% trans "A focused MVP may take several weeks, while a more complete application can take several months. The timeline depends on features, integrations, platforms and review cycles. We define milestones after understanding the scope." %}</p>
             </details>
-            <details class="md-faq__item">
-                <summary>{% trans "Should I choose native or cross-platform?" %} <i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
-                <p class="md-faq__a">{% trans "For most apps, cross-platform (React Native or Flutter) is the best choice — faster to build, lower cost, near-native performance. Choose native only if you need heavy GPU processing, AR/VR, or platform-specific features." %}</p>
+            <details class="md-faq__item md-reveal">
+                <summary>{% trans "Should I choose native or cross-platform?" %}<i class="fas fa-chevron-down"></i></summary>
+                <p class="md-faq__a">{% trans "Cross-platform development can be a strong choice when you need to serve both iOS and Android efficiently. Native development may be preferable when the product depends on specialized platform capabilities or highly specific performance requirements. We assess the use case before recommending an approach." %}</p>
             </details>
-            <details class="md-faq__item">
-                <summary>{% trans "Do you handle App Store submission?" %} <i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
-                <p class="md-faq__a">{% trans "Yes. We handle the entire submission process for both Apple App Store and Google Play Store, including screenshots, descriptions, and compliance requirements." %}</p>
+            <details class="md-faq__item md-reveal">
+                <summary>{% trans "Do you handle App Store submission?" %}<i class="fas fa-chevron-down"></i></summary>
+                <p class="md-faq__a">{% trans "We can help prepare store assets, technical release requirements and submission workflows for Apple App Store and Google Play. Store approval remains subject to each platform's review policies." %}</p>
             </details>
-            <details class="md-faq__item">
-                <summary>{% trans "What about ongoing maintenance?" %} <i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
-                <p class="md-faq__a">{% trans "We offer monthly maintenance plans that include OS updates, bug fixes, performance monitoring, and feature additions. Most clients choose our retainer for continuous support." %}</p>
+            <details class="md-faq__item md-reveal">
+                <summary>{% trans "What about ongoing maintenance?" %}<i class="fas fa-chevron-down"></i></summary>
+                <p class="md-faq__a">{% trans "Maintenance can include compatibility updates, bug fixes, dependency updates, performance monitoring and planned feature improvements. The support scope is agreed according to your product needs." %}</p>
             </details>
-            <details class="md-faq__item">
-                <summary>{% trans "Can you work with our existing backend?" %} <i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
-                <p class="md-faq__a">{% trans "Absolutely. We integrate with any REST API, GraphQL, or custom backend. We can also help modernize or extend your existing backend if needed." %}</p>
+            <details class="md-faq__item md-reveal">
+                <summary>{% trans "Can you work with our existing backend?" %}<i class="fas fa-chevron-down"></i></summary>
+                <p class="md-faq__a">{% trans "Yes. We can integrate with existing REST APIs, GraphQL services and custom backends, subject to technical access and documentation. We can also help identify improvements needed for reliable mobile integration." %}</p>
             </details>
-            <details class="md-faq__item">
-                <summary>{% trans "How do you test across different devices?" %} <i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
-                <p class="md-faq__a">{% trans "We use a combination of physical devices, cloud device farms (BrowserStack, AWS Device Farm), and automated testing to ensure your app works across screen sizes, OS versions, and hardware configurations." %}</p>
+            <details class="md-faq__item md-reveal">
+                <summary>{% trans "How do you test across different devices?" %}<i class="fas fa-chevron-down"></i></summary>
+                <p class="md-faq__a">{% trans "Testing can combine physical devices, emulators, automated checks and cloud device testing. The test matrix is selected according to your target audience, supported OS versions and device requirements." %}</p>
             </details>
         </div>
     </div>
 </section>
 
-<!-- CTA -->
-<section class="ax-sec ax-sec--dark">
-    <div class="wrap ax-center" style="margin-bottom:0">
+<!-- FINAL CTA -->
+<section class="ax-sec ax-sec--dark md-final-cta">
+    <div class="wrap ax-center md-reveal" style="margin-bottom:0">
         <span class="ax-label">{% trans "Start Building" %}</span>
-        <h2 class="ax-h2 ax-h2--light">{% trans "Ready to Build Your Mobile App?" %}</h2>
-        <p class="ax-lead ax-lead--dark">{% trans "Let's turn your idea into a reality." %}</p>
+        <h2 class="ax-h2 ax-h2--light">{% trans "Have an App Idea? Let's Make It Real." %}</h2>
+        <p class="ax-lead ax-lead--dark">{% trans "Tell us what you want to build. We'll help you define the right mobile strategy, technical approach and next steps." %}</p>
         <div class="ax-hero__actions ax-hero__actions--center">
-            <a href="{% url 'home:build_website' %}" class="ax-btn ax-btn--primary">{% trans "Start Your Project" %} <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+            <a href="{% url 'home:build_website' %}" class="ax-btn ax-btn--primary">{% trans "Discuss Your Project" %} <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
         </div>
     </div>
 </section>
+
+</main>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const page = document.querySelector(".md-page");
+    if (!page) return;
+
+    const elements = page.querySelectorAll(
+        ".md-reveal, .ax-center, .ax-card, .ax-feat, .md-step, .md-compare__card, .md-tech__row, .md-plan, .md-showcase, .md-capabilities, .md-plate, .md-faq__item"
+    );
+
+    elements.forEach(function (element) {
+        element.classList.add("md-reveal");
+    });
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        elements.forEach(function (element) {
+            element.classList.add("is-visible");
+        });
+        return;
+    }
+
+    if ("IntersectionObserver" in window) {
+        const observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add("is-visible");
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, {
+            threshold: 0.12,
+            rootMargin: "0px 0px -35px 0px"
+        });
+
+        elements.forEach(function (element) {
+            observer.observe(element);
+        });
+    } else {
+        elements.forEach(function (element) {
+            element.classList.add("is-visible");
+        });
+    }
+});
+</script>
 {% endblock %}

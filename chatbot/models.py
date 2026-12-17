@@ -235,6 +235,11 @@ class ChatLead(models.Model):
     # Raw qualification slots, so the team sees the answers behind the summary.
     data = models.JSONField(default=dict, blank=True)
     contact = models.CharField(max_length=200, blank=True)
+    converted_request = models.ForeignKey(
+        'automation.AutomationRequest', on_delete=models.SET_NULL,
+        null=True, blank=True, related_name='converted_chat_leads',
+        help_text='Automation intake request created from this chat lead.',
+    )
     status = models.CharField(max_length=20, choices=STATUS_CHOICES,
                               default=STATUS_NEW, db_index=True)
     created_at = models.DateTimeField(auto_now_add=True)

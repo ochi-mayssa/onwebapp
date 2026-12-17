@@ -1,133 +1,86 @@
 {% extends 'base.html' %}
 {% load static %}
 {% block title %}Project Board{% endblock %}
-{% block extra_head %}
-<style>
-    /* Kanban Specific Styles */
-    .kanban-column {
-        transition: background-color 0.2s;
-        background-color: var(--bg-surface-secondary);
-        border: 1px solid var(--border-color);
-    }
-    
-    .kanban-column.drag-over {
-        background-color: var(--bg-surface) !important;
-        box-shadow: inset 0 0 0 2px var(--primary-color);
-    }
+{% block body_class %} class="pg-projects-admin-kanban-html"{% endblock %}
 
-    .project-card {
-        background: var(--bg-surface) !important;
-        border: 1px solid var(--border-color) !important;
-        cursor: grab;
-    }
-    
-    .project-card:hover {
-        border-color: var(--primary-color) !important;
-        transform: translateY(-2px);
-    }
-    
-    .project-card.dragging {
-        opacity: 0.5;
-        transform: scale(0.95);
-        cursor: grabbing;
-    }
+{% block page_title %}Project Board{% endblock %}
+{% block page_subtitle %}Drag and drop projects to update their phase{% endblock %}
 
-    .ls-1 { letter-spacing: 1px; }
-    
-    .custom-scrollbar::-webkit-scrollbar {
-        width: 4px;
-    }
-    .custom-scrollbar::-webkit-scrollbar-track {
-        background: transparent;
-    }
-    .custom-scrollbar::-webkit-scrollbar-thumb {
-        background: var(--border-color);
-        border-radius: 4px;
-    }
-</style>
+{% block page_actions %}
+<div class="d-flex gap-2">
+    <a href="{% url 'projects:admin_dashboard' %}" class="btn btn-light border rounded-pill px-3 fw-700">
+        <i class="bi bi-list-ul me-1"></i> List View
+    </a>
+    <a href="{% url 'projects:export_projects_csv' %}" class="btn btn-primary rounded-pill px-4 fw-700">
+        <i class="bi bi-download me-1"></i> Export
+    </a>
+</div>
 {% endblock %}
-{% block content %}
-<div class="container-fluid py-4 h-100 fade-in d-flex flex-column">
-    <div class="d-flex justify-content-between align-items-center mb-4 px-2">
-        <div>
-            <h1 class="h3 fw-bold mb-1">Project Board</h1>
-            <p class="text-muted mb-0">Drag and drop projects to update their phase</p>
-        </div>
-        <div class="d-flex gap-2">
-            <a href="{% url 'projects:admin_dashboard' %}" class="btn btn-outline-secondary">
-                <i class="bi bi-list-ul me-1"></i> List View
-            </a>
-            <a href="{% url 'projects:export_projects_csv' %}" class="btn btn-outline-primary">
-                <i class="bi bi-download me-1"></i> Export
-            </a>
-        </div>
-    </div>
 
-    <div class="kanban-board flex-grow-1 overflow-auto pb-4" style="min-height: 600px;">
-        <div class="d-flex gap-3 h-100 px-2" style="min-width: fit-content;">
-            {% for column in kanban_columns %}
-                <div class="kanban-column rounded-3 p-3 d-flex flex-column" 
+{% block dashboard_content %}
+<div class="kanban-board flex-grow-1 overflow-auto pb-4" style="min-height: 600px;">
+    <div class="d-flex gap-3 h-100" style="min-width: fit-content;">
+        {% for column in kanban_columns %}
+        <div class="kanban-column rounded-4 p-3 d-flex flex-column"
              data-phase="{{ column.code }}"
              style="min-width: 300px; max-width: 300px;">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <h6 class="fw-bold text-uppercase text-muted mb-0 small ls-1">
-                    {{ column.label }} 
+                <h6 class="fw-800 text-uppercase text-secondary mb-0 small ls-1">
+                    {{ column.label }}
                     <span class="badge bg-surface text-body border border-secondary rounded-pill ms-1 count-badge">{{ column.projects|length }}</span>
                 </h6>
             </div>
-                    
-                    <div class="kanban-cards flex-grow-1 overflow-auto custom-scrollbar" style="min-height: 100px;">
-                        {% for project in column.projects %}
-                        <div class="card mb-3 shadow-sm project-card" 
-                             draggable="true" 
-                             data-project-id="{{ project.id }}">
-                            <div class="card-body p-3">
-                                <div class="d-flex justify-content-between mb-2">
-                                    <span class="badge rounded-pill 
-                                        {% if project.priority == 'HIGH' %}bg-danger-soft text-danger
-                                        {% elif project.priority == 'MEDIUM' %}bg-warning-soft text-warning
-                                        {% else %}bg-info-soft text-info{% endif %} 
-                                        small" style="font-size: 0.7rem;">
-                                        {{ project.priority }}
-                                    </span>
-                                    <small class="text-muted" style="font-size: 0.7rem;">
-                                        {{ project.updated_at|date:"M d" }}
-                                    </small>
-                                </div>
-                                <h6 class="card-title fw-bold mb-1 text-truncate">{{ project.title }}</h6>
-                                <p class="small text-muted mb-1 text-truncate">
-                                    <i class="bi bi-person-circle me-1"></i>{{ project.client.username }}
-                                </p>
-                                {% if project.main_assignee %}
-                                <p class="small text-muted mb-2 text-truncate">
-                                    <i class="bi bi-person-workspace me-1"></i>{{ project.main_assignee.username }}
-                                </p>
-                                {% else %}
-                                <p class="small text-muted mb-2 text-truncate">
-                                    <i class="bi bi-person-workspace me-1"></i>Unassigned
-                                </p>
-                                {% endif %}
-                                <div class="d-flex align-items-center justify-content-between mt-3">
-                                    <div class="progress flex-grow-1 rounded-pill me-2" style="height: 4px;">
-                                        <div class="progress-bar bg-primary rounded-pill" style="width: {{ project.progress_percentage }}%"></div>
-                                    </div>
-                                    <a href="{% url 'projects:admin_project_detail' project.id %}" class="btn btn-sm btn-light py-0 px-1 border-0 text-muted stretched-link">
-                                        <i class="bi bi-arrow-right"></i>
-                                    </a>
-                                </div>
-                            </div>
+
+            <div class="kanban-cards flex-grow-1 overflow-auto custom-scrollbar" style="min-height: 100px;">
+                {% for project in column.projects %}
+                <div class="card mb-3 shadow-sm project-card"
+                     draggable="true"
+                     data-project-id="{{ project.id }}">
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="badge rounded-pill
+                                {% if project.priority == 'HIGH' %}bg-danger-soft text-danger
+                                {% elif project.priority == 'MEDIUM' %}bg-warning-soft text-warning
+                                {% else %}bg-info-soft text-info{% endif %}
+                                small" style="font-size: 0.7rem;">
+                                {{ project.priority }}
+                            </span>
+                            <small class="text-secondary" style="font-size: 0.7rem;">
+                                {{ project.updated_at|date:"M d" }}
+                            </small>
                         </div>
-                        {% endfor %}
+                        <h6 class="card-title fw-800 mb-1 text-truncate">{{ project.title }}</h6>
+                        <p class="small text-secondary mb-1 text-truncate">
+                            <i class="bi bi-person-circle me-1"></i>{{ project.client.username }}
+                        </p>
+                        {% if project.main_assignee %}
+                        <p class="small text-secondary mb-2 text-truncate">
+                            <i class="bi bi-person-workspace me-1"></i>{{ project.main_assignee.username }}
+                        </p>
+                        {% else %}
+                        <p class="small text-secondary mb-2 text-truncate">
+                            <i class="bi bi-person-workspace me-1"></i>Unassigned
+                        </p>
+                        {% endif %}
+                        <div class="d-flex align-items-center justify-content-between mt-3">
+                            <div class="progress flex-grow-1 rounded-pill me-2" style="height: 4px;">
+                                <div class="progress-bar bg-primary rounded-pill" style="width: {{ project.progress_percentage }}%"></div>
+                            </div>
+                            <a href="{% url 'projects:admin_project_detail' project.id %}" class="btn btn-sm btn-light py-0 px-1 border-0 text-secondary stretched-link">
+                                <i class="bi bi-arrow-right"></i>
+                            </a>
+                        </div>
                     </div>
                 </div>
-            {% endfor %}
+                {% endfor %}
+            </div>
         </div>
+        {% endfor %}
     </div>
 </div>
-
 {% endblock %}
 
-{% block extra_scripts %}
+{% block extra_js %}
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     const cards = document.querySelectorAll('.project-card');
@@ -163,16 +116,16 @@ document.addEventListener('DOMContentLoaded', function() {
         col.addEventListener('drop', function(e) {
             e.preventDefault();
             this.classList.remove('drag-over');
-            
+
             if (!draggedCard) return;
-            
+
             const newPhase = this.dataset.phase;
             const projectId = draggedCard.dataset.projectId;
             const targetContainer = this.querySelector('.kanban-cards');
-            
+
             // Move card in DOM immediately for responsiveness
             targetContainer.appendChild(draggedCard);
-            
+
             // Update counts
             updateCounts();
 
@@ -193,7 +146,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (!data.success) {
                     // Revert if failed (optional, but good practice)
                     alert('Failed to update phase: ' + (data.error || 'Unknown error'));
-                    location.reload(); 
+                    location.reload();
                 }
             })
             .catch(err => {

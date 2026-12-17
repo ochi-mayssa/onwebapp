@@ -7,7 +7,7 @@
 {% block operations_content %}
 
 <div class="d-flex flex-wrap gap-2 mb-4">
-  <a class="btn btn-sm btn-outline-secondary" href="{% url 'rpa_dashboard:internal_execution_list' %}">Back to executions</a>
+  <a class="btn btn-light border rounded-pill px-3 fw-700" href="{% url 'rpa_dashboard:internal_execution_list' %}">Back to executions</a>
 </div>
 
 {% if retry_risk.uncertain_outcome %}
@@ -46,30 +46,32 @@
     </label>
   </div>
   {% endif %}
-  <button class="btn btn-sm btn-primary" type="submit">Retry eligible failure</button>
+  <button class="btn btn-primary rounded-pill px-4 fw-700" type="submit">Retry eligible failure</button>
 </form>
 {% endif %}
 
-<div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
-  <h2 class="h5">Execution</h2>
-  <dl class="row mb-0 small">
-    <dt class="col-sm-3">Status</dt><dd class="col-sm-9">{{ execution.get_status_display }}</dd>
-    <dt class="col-sm-3">Workflow</dt>
-    <dd class="col-sm-9"><a href="{% url 'rpa_dashboard:internal_workflow_detail' execution.workflow.pk %}">{{ execution.workflow.title }}</a></dd>
-    <dt class="col-sm-3">Version</dt><dd class="col-sm-9">{% if execution.workflow_version %}v{{ execution.workflow_version.version_number }}{% else %}Not recorded{% endif %}</dd>
-    <dt class="col-sm-3">Customer</dt><dd class="col-sm-9">{{ execution.client.name|default:'—' }}</dd>
-    <dt class="col-sm-3">Operator</dt><dd class="col-sm-9">{{ execution.operator|default:'—' }}</dd>
-    <dt class="col-sm-3">Requested by</dt><dd class="col-sm-9">{{ execution.requested_by|default:'—' }}</dd>
-    <dt class="col-sm-3">WorkItem</dt><dd class="col-sm-9">{{ execution.work_item.title|default:'—' }}</dd>
-    <dt class="col-sm-3">Trigger</dt><dd class="col-sm-9">{{ execution.get_trigger_display }}</dd>
-    <dt class="col-sm-3">Created</dt><dd class="col-sm-9">{{ execution.created_at }}</dd>
-    <dt class="col-sm-3">Started</dt><dd class="col-sm-9">{{ execution.started_at|default:'—' }}</dd>
-    <dt class="col-sm-3">Finished</dt><dd class="col-sm-9">{{ execution.completed_at|default:'—' }}</dd>
-    <dt class="col-sm-3">Duration</dt><dd class="col-sm-9">{{ duration|floatformat:1 }} seconds</dd>
-    <dt class="col-sm-3">Attempts</dt><dd class="col-sm-9">{{ execution.attempt_count }}</dd>
-    <dt class="col-sm-3">Current step</dt><dd class="col-sm-9">{{ execution.current_step }}</dd>
-    <dt class="col-sm-3">Next retry at</dt><dd class="col-sm-9">{{ execution.next_retry_at|default:'—' }}</dd>
-  </dl>
+<div class="dash-card mb-4">
+  <div class="dash-card-head"><h5 class="dash-card-title">Execution</h5></div>
+  <div class="p-4">
+    <dl class="row mb-0 small">
+      <dt class="col-sm-3">Status</dt><dd class="col-sm-9">{{ execution.get_status_display }}</dd>
+      <dt class="col-sm-3">Workflow</dt>
+      <dd class="col-sm-9"><a href="{% url 'rpa_dashboard:internal_workflow_detail' execution.workflow.pk %}">{{ execution.workflow.title }}</a></dd>
+      <dt class="col-sm-3">Version</dt><dd class="col-sm-9">{% if execution.workflow_version %}v{{ execution.workflow_version.version_number }}{% else %}Not recorded{% endif %}</dd>
+      <dt class="col-sm-3">Customer</dt><dd class="col-sm-9">{{ execution.client.name|default:'—' }}</dd>
+      <dt class="col-sm-3">Operator</dt><dd class="col-sm-9">{{ execution.operator|default:'—' }}</dd>
+      <dt class="col-sm-3">Requested by</dt><dd class="col-sm-9">{{ execution.requested_by|default:'—' }}</dd>
+      <dt class="col-sm-3">WorkItem</dt><dd class="col-sm-9">{{ execution.work_item.title|default:'—' }}</dd>
+      <dt class="col-sm-3">Trigger</dt><dd class="col-sm-9">{{ execution.get_trigger_display }}</dd>
+      <dt class="col-sm-3">Created</dt><dd class="col-sm-9">{{ execution.created_at }}</dd>
+      <dt class="col-sm-3">Started</dt><dd class="col-sm-9">{{ execution.started_at|default:'—' }}</dd>
+      <dt class="col-sm-3">Finished</dt><dd class="col-sm-9">{{ execution.completed_at|default:'—' }}</dd>
+      <dt class="col-sm-3">Duration</dt><dd class="col-sm-9">{{ duration|floatformat:1 }} seconds</dd>
+      <dt class="col-sm-3">Attempts</dt><dd class="col-sm-9">{{ execution.attempt_count }}</dd>
+      <dt class="col-sm-3">Current step</dt><dd class="col-sm-9">{{ execution.current_step }}</dd>
+      <dt class="col-sm-3">Next retry at</dt><dd class="col-sm-9">{{ execution.next_retry_at|default:'—' }}</dd>
+    </dl>
+  </div>
 </div>
 
 {% if failure_reason %}
@@ -80,87 +82,97 @@
 
 <div class="row g-4">
   <section class="col-lg-6">
-    <h2 class="h5">Structured result</h2>
-    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
-      {% if result %}
-        <pre class="small mb-0">{{ result|pprint }}</pre>
-      {% else %}
-        <p class="text-muted small mb-0">No structured result recorded yet.</p>
-      {% endif %}
-      <p class="text-muted small mt-3 mb-0">Secrets, stack traces and private storage references are removed before display.</p>
+    <div class="dash-card mb-4">
+      <div class="dash-card-head"><h5 class="dash-card-title">Structured result</h5></div>
+      <div class="p-4">
+        {% if result %}
+          <pre class="small mb-0">{{ result|pprint }}</pre>
+        {% else %}
+          <p class="text-secondary small mb-0">No structured result recorded yet.</p>
+        {% endif %}
+        <p class="text-secondary small mt-3 mb-0">Secrets, stack traces and private storage references are removed before display.</p>
+      </div>
     </div>
 
-    <h2 class="h5">Durable action states</h2>
-    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
-      {% if action_states %}
-        <ol class="list-unstyled mb-0 small">
-          {% for action in action_states %}
-            <li class="mb-2">
-              <strong>Step {{ action.action_index|add:1 }}</strong> · {{ action.action_type }}
-              <span class="badge bg-secondary">{{ action.state }}</span>
-              <div class="text-muted">
-                Attempt {{ action.attempt }} · key {{ action.idempotency_prefix }}…
-                {% if action.failure_classification %} · {{ action.failure_classification }}{% endif %}
-                {% if action.failure_code %} · {{ action.failure_code }}{% endif %}
-              </div>
-            </li>
-          {% endfor %}
-        </ol>
-      {% else %}
-        <p class="text-muted small mb-0">No durable action records for this execution yet.</p>
-      {% endif %}
-      <p class="text-muted small mt-3 mb-0">
-        Completed actions are never replayed. Unknown outcomes stay visible for operator review.
-      </p>
+    <div class="dash-card mb-4">
+      <div class="dash-card-head"><h5 class="dash-card-title">Durable action states</h5></div>
+      <div class="p-4">
+        {% if action_states %}
+          <ol class="list-unstyled mb-0 small">
+            {% for action in action_states %}
+              <li class="mb-2">
+                <strong>Step {{ action.action_index|add:1 }}</strong> · {{ action.action_type }}
+                <span class="badge bg-surface-secondary text-secondary rounded-pill px-2 py-1">{{ action.state }}</span>
+                <div class="text-secondary">
+                  Attempt {{ action.attempt }} · key {{ action.idempotency_prefix }}…
+                  {% if action.failure_classification %} · {{ action.failure_classification }}{% endif %}
+                  {% if action.failure_code %} · {{ action.failure_code }}{% endif %}
+                </div>
+              </li>
+            {% endfor %}
+          </ol>
+        {% else %}
+          <p class="text-secondary small mb-0">No durable action records for this execution yet.</p>
+        {% endif %}
+        <p class="text-secondary small mt-3 mb-0">
+          Completed actions are never replayed. Unknown outcomes stay visible for operator review.
+        </p>
+      </div>
     </div>
 
-    <h2 class="h5">Completed step history</h2>
-    <div class="card border-0 shadow-sm rounded-4 p-4">
-      {% if steps %}
-        <ol class="list-unstyled mb-0 small">
-          {% for step in steps %}
-            <li class="mb-2">
-              <strong>Step {{ step.step|add:1 }}</strong> · {{ step.type }}
-              <span class="badge bg-success-subtle text-success">{{ step.status }}</span>
-            </li>
-          {% endfor %}
-        </ol>
-      {% else %}
-        <p class="text-muted small mb-0">No completed actions recorded yet.</p>
-      {% endif %}
+    <div class="dash-card">
+      <div class="dash-card-head"><h5 class="dash-card-title">Completed step history</h5></div>
+      <div class="p-4">
+        {% if steps %}
+          <ol class="list-unstyled mb-0 small">
+            {% for step in steps %}
+              <li class="mb-2">
+                <strong>Step {{ step.step|add:1 }}</strong> · {{ step.type }}
+                <span class="badge bg-success-soft text-success rounded-pill px-2 py-1">{{ step.status }}</span>
+              </li>
+            {% endfor %}
+          </ol>
+        {% else %}
+          <p class="text-secondary small mb-0">No completed actions recorded yet.</p>
+        {% endif %}
+      </div>
     </div>
   </section>
 
   <section class="col-lg-6">
-    <h2 class="h5">Private artifacts</h2>
-    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
-      {% for artifact in artifacts %}
-        <div class="small mb-2">
-          <code>{{ artifact.public_reference }}</code>
-          — {{ artifact.display_name }} ({{ artifact.content_type }}, {{ artifact.byte_size }} bytes)
-        </div>
-      {% empty %}
-        <p class="text-muted small mb-0">No artifacts recorded for this execution.</p>
-      {% endfor %}
-      <p class="text-muted small mt-3 mb-0">
-        Artifacts remain in private storage. Only opaque references are shown; storage keys,
-        file paths and download URLs are never exposed in this console or its exports.
-      </p>
+    <div class="dash-card mb-4">
+      <div class="dash-card-head"><h5 class="dash-card-title">Private artifacts</h5></div>
+      <div class="p-4">
+        {% for artifact in artifacts %}
+          <div class="small mb-2">
+            <code>{{ artifact.public_reference }}</code>
+            — {{ artifact.display_name }} ({{ artifact.content_type }}, {{ artifact.byte_size }} bytes)
+          </div>
+        {% empty %}
+          <p class="text-secondary small mb-0">No artifacts recorded for this execution.</p>
+        {% endfor %}
+        <p class="text-secondary small mt-3 mb-0">
+          Artifacts remain in private storage. Only opaque references are shown; storage keys,
+          file paths and download URLs are never exposed in this console or its exports.
+        </p>
+      </div>
     </div>
 
-    <h2 class="h5">Sanitized execution logs</h2>
-    <div class="list-group">
-      {% for log in logs %}
-        <div class="list-group-item small">
-          <div class="d-flex justify-content-between gap-2">
-            <strong>{{ log.level }}</strong>
-            <span class="text-muted">{{ log.created_at }}</span>
+    <div class="dash-card">
+      <div class="dash-card-head"><h5 class="dash-card-title">Sanitized execution logs</h5></div>
+      <div class="list-group list-group-flush">
+        {% for log in logs %}
+          <div class="list-group-item small border-0 border-bottom">
+            <div class="d-flex justify-content-between gap-2">
+              <strong>{{ log.level }}</strong>
+              <span class="text-secondary">{{ log.created_at }}</span>
+            </div>
+            <div class="mt-1">{{ log.message }}</div>
           </div>
-          <div class="mt-1">{{ log.message }}</div>
-        </div>
-      {% empty %}
-        <div class="list-group-item text-muted small">No logs recorded.</div>
-      {% endfor %}
+        {% empty %}
+          <div class="list-group-item text-secondary small border-0">No logs recorded.</div>
+        {% endfor %}
+      </div>
     </div>
   </section>
 </div>

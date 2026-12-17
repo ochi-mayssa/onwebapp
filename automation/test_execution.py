@@ -375,7 +375,7 @@ class TriggerEndpointTests(AutomationFixtures, TestCase):
     def test_public_automation_page_shows_pricing_plans(self):
         response = self.client.get(reverse('home:automation_home'))
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'Automation That Scales With Your Business')
+        self.assertContains(response, 'Automation that scales with your business.')
         self.assertContains(response, 'Starter')
         self.assertContains(response, 'Enterprise')
         self.assertContains(response, 'Custom')

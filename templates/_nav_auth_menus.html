@@ -1,0 +1,146 @@
+{% load i18n web_tags %}
+            {% if user.is_authenticated %}
+                <div class="dropdown">
+                    <button class="user-dropdown-toggle d-flex align-items-center gap-2" type="button" id="userMenu" data-bs-toggle="dropdown" aria-expanded="false">
+                        <div class="user-avatar-sm">
+                            {{ user.username|slice:":1"|upper }}
+                        </div>
+                        <i class="fas fa-chevron-down small opacity-50"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-xl border-0 rounded-24 p-3" aria-labelledby="userMenu" style="min-width: 260px;">
+                        <li class="px-3 py-2 mb-2 text-center border-bottom" style="border-color:rgba(0,0,0,.06) !important;">
+                            <div class="user-avatar-sm mx-auto mb-2" style="width:48px;height:48px;font-size:1.1rem;border-radius:50%;">
+                                {{ user.username|slice:":1"|upper }}
+                            </div>
+                            <span class="d-block fw-800" style="color:#111827;font-size:.9rem;">{{ user.username }}</span>
+                            <span class="d-block" style="color:#6b7280;font-size:.72rem;">{{ user.email }}</span>
+                        </li>
+                        
+                        {% if user.is_staff and not user.is_superuser %}
+                            <li><a class="dropdown-item rounded-2 py-2 px-3" href="{% url 'projects:team_member_projects' user.username %}">
+                                <span class="service-icon"><i class="fas fa-tasks"></i></span>
+                                My Assignments
+                            </a></li>
+                            <li><a class="dropdown-item rounded-2 py-2 px-3" href="{% url 'documents:admin_list' %}">
+                                <span class="service-icon"><i class="fas fa-file-signature"></i></span>
+                                {% trans 'Documents' %}
+                            </a></li>
+                            <li><a class="dropdown-item rounded-2 py-2 px-3" href="{% url 'workload:dashboard' %}">
+                                <span class="service-icon"><i class="fas fa-gauge-high"></i></span>
+                                {% trans 'Workload' %}
+                            </a></li>
+                        {% elif '/projects/admin/' not in request.path %}
+                            <li><a class="dropdown-item rounded-2 py-2 px-3" href="{% url 'crm:client_tracking_portal' %}">
+                                <span class="service-icon"><i class="fas fa-th-large"></i></span>
+                                {% trans 'Client Dashboard' %}
+                            </a></li>
+                            <li><a class="dropdown-item rounded-2 py-2 px-3" href="{% url 'documents:client_list' %}">
+                                <span class="service-icon"><i class="fas fa-file-signature"></i></span>
+                                {% trans 'My Documents' %}
+                            </a></li>
+                            <li><a class="dropdown-item rounded-2 py-2 px-3" href="{% url 'workload:dashboard' %}">
+                                <span class="service-icon"><i class="fas fa-gauge-high"></i></span>
+                                {% trans 'My Workload' %}
+                            </a></li>
+                            <li><a class="dropdown-item rounded-2 py-2 px-3" href="{% url 'users:profile_dashboard' %}">
+                                <span class="service-icon"><i class="fas fa-user-circle"></i></span>
+                                {% trans 'Profile' %}
+                            </a></li>
+                        {% endif %}
+
+                        {% if user.is_staff and user.is_superuser %}
+                            <li><hr class="dropdown-divider" style="border-color:rgba(0,0,0,.06);margin:.5rem 0;"></li>
+                            <li class="dropdown-header px-3 py-1" style="font-size:.65rem;text-transform:uppercase;letter-spacing:.1em;color:#6b7280;font-weight:700;">Admin Control</li>
+                            <li><a class="dropdown-item rounded-2 py-2 px-3" href="{% url 'root_dashboard:command_center' %}">
+                                <span class="service-icon" style="background: rgba(239, 68, 68, 0.1); color: #ef4444;"><i class="fas fa-crown"></i></span>
+                                Root Command Center
+                            </a></li>
+                            <li><a class="dropdown-item rounded-2 py-2 px-3" href="{% monitoring_url %}">
+                                <span class="service-icon"><i class="fas fa-heartbeat"></i></span>
+                                Platform Monitoring
+                            </a></li>
+                            <li><a class="dropdown-item rounded-2 py-2 px-3" href="{% url 'projects:platform_dashboard' %}">
+                                <span class="service-icon"><i class="fas fa-tachometer-alt"></i></span>
+                                Platform
+                            </a></li>
+                            <li><a class="dropdown-item rounded-2 py-2 px-3" href="{% url 'crm:dashboard' %}">
+                                <span class="service-icon"><i class="fas fa-users"></i></span>
+                                CRM Center
+                            </a></li>
+                            <li><a class="dropdown-item rounded-2 py-2 px-3" href="{% url 'documents:admin_list' %}">
+                                <span class="service-icon"><i class="fas fa-file-signature"></i></span>
+                                Documents &amp; E-Signature
+                            </a></li>
+                            <li><a class="dropdown-item rounded-2 py-2 px-3" href="{% url 'workload:dashboard' %}">
+                                <span class="service-icon"><i class="fas fa-gauge-high"></i></span>
+                                Workload Management
+                            </a></li>
+                            <li><a class="dropdown-item rounded-2 py-2 px-3" href="{% url 'admin:home_apirequest_changelist' %}">
+                                <span class="service-icon"><i class="fas fa-code"></i></span>
+                                {% trans 'API Requests' %}
+                            </a></li>
+                        {% endif %}
+
+                        <li><hr class="dropdown-divider" style="border-color:rgba(0,0,0,.06);margin:.5rem 0;"></li>
+                        
+                        <!-- Theme Toggle -->
+                        <li class="px-3 py-2 d-flex justify-content-between align-items-center">
+                            <span style="font-size:.8rem;font-weight:600;color:#374151;">{% trans 'Theme' %}</span>
+                            {% if request.resolver_match.url_name != 'login_view' and request.resolver_match.url_name != 'signup' %}
+                            <button id="themeToggle" class="btn btn-sm rounded-pill px-3 py-1 border-0" style="background:#f3f4f6;font-size:.72rem;font-weight:600;color:#374151;" title="{% trans 'Toggle theme' %}">
+                                <i id="themeIcon" class="fas fa-moon me-1"></i> {% trans 'Mode' %}
+                            </button>
+                            {% endif %}
+                        </li>
+
+                        <!-- Language Selector -->
+                        <li class="px-3 py-2">
+                            <form action="{% url 'set_language' %}" method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="next" value="{{ request.path }}">
+                                <select name="language" class="form-select form-select-sm rounded-pill border-0" style="background:#f3f4f6;font-size:.75rem;font-weight:600;color:#374151;padding:.4rem .75rem;" onchange="this.form.submit()" aria-label="{% trans 'Select language' %}">
+                                    {% get_current_language as LANGUAGE_CODE %}
+                                    {% get_available_languages as LANGUAGES %}
+                                    {% for lang in LANGUAGES %}
+                                        <option value="{{ lang.0 }}" {% if lang.0 == LANGUAGE_CODE %}selected{% endif %}>{{ lang.1 }}</option>
+                                    {% endfor %}
+                                </select>
+                            </form>
+                        </li>
+
+                        <li class="px-3 pt-2 mt-1 border-top" style="border-color:rgba(0,0,0,.06) !important;">
+                            <a class="btn btn-sm w-100 rounded-pill fw-700 py-2" style="background:#fee2e2;color:#dc2626;font-size:.8rem;" href="{% url 'users:logout' %}">
+                                <i class="fas fa-sign-out-alt me-2"></i>{% trans 'Log Out' %}
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            {% else %}
+                <!-- Compact Guest Settings -->
+                <div class="dropdown me-2">
+                    <button class="btn btn-sm btn-light rounded-pill px-3 py-2 border-0" type="button" id="guestSettings" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-cog opacity-50"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-xl border-0 rounded-24 p-3" aria-labelledby="guestSettings">
+                        <li class="px-3 py-2 d-flex justify-content-between align-items-center">
+                            <span class="small fw-600 text-slate-600">{% trans 'Theme' %}</span>
+                            <button id="themeToggle" class="btn btn-xs btn-light rounded-pill px-3 py-1 border-0" title="{% trans 'Toggle theme' %}">
+                                <i id="themeIcon" class="fas fa-moon me-1"></i> <span class="x-small fw-700">Mode</span>
+                            </button>
+                        </li>
+                        <li class="px-3 py-2">
+                            <form action="{% url 'set_language' %}" method="post" class="d-flex align-items-center">
+                                {% csrf_token %}
+                                <input type="hidden" name="next" value="{{ request.path }}">
+                                <select name="language" class="form-select form-select-sm x-small fw-700 rounded-pill bg-light border-0" onchange="this.form.submit()" aria-label="{% trans 'Select language' %}">
+                                    {% get_current_language as LANGUAGE_CODE %}
+                                    {% get_available_languages as LANGUAGES %}
+                                    {% for lang in LANGUAGES %}
+                                        <option value="{{ lang.0 }}" {% if lang.0 == LANGUAGE_CODE %}selected{% endif %}>{{ lang.1 }}</option>
+                                    {% endfor %}
+                                </select>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            {% endif %}

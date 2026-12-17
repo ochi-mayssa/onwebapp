@@ -27,6 +27,7 @@ from django.utils import timezone
 from workload.permissions import is_global_manager
 
 from ..models import (
+    ActionExecution,
     AutomationExecution,
     AutomationWorkflow,
     ExecutionLog,
@@ -666,6 +667,58 @@ def _finish(
         ])
 
 
+def _finish_retry_exhausted(
+    execution_id: int,
+    *,
+    result: dict | None,
+    owned_token: str | None,
+    max_attempts: int,
+) -> bool:
+    """Finalize an exhausted execution without using a stale in-memory row.
+
+    The pre-claim ``execution`` object still holds the token observed before
+    ``_claim_execution()`` rotated it. This helper reads the current row and
+    only uses a token that is either provably still owned by this worker or
+    has already been conditionally revoked as abandoned. A live token owned by
+    somebody else is never used, so no ownership guard is bypassed.
+    """
+    with transaction.atomic():
+        current = AutomationExecution.objects.filter(pk=execution_id).first()
+        if current is None or current.is_terminal:
+            return False
+
+        token = str(current.worker_token or '')
+        if token and token == owned_token:
+            # Our last successful claim is still the current lease.
+            pass
+        elif token:
+            # Another worker owns the row. Only a stale, exhausted lease may be
+            # revoked, and the revocation must match every observed field.
+            if current.attempt_count < max_attempts or _execution_is_live(current):
+                return False
+            invalidated = AutomationExecution.objects.filter(
+                pk=execution_id,
+                status=current.status,
+                worker_token=token,
+                attempt_count=current.attempt_count,
+            ).update(worker_token='')
+            if not invalidated:
+                return False
+            token = ''
+        elif current.attempt_count < max_attempts:
+            # An unowned row below the attempt cap is not actually exhausted.
+            return False
+
+        _finish(
+            execution_id, 'failed',
+            code='retry_exhausted',
+            message='Execution retry limit reached.',
+            result=result,
+            worker_token=token,
+        )
+    return True
+
+
 def _fail(
     execution_id: int,
     code: str,
@@ -680,6 +733,43 @@ def _fail(
         execution_id, 'failed', code=code, message=message,
         result=result, worker_token=worker_token,
     )
+
+
+def _finalize_active_action(
+    active_action: ActionExecution | None,
+    worker_token: str,
+    *,
+    code: str,
+    classification: str,
+    failure_phase: str | None = None,
+    metadata: dict[str, Any] | None = None,
+    action_states: dict[int, ActionExecution] | None = None,
+) -> ActionExecution | None:
+    """Release the active action lease only while this worker still owns it.
+
+    ``fail_action`` is a single conditional UPDATE on ``state='running'`` and the
+    exact owner token. A row that was already finalized, taken over, or moved to
+    an ambiguous review state by another worker is therefore never overwritten.
+    The refreshed record is returned only when this worker's write landed.
+    ``action_states`` is updated so a later attempt never reuses a stale
+    in-memory copy.
+    """
+    if active_action is None:
+        return None
+    merged_metadata = dict(active_action.result_metadata or {})
+    merged_metadata.update(metadata or {})
+    merged_metadata['failure_phase'] = failure_phase or classification
+    merged_metadata['action_type'] = active_action.action_type
+    updated = fail_action(
+        active_action,
+        worker_token,
+        code=code,
+        classification=classification,
+        metadata=merged_metadata,
+    )
+    if updated is not None and action_states is not None:
+        action_states[updated.action_index] = updated
+    return updated
 
 
 def _execution_timeout_seconds() -> float:
@@ -924,6 +1014,7 @@ def run_execution(execution_id: int) -> dict[str, Any]:
         )
         return {'status': 'failed', 'execution_id': execution_id, 'failure_code': 'action_outcome_unknown'}
 
+    owned_token: str | None = None
     for attempt in range(max_attempts):
         if attempt and billable and subscription:
             subscription.refresh_from_db(fields=['status', 'is_active', 'billing_period_end'])
@@ -931,18 +1022,17 @@ def run_execution(execution_id: int) -> dict[str, Any]:
                 _fail(
                     execution_id, 'subscription_inactive',
                     'Subscription is no longer active.',
-                    worker_token=execution.worker_token,
+                    worker_token=owned_token,
                 )
                 return {'status': 'failed', 'execution_id': execution_id, 'failure_code': 'subscription_inactive'}
 
         token, blocker = _claim_execution(execution_id, max_attempts)
         if blocker == 'retry_exhausted':
-            _finish(
-                execution_id, 'failed',
-                code='retry_exhausted',
-                message='Execution retry limit reached.',
+            _finish_retry_exhausted(
+                execution_id,
                 result=result,
-                worker_token=execution.worker_token,
+                owned_token=owned_token,
+                max_attempts=max_attempts,
             )
             _log(execution_id, 'error', 'Execution retry limit reached.', {'failure_code': 'retry_exhausted'})
             return {'status': 'failed', 'execution_id': execution_id, 'failure_code': 'retry_exhausted'}
@@ -950,6 +1040,7 @@ def run_execution(execution_id: int) -> dict[str, Any]:
             if blocker == 'missing':
                 return {'status': 'missing', 'execution_id': execution_id}
             return {'status': blocker, 'execution_id': execution_id, 'duplicate': True}
+        owned_token = token
 
         current = AutomationExecution.objects.select_related('workflow', 'subscription').get(pk=execution_id)
         if execution.status == 'running':
@@ -1088,6 +1179,15 @@ def run_execution(execution_id: int) -> dict[str, Any]:
             return {'status': 'succeeded', 'execution_id': execution_id, 'attempts': attempt + 1}
 
         except ExecutionTimeout as exc:
+            _finalize_active_action(
+                active_action,
+                token,
+                code=exc.code,
+                classification='post_send_unknown',
+                failure_phase='post_send_unknown',
+                action_states=action_states,
+            )
+            active_action = None
             _log(execution_id, 'error', str(exc), {'failure_code': exc.code})
             _finish(
                 execution_id, 'timed_out', code=exc.code, message=str(exc),
@@ -1114,18 +1214,16 @@ def run_execution(execution_id: int) -> dict[str, Any]:
                 'failure_phase': classification,
                 'action_type': active_action.action_type if active_action else None,
             }
-            updated_action = None
-            if active_action is not None:
-                updated_action = fail_action(
-                    active_action,
-                    token,
-                    code=exc.code,
-                    classification=classification,
-                    metadata=failure_metadata,
-                )
-                if updated_action is not None:
-                    action_states[active_action.action_index] = updated_action
-                    active_action = None
+            updated_action = _finalize_active_action(
+                active_action,
+                token,
+                code=exc.code,
+                classification=classification,
+                failure_phase=classification,
+                metadata=failure_metadata,
+                action_states=action_states,
+            )
+            active_action = None
 
             ambiguous = bool(
                 updated_action and updated_action.state in REVIEW_STATES
@@ -1191,6 +1289,15 @@ def run_execution(execution_id: int) -> dict[str, Any]:
             return {'status': 'failed', 'execution_id': execution_id, 'failure_code': failure_code}
 
         except ExecutionConfigurationError as exc:
+            _finalize_active_action(
+                active_action,
+                token,
+                code=exc.code,
+                classification='configuration',
+                failure_phase='configuration',
+                action_states=action_states,
+            )
+            active_action = None
             _finish(
                 execution_id, 'failed', code=exc.code, message=str(exc),
                 result=result, worker_token=token, attempt=attempt + 1,
@@ -1199,6 +1306,15 @@ def run_execution(execution_id: int) -> dict[str, Any]:
             return {'status': 'failed', 'execution_id': execution_id, 'failure_code': exc.code}
 
         except AutomationExecutionError as exc:
+            _finalize_active_action(
+                active_action,
+                token,
+                code=exc.code,
+                classification='post_send_unknown',
+                failure_phase='post_send_unknown',
+                action_states=action_states,
+            )
+            active_action = None
             _finish(
                 execution_id, 'failed', code=exc.code, message=str(exc),
                 result=result, worker_token=token, attempt=attempt + 1,
@@ -1208,6 +1324,15 @@ def run_execution(execution_id: int) -> dict[str, Any]:
 
         except Exception as exc:
             # Never persist a raw exception message: it can contain request/credential data.
+            _finalize_active_action(
+                active_action,
+                token,
+                code='unexpected_error',
+                classification='post_send_unknown',
+                failure_phase='post_send_unknown',
+                action_states=action_states,
+            )
+            active_action = None
             logger.error('Unexpected execution failure for %s (%s)', execution_id, exc.__class__.__name__)
             _finish(
                 execution_id,
@@ -1222,6 +1347,24 @@ def run_execution(execution_id: int) -> dict[str, Any]:
             return {'status': 'failed', 'execution_id': execution_id, 'failure_code': 'unexpected_error'}
 
         finally:
+            # Safety net: an exception path must never leave a lease that this
+            # worker still owns in ``running``. The finalizer is ownership-safe;
+            # a row finalized or taken over elsewhere is left untouched. Failure
+            # here must not mask the original exception.
+            try:
+                if active_action is not None:
+                    _finalize_active_action(
+                        active_action,
+                        token,
+                        code='action_outcome_unknown',
+                        classification='post_send_unknown',
+                        failure_phase='post_send_unknown',
+                        action_states=action_states,
+                    )
+            except Exception:
+                logger.exception(
+                    'Could not finalize the active action for execution %s', execution_id,
+                )
             # Always close browser contexts/processes, including timeout,
             # cancellation, required-step failure and unexpected exceptions.
             cleanup_action_runtime(context)

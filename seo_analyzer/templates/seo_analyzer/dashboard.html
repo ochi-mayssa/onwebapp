@@ -1,22 +1,15 @@
 {% extends 'base.html' %}
 {% block title %}SEO Audit - {{ task.domain }}{% endblock %}
 {% block global_cta %}{% endblock %}
-{% block content %}
-<div class="container mt-4 mb-5">
-    <nav aria-label="breadcrumb" class="mb-4">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{% url 'seo_analyzer:index' %}">SEO</a></li>
-            <li class="breadcrumb-item"><a href="{% url 'seo_analyzer:checker' %}">Website Checker</a></li>
-            <li class="breadcrumb-item active" aria-current="page">{{ task.domain }}</li>
-        </ol>
-    </nav>
-
-    <div class="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-3">
-        <div>
-            <h1 class="mb-2">{% if audit_failed %}Audit Failed: {{ task.domain }}{% else %}Enterprise SEO Audit Report{% endif %}</h1>
-            <p class="text-muted mb-0">Professional SEO performance review for {{ task.domain }} using the existing analyzer outputs.</p>
-        </div>
-        <div class="d-flex flex-wrap gap-2">
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'seo_analyzer:index' %}">SEO</a></li>
+<li class="breadcrumb-item"><a href="{% url 'seo_analyzer:checker' %}">Website Checker</a></li>
+<li class="breadcrumb-item active" aria-current="page">{{ task.domain }}</li>
+{% endblock %}
+{% block page_title %}{% if audit_failed %}Audit Failed: {{ task.domain }}{% else %}Enterprise SEO Audit Report{% endif %}{% endblock %}
+{% block page_subtitle %}Professional SEO performance review for {{ task.domain }} using the existing analyzer outputs.{% endblock %}
+{% block page_actions %}
+<div class="d-flex gap-2 flex-wrap justify-content-end">
             <a href="{% url 'seo_analyzer:checker' %}" class="btn btn-primary btn-sm">Website Checker</a>
             <a href="{% url 'seo_analyzer:url_intelligence' %}" class="btn btn-outline-secondary btn-sm">URL Intelligence</a>
             <a href="{% url 'seo_analyzer:link_checker' %}" class="btn btn-outline-success btn-sm">Link Checker</a>
@@ -25,8 +18,9 @@
             {% if not audit_failed %}
             <a href="{% url 'seo_analyzer:download_report' 'website' task.id %}" class="btn btn-success btn-sm">Download SEO Report</a>
             {% endif %}
-        </div>
-    </div>
+</div>
+{% endblock %}
+{% block dashboard_content %}
 
     {% if audit_failed %}
     <div class="alert alert-danger shadow-sm" role="alert">
@@ -35,8 +29,8 @@
     </div>
     {% else %}
 
-    <div class="card shadow-sm border-0 mb-4" style="background: linear-gradient(135deg, #0f172a, #1e293b); color: #fff;">
-        <div class="card-body p-4">
+    <div class="dash-card mb-4" style="background: linear-gradient(135deg, #0f172a, #1e293b); color: #fff;">
+        <div class="p-4">
             <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
                 <div>
                     <div class="small text-uppercase fw-semibold" style="letter-spacing: 0.08em; color: #67E8F9;">Executive Summary</div>
@@ -54,7 +48,7 @@
                     <div class="rounded-3 p-3 h-100" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12);">
                         <div class="small text-uppercase fw-semibold mb-2" style="color: #94a3b8;">{{ card.label }}</div>
                         <div class="h4 mb-1 text-white">{{ card.score }}</div>
-                        <div class="badge bg-{{ card.progress_class }}-subtle text-{{ card.progress_class }} border border-{{ card.progress_class }}-subtle">{{ card.status }}</div>
+                        <div class="badge bg-{{ card.progress_class }}-soft text-{{ card.progress_class }}">{{ card.status }}</div>
                         <div class="small mt-2" style="color: #cbd5e1;">{{ card.description }}</div>
                     </div>
                 </div>
@@ -65,12 +59,14 @@
 
     <div class="row g-4 mb-4">
         <div class="col-xl-3 col-lg-6">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
-                    <div class="small text-uppercase text-muted fw-semibold mb-2">Website Health</div>
+            <div class="dash-card h-100">
+                <div class="dash-card-head">
+                    <h5 class="dash-card-title">Website Health</h5>
+                </div>
+                <div class="p-4">
                     <div class="d-flex flex-wrap gap-2 mb-3">
                         {% for item in health_breakdown %}
-                        <span class="badge bg-{{ item.class }}-subtle text-{{ item.class }} border border-{{ item.class }}-subtle">{{ item.label }} {{ item.count }}</span>
+                        <span class="badge bg-{{ item.class }}-soft text-{{ item.class }}">{{ item.label }} {{ item.count }}</span>
                         {% endfor %}
                     </div>
                     <p class="text-muted small mb-0">Summary of health states detected in the audit.</p>
@@ -78,14 +74,16 @@
             </div>
         </div>
         <div class="col-xl-3 col-lg-6">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
-                    <div class="small text-uppercase text-muted fw-semibold mb-2">Issue Priority</div>
+            <div class="dash-card h-100">
+                <div class="dash-card-head">
+                    <h5 class="dash-card-title">Issue Priority</h5>
+                </div>
+                <div class="p-4">
                     <div class="d-flex flex-column gap-2">
                         {% for item in issue_priority %}
                         <a href="#{{ item.anchor }}" class="d-flex justify-content-between align-items-center text-decoration-none text-dark border rounded-3 p-2">
                             <span>{{ item.label }}</span>
-                            <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">{{ item.count }}</span>
+                            <span class="badge bg-secondary-soft text-secondary">{{ item.count }}</span>
                         </a>
                         {% endfor %}
                     </div>
@@ -93,14 +91,16 @@
             </div>
         </div>
         <div class="col-xl-3 col-lg-6">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
-                    <div class="small text-uppercase text-muted fw-semibold mb-2">Technical SEO Intelligence</div>
+            <div class="dash-card h-100">
+                <div class="dash-card-head">
+                    <h5 class="dash-card-title">Technical SEO Intelligence</h5>
+                </div>
+                <div class="p-4">
                     <div class="d-flex flex-column gap-2">
                         {% for item in technical_seo_cards %}
                         <div class="d-flex justify-content-between align-items-center border rounded-3 p-2">
                             <span>{{ item.label }}</span>
-                            <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">{{ item.status }}</span>
+                            <span class="badge bg-secondary-soft text-secondary">{{ item.status }}</span>
                         </div>
                         {% endfor %}
                     </div>
@@ -108,9 +108,11 @@
             </div>
         </div>
         <div class="col-xl-3 col-lg-6">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
-                    <div class="small text-uppercase text-muted fw-semibold mb-2">Content Analysis</div>
+            <div class="dash-card h-100">
+                <div class="dash-card-head">
+                    <h5 class="dash-card-title">Content Analysis</h5>
+                </div>
+                <div class="p-4">
                     <div class="d-flex flex-column gap-2">
                         <div class="d-flex justify-content-between align-items-center border rounded-3 p-2"><span>Pages Crawled</span><span class="fw-semibold">{{ content_analysis.pages_crawled }}</span></div>
                         <div class="d-flex justify-content-between align-items-center border rounded-3 p-2"><span>Missing H1</span><span class="fw-semibold">{{ content_analysis.missing_h1 }}</span></div>
@@ -127,9 +129,9 @@
 
     <div class="row g-4 mb-4">
         <div class="col-lg-6">
-            <div class="card shadow-sm h-100">
-                <div class="card-header bg-white"><h5 class="mb-0">URL Intelligence</h5></div>
-                <div class="card-body">
+            <div class="dash-card h-100">
+                <div class="dash-card-head"><h5 class="dash-card-title">URL Intelligence</h5></div>
+                <div class="p-4">
                     <div class="row g-3">
                         {% for item in url_cards %}
                         <div class="col-md-6">
@@ -145,9 +147,9 @@
             </div>
         </div>
         <div class="col-lg-6">
-            <div class="card shadow-sm h-100">
-                <div class="card-header bg-white"><h5 class="mb-0">Link Analysis</h5></div>
-                <div class="card-body">
+            <div class="dash-card h-100">
+                <div class="dash-card-head"><h5 class="dash-card-title">Link Analysis</h5></div>
+                <div class="p-4">
                     <div class="row g-3">
                         {% for item in link_health_cards %}
                         <div class="col-md-6">
@@ -164,9 +166,9 @@
         </div>
     </div>
 
-    <div class="card shadow-sm mb-4">
-        <div class="card-header bg-white"><h5 class="mb-0">Broken Links Table</h5></div>
-        <div class="card-body">
+    <div class="dash-card mb-4">
+        <div class="dash-card-head"><h5 class="dash-card-title">Broken Links Table</h5></div>
+        <div class="p-4">
             {% if broken_links_rows %}
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
@@ -184,7 +186,7 @@
                         {% for row in broken_links_rows %}
                         <tr>
                             <td><a href="{{ row.url }}" target="_blank" rel="noopener noreferrer">{{ row.url }}</a></td>
-                            <td><span class="badge bg-warning-subtle text-warning border border-warning-subtle">{{ row.status }}</span></td>
+                            <td><span class="badge bg-warning-soft text-warning">{{ row.status }}</span></td>
                             <td>{{ row.found_on }}</td>
                             <td>{{ row.issue_type }}</td>
                             <td>{{ row.recommendation }}</td>
@@ -195,7 +197,10 @@
                 </table>
             </div>
             {% else %}
-            <div class="alert alert-success mb-0">No Broken Links Found</div>
+            <div class="dash-empty">
+                <i data-lucide="inbox" style="width:40px;"></i>
+                <p class="mt-2 mb-0">No Broken Links Found</p>
+            </div>
             {% endif %}
         </div>
     </div>
@@ -203,9 +208,9 @@
     <div class="row g-4 mb-4">
         {% for chart in chart_sections %}
         <div class="col-lg-6">
-            <div class="card shadow-sm h-100">
-                <div class="card-header bg-white"><h5 class="mb-0">{{ chart.title }}</h5></div>
-                <div class="card-body">
+            <div class="dash-card h-100">
+                <div class="dash-card-head"><h5 class="dash-card-title">{{ chart.title }}</h5></div>
+                <div class="p-4">
                     {% if historical_data_available %}
                     <div class="d-flex flex-column gap-3">
                         {% for label, value in chart.values %}
@@ -221,7 +226,10 @@
                         {% endfor %}
                     </div>
                     {% else %}
-                    <div class="alert alert-info mb-0">No historical trend available yet.</div>
+                    <div class="dash-empty">
+                        <i data-lucide="inbox" style="width:40px;"></i>
+                        <p class="mt-2 mb-0">No historical trend available yet.</p>
+                    </div>
                     {% endif %}
                 </div>
             </div>
@@ -229,9 +237,9 @@
         {% endfor %}
     </div>
 
-    <div class="card shadow-sm mb-4">
-        <div class="card-header bg-white"><h5 class="mb-0">Executive Recommendations</h5></div>
-        <div class="card-body">
+    <div class="dash-card mb-4">
+        <div class="dash-card-head"><h5 class="dash-card-title">Executive Recommendations</h5></div>
+        <div class="p-4">
             <ol class="mb-0">
                 {% for recommendation in recommendations %}
                 <li class="mb-2">{{ recommendation }}</li>
@@ -240,9 +248,9 @@
         </div>
     </div>
 
-    <div class="card shadow-sm mb-4">
-        <div class="card-header bg-white"><h5 class="mb-0">Issue Inventory</h5></div>
-        <div class="card-body">
+    <div class="dash-card mb-4">
+        <div class="dash-card-head"><h5 class="dash-card-title">Issue Inventory</h5></div>
+        <div class="p-4">
             <ul class="nav nav-tabs mb-3" id="issueTabs" role="tablist">
                 <li class="nav-item" role="presentation">
                     <button class="nav-link active" id="all-tab" data-bs-toggle="tab" data-bs-target="#all" type="button" role="tab">All ({{ result.total_issues }})</button>
@@ -282,5 +290,4 @@
 
     <div class="text-muted small border-top pt-3 text-center">Export and sharing actions remain available from the toolbar above.</div>
     {% endif %}
-</div>
 {% endblock %}

@@ -1,8 +1,6 @@
 {% extends "base.html" %}
+{% block body_class %} class="pg-home-index-html"{% endblock %}
 {% load i18n static %}
-
-<!-- HOME INDEX MARKER -->
-<div style="background:blue;color:white;padding:10px;text-align:center;">HOME INDEX TEMPLATE</div>
 
 {% block title %}{% trans "OnWebApp  More Than Just a Website Builder" %}{% endblock %}
 {% block meta_description %}{% trans "OnWebApp: Five built-in pillars powering Web 4.0  the autonomous web. AI, Automation, Integration, and Validation for websites and applications." %}{% endblock %}
@@ -15,266 +13,103 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Fraunces:ital,wght@0,400;0,500;0,600;1,500&display=swap" rel="stylesheet">
-<style>
-.oh-scroll-progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,#3b82f6,#8b5cf6,#ec4899);z-index:10000;width:0;transition:width .1s}
-.oh-hero{padding:9rem 0 8rem;position:relative;overflow:hidden;min-height:100vh;display:flex;align-items:center}
-.oh-hero-bg{position:absolute;inset:0;overflow:hidden;background:#0a0f1e;z-index:0}
-.oh-hero-bg video{width:100%;height:100%;object-fit:cover;filter:saturate(1.12) contrast(1.06);transform:scale(1.03);opacity:.5}
-.oh-hero::before{content:'';position:absolute;inset:0;background:linear-gradient(115deg,rgba(10,15,30,.78) 0%,rgba(15,23,42,.6) 40%,rgba(15,23,42,.38) 68%,rgba(10,15,30,.28) 100%),linear-gradient(to top,rgba(10,15,30,.5) 0%,transparent 16%);z-index:1}
-.oh-hero::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 82% 18%,rgba(124,58,237,.15),transparent 55%);pointer-events:none;z-index:1}
-.oh-hero-content{position:relative;z-index:2;width:100%}
-.oh-hero-row{display:grid;grid-template-columns:1fr 1.1fr;gap:3.5rem;align-items:center}
-.oh-hero-text{max-width:640px}
-.oh-hero-badges{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:1.75rem}
-.oh-badge{display:inline-flex;align-items:center;gap:.45rem;padding:.42rem .9rem;border-radius:50px;font-size:.72rem;font-weight:600;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);color:#cbd5e1;backdrop-filter:blur(10px);transition:all .3s}
-.oh-badge:hover{border-color:rgba(59,130,246,.35);background:rgba(59,130,246,.08);color:#93c5fd;transform:translateY(-2px)}
-.oh-badge i{font-size:.65rem;color:#60a5fa}
-.oh-badge-live .oh-dot{width:8px;height:8px;border-radius:50%;background:#34d399;position:relative}
-.oh-badge-live .oh-dot::after{content:'';position:absolute;inset:-4px;border-radius:50%;background:rgba(52,211,153,.4);animation:ohPing 1.8s cubic-bezier(0,0,.2,1) infinite}
-@keyframes ohPing{0%{transform:scale(.8);opacity:1}80%,100%{transform:scale(1.6);opacity:0}}
-.oh-hero-title{font-size:clamp(2.7rem,6vw,4rem);font-weight:800;line-height:1.04;letter-spacing:-.045em;color:#fff;margin-bottom:1.5rem;text-shadow:0 2px 24px rgba(0,0,0,.4)}
-.oh-hero-title .grad{background:linear-gradient(135deg,#60a5fa,#a78bfa,#f472b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;background-size:200% 200%;animation:gradShift 6s ease infinite}
-@keyframes gradShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
-.oh-hero-sub{font-size:1.1rem;color:#b6c0d4;max-width:540px;line-height:1.8;margin-bottom:2.25rem}
-.oh-hero-actions{display:flex;flex-wrap:wrap;gap:1rem;margin-bottom:2.5rem}
-.oh-cta-primary{display:inline-flex;align-items:center;gap:.55rem;padding:.95rem 2.3rem;border-radius:50px;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;font-weight:700;font-size:.95rem;text-decoration:none;transition:all .35s cubic-bezier(.22,1,.36,1);box-shadow:0 6px 28px rgba(37,99,235,.3),inset 0 1px 0 rgba(255,255,255,.18);position:relative;overflow:hidden}
-.oh-cta-primary::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.18),transparent);opacity:0;transition:opacity .3s}
-.oh-cta-primary:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 12px 40px rgba(37,99,235,.4);color:#fff}
-.oh-cta-primary:hover::before{opacity:1}
-.oh-cta-play{display:inline-flex;align-items:center;gap:.7rem;padding:.5rem 1.3rem .5rem .6rem;border-radius:50px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);color:#e2e8f0;font-weight:600;font-size:.9rem;text-decoration:none;backdrop-filter:blur(10px);transition:all .3s}
-.oh-cta-play:hover{color:#fff;border-color:rgba(255,255,255,.25);transform:translateY(-2px)}
-.oh-cta-secondary{display:inline-flex;align-items:center;gap:.55rem;padding:.95rem 2.3rem;border-radius:50px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#e2e8f0;font-weight:600;font-size:.95rem;text-decoration:none;transition:all .35s cubic-bezier(.22,1,.36,1);backdrop-filter:blur(10px)}
-.oh-cta-secondary:hover{border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.09);color:#fff;transform:translateY(-2px)}
-.oh-play-icon{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#7c3aed);display:flex;align-items:center;justify-content:center;font-size:.7rem;color:#fff;flex-shrink:0}
-.oh-hero-proof{display:flex;align-items:center;gap:1rem}
-.oh-avatar-stack{display:flex}
-.oh-avatar{width:38px;height:38px;border-radius:50%;border:2px solid #0f172a;background:linear-gradient(135deg,var(--av-base),var(--av-end));display:flex;align-items:center;justify-content:center;color:#fff;font-size:.62rem;font-weight:700;margin-left:-8px}
-.oh-avatar:first-child{margin-left:0}
-.oh-rate{display:flex;gap:2px;color:#fbbf24;font-size:.7rem;margin-bottom:.15rem;align-items:center}
-.oh-hero-proof p{margin:0;color:#94a3b8;font-size:.82rem}
-.oh-hero-proof p strong{color:#e2e8f0}
-.oh-caret{display:inline-block;width:2px;height:.95em;background:#c4b5fd;margin-left:3px;vertical-align:-.12em;border-radius:1px;animation:ohBlink 1.1s steps(1) infinite}
-@keyframes ohBlink{0%,49%{opacity:1}50%,100%{opacity:0}}
-.oh-hero-scroll{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.5rem;color:rgba(255,255,255,.35);font-size:.65rem;text-transform:uppercase;letter-spacing:.18em;animation:scrollBounce 2s ease-in-out infinite;z-index:2}
-.oh-hero-scroll i{font-size:.75rem}
-@keyframes scrollBounce{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(6px)}}
-@media(max-width:991px){.oh-hero{padding:8rem 0 7rem;min-height:auto}}
-@media(max-width:575px){.oh-hero{padding:7rem 0 6rem}.oh-hero-actions{gap:.75rem}.oh-hero-badges{gap:.4rem!important}.oh-hero-badges .oh-badge{font-size:.65rem!important;padding:.25rem .6rem!important}.oh-hero-title{font-size:1.8rem!important}.oh-hero-sub{font-size:.92rem!important}}
-.oh-trust{padding:2.75rem 0;border-top:1px solid #eef2f7;border-bottom:1px solid #eef2f7;background:var(--bg-body,#fdfdfd);position:relative;overflow:hidden}
-.oh-trust::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(59,130,246,.15),transparent)}
-.oh-trust::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,var(--bg-body,#fdfdfd),transparent 12%,transparent 88%,var(--bg-body,#fdfdfd));z-index:1}
-.oh-trust-track{display:flex;align-items:center;gap:1rem;animation:ohMarquee 45s linear infinite;width:max-content}
-.oh-trust:hover .oh-trust-track{animation-play-state:paused}
-.oh-trust-item{display:inline-flex;align-items:center;gap:.55rem;font-size:.76rem;font-weight:700;color:#64748b;background:#f8fafc;border:1px solid #e2e8f0;border-radius:999px;padding:.6rem 1.1rem;white-space:nowrap;transition:all .3s}
-.oh-trust-item:hover{background:rgba(59,130,246,.08);border-color:rgba(59,130,246,.3);color:#1e40af;transform:translateY(-2px)}
-.oh-trust-item i{color:#3b82f6;font-size:.85rem}
-@keyframes ohMarquee{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
-.oh-section{padding:7rem 0;position:relative}
-.wrap{max-width:1140px;margin:0 auto;padding:0 32px;width:100%}
-.section-head{max-width:640px;margin-bottom:2rem}
-.section-head .kicker{display:inline-block;font-family:'Fraunces',Georgia,serif;font-style:italic;color:#A5760D;font-size:1.05rem;margin-bottom:10px;font-weight:500;text-transform:none;letter-spacing:0}
-.section-head h2{font-family:'Fraunces',Georgia,serif;font-size:clamp(1.8rem,3.5vw,2.5rem);line-height:1.15;color:#0F172A;font-weight:500;letter-spacing:-.01em;margin-bottom:.5rem}
-.section-head p{color:#5B6478;margin-top:12px;font-size:1rem;max-width:52ch;line-height:1.75}
-.oh-section-alt{background:#f8fafc}
-.oh-section-dark{background:#0f172a;color:#fff}
-.oh-section-divider{height:1px;background:linear-gradient(90deg,transparent,rgba(59,130,246,.12),transparent);margin:0 auto;max-width:600px}
-.oh-section-label{display:inline-flex;align-items:center;gap:.4rem;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:#3b82f6;margin-bottom:.75rem}
-.oh-section-label::before{content:'';width:16px;height:2px;background:linear-gradient(90deg,#3b82f6,transparent);border-radius:2px}
-.oh-section-title{font-size:clamp(1.8rem,3.5vw,2.5rem);font-weight:800;letter-spacing:-.035em;margin-bottom:.6rem;line-height:1.15;color:#0f172a}
-.oh-section-sub{color:#64748b;font-size:.95rem;max-width:560px;line-height:1.75}
-.oh-section-dark .oh-section-title{color:#fff}
-.oh-section-dark .oh-section-sub{color:rgba(255,255,255,.5)}
-.oh-reveal{opacity:0;transform:translateY(30px);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1)}
-.oh-reveal.is-visible{opacity:1;transform:translateY(0)}
-.oh-reveal-delay-1{transition-delay:.1s}
-.oh-reveal-delay-2{transition-delay:.2s}
-.oh-reveal-delay-3{transition-delay:.3s}
-.oh-reveal-delay-4{transition-delay:.4s}
-.oh-reveal-delay-5{transition-delay:.5s}
-.oh-shine{
-  --gold:#D9A441;
-  --gold-soft:#A5760D;
-  --cyan:#4F46E5;
-  --ink:#0F172A;
-  --muted:#5B6478;
-  --muted-dim:#94A3B8;
-  --line:rgba(15,23,42,0.10);
-  --panel:#ffffff;
-  --panel-alt:#F4F6FB;
-  background:
-    radial-gradient(ellipse 900px 500px at 85% -10%,rgba(79,70,229,0.05),transparent 60%),
-    radial-gradient(ellipse 700px 500px at -5% 15%,rgba(217,164,65,0.06),transparent 60%),
-    var(--panel);
-  border-radius:var(--radius-m,14px);
-  border:1px solid var(--line);
-  padding:56px 64px 60px;
-  max-width:1280px;
-  margin:0 auto}
-.oh-sh-tabs{display:flex;gap:2px;background:var(--panel-alt);border-radius:10px;padding:5px;margin-bottom:36px}
-.oh-sh-tab{flex:1;text-align:center;background:none;border:none;border-radius:8px;color:var(--muted-dim);padding:12px 8px;font-size:.92rem;font-weight:600;cursor:pointer;transition:color .2s,background .2s,border-color .2s;border:2px solid transparent}
-.oh-sh-tab:hover{color:var(--ink)}
-.oh-sh-tab[aria-selected="true"]{color:var(--gold-soft);background:var(--panel);border-color:var(--line);box-shadow:0 2px 8px rgba(15,23,42,0.06)}
-.oh-sh-tab i{display:none}
-.oh-sh-panel{display:none}
-.oh-sh-panel.active{display:block;animation:ohShIn .35s ease}
-@keyframes ohShIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-.oh-sh-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
-.oh-sh-photo{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--panel-alt);aspect-ratio:4/3}
-.oh-sh-photo-tint{position:absolute;inset:0;background:linear-gradient(135deg,rgba(217,164,65,0.28),transparent 55%,rgba(79,70,229,0.18));mix-blend-mode:multiply;pointer-events:none}
-.oh-sh-photo-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px}
-.oh-sh-photo-icon{width:64px;height:64px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;border:1px solid var(--line);background:var(--panel)}
-.oh-sh-photo-stat{font-family:'Fraunces',Georgia,serif;font-size:2rem;font-weight:500;color:var(--ink);line-height:1}
-.oh-sh-photo-label{font-size:.78rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
-.oh-sh-photo-bar{width:100%;height:6px;border-radius:3px;background:var(--panel-alt);overflow:hidden}
-.oh-sh-photo-bar-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--gold),var(--cyan))}
-.oh-sh-photo-row{display:flex;gap:12px;width:100%}
-.oh-sh-photo-mini{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;text-align:center}
-.oh-sh-photo-mini strong{display:block;font-size:1.2rem;font-weight:600;color:var(--ink)}
-.oh-sh-photo-mini span{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
-.oh-sh-photo-code{width:100%;background:var(--ink);border-radius:8px;padding:16px 20px;font-family:'SF Mono',Consolas,monospace;font-size:.78rem;color:#94A3B8;line-height:1.7;overflow:hidden}
-.oh-sh-photo-code .hl-k{color:var(--cyan)}
-.oh-sh-photo-code .hl-s{color:#D9A441}
-.oh-sh-photo-code .hl-c{color:#475569}
-.oh-sh-body h3{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:1.45rem;margin-bottom:10px;letter-spacing:-0.01em;color:var(--ink)}
-.oh-sh-body .oh-sh-kicker{display:inline-block;font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--cyan);margin-bottom:8px}
-.oh-sh-body p{color:var(--muted);font-size:1rem;max-width:50ch;margin:0 0 20px;line-height:1.65}
-.oh-sh-body ul{list-style:none;padding:0;margin:0 0 24px}
-.oh-sh-body ul li{padding:8px 0;border-top:1px solid var(--line);color:var(--muted);font-size:.96rem}
-.oh-sh-body ul li:first-child{border-top:none}
-.oh-sh-body ul li strong{color:var(--ink);font-weight:600}
-.oh-sh-body .oh-sh-cta{display:inline-flex;align-items:center;gap:.45rem;font-size:.88rem;font-weight:700;color:var(--gold-soft);text-decoration:none;transition:color .2s}
-.oh-sh-body .oh-sh-cta:hover{color:var(--ink)}
-.oh-sh-body .oh-sh-cta i{transition:transform .3s}
-.oh-sh-body .oh-sh-cta:hover i{transform:translateX(3px)}
-.oh-svc-wrap{position:relative;height:400vh}
-.oh-svc-pin{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;justify-content:flex-start;padding-top:60px;overflow:hidden}
-.oh-svc-slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 80px;opacity:0;transform:translateY(30px) scale(.98);transition:opacity .6s cubic-bezier(.22,1,.36,1),transform .6s cubic-bezier(.22,1,.36,1);pointer-events:none}
-.oh-svc-slide.active{opacity:1;transform:none;pointer-events:auto}
-.oh-svc-body{text-align:center;max-width:640px}
-.oh-svc-img img{width:100%;height:100%;object-fit:cover;display:block}
-.oh-svc-img-tint{position:absolute;inset:0;background:linear-gradient(135deg,rgba(217,164,65,.12),transparent 60%,rgba(79,70,229,.08));mix-blend-mode:multiply;pointer-events:none}
-.oh-svc-body{padding:8px 0}
-.oh-svc-num{display:inline-block;font-family:'Fraunces',Georgia,serif;font-size:.82rem;font-weight:500;font-style:italic;color:rgba(15,23,42,.3);margin-bottom:12px}
-.oh-svc-body h3{font-family:'Fraunces',Georgia,serif;font-size:clamp(1.4rem,2.5vw,1.9rem);font-weight:500;color:#0F172A;margin-bottom:14px;line-height:1.2;letter-spacing:-.01em}
-.oh-svc-body p{color:#5B6478;font-size:1rem;line-height:1.7;max-width:48ch;margin:0 0 24px}
-.oh-svc-body .oh-svc-cta{display:inline-flex;align-items:center;gap:.45rem;font-size:.9rem;font-weight:700;color:#A5760D;text-decoration:none;transition:color .2s}
-.oh-svc-body .oh-svc-cta:hover{color:#0F172A}
-.oh-svc-body .oh-svc-cta i{transition:transform .3s}
-.oh-svc-body .oh-svc-cta:hover i{transform:translateX(3px)}
-.oh-svc-nav{position:absolute;right:48px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:12px;z-index:10}
-.oh-svc-dot{width:10px;height:10px;border-radius:50%;border:2px solid rgba(15,23,42,.2);background:transparent;cursor:pointer;transition:all .3s;padding:0}
-.oh-svc-dot.active{background:#A5760D;border-color:#A5760D;transform:scale(1.3)}
-.oh-svc-dot:hover{border-color:#A5760D}
-.oh-svc-progress{position:absolute;left:48px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:0;z-index:10}
-.oh-svc-progress-line{width:2px;height:80px;background:rgba(15,23,42,.1);position:relative;border-radius:1px}
-.oh-svc-progress-fill{position:absolute;top:0;left:0;width:100%;background:#A5760D;border-radius:1px;transition:height .4s cubic-bezier(.22,1,.36,1)}
-.oh-svc-counter{font-family:'Fraunces',Georgia,serif;font-size:.78rem;font-weight:500;color:rgba(15,23,42,.3);margin-bottom:8px}
-.oh-svc-counter strong{color:#0F172A;font-weight:600}
-@media(max-width:1100px){.oh-svc-slide{padding:0 24px;gap:20px}.oh-svc-img{width:340px}.oh-svc-nav{right:24px}.oh-svc-progress{left:24px}}
-@media(max-width:880px){.oh-svc-wrap{height:auto}.oh-svc-pin{position:relative;height:auto;min-height:auto}.oh-svc-slide{position:relative;opacity:1;transform:none;pointer-events:auto;padding:3rem 0;grid-template-columns:1fr;gap:24px;border-bottom:1px solid rgba(15,23,42,.08)}.oh-svc-slide:last-child{border-bottom:none}.oh-svc-nav,.oh-svc-progress{display:none}}
-.oh-stack{
-  --bg:#ffffff;
-  --panel:#ffffff;
-  --panel-alt:#F4F6FB;
-  --gold:#D9A441;
-  --gold-soft:#A5760D;
-  --cyan:#4F46E5;
-  --ink:#0F172A;
-  --muted:#5B6478;
-  --muted-dim:#94A3B8;
-  --line:rgba(15,23,42,0.10);
-  --line-strong:rgba(15,23,42,0.18);
-  --radius-s:6px;
-  --radius-m:14px;
-  color:var(--ink);
-  background:
-    radial-gradient(ellipse 900px 500px at 85% -10%, rgba(79,70,229,0.05), transparent 60%),
-    radial-gradient(ellipse 700px 500px at -5% 15%, rgba(217,164,65,0.06), transparent 60%),
-    var(--bg);
-}
-.oh-stack .wrap{max-width:1240px;margin:0 auto;padding:0 32px;width:100%}
-@media (max-width:720px){.oh-stack{padding:72px 0}.oh-stack .wrap{padding:0 20px}}
-.oh-stack .section-head{max-width:640px;margin-bottom:56px;text-align:left}
-.oh-stack .section-head .kicker{display:inline-block;font-family:'Fraunces',Georgia,serif;font-style:italic;color:var(--gold-soft);font-size:1.05rem;margin-bottom:10px;font-weight:500;text-transform:none;letter-spacing:0}
-.oh-stack .section-head h2{font-family:'Fraunces',Georgia,serif;font-size:clamp(1.9rem,3vw,2.5rem);line-height:1.15;color:var(--ink);font-weight:500;letter-spacing:-0.01em;margin-bottom:0}
-.oh-stack .section-head p{color:var(--muted);margin-top:16px;font-size:1.05rem;max-width:52ch}
-.oh-stack .builtin{display:grid;grid-template-columns:280px 1fr;gap:48px;align-items:start;max-width:none;margin:0}
-.oh-stack .tab-list{display:flex;flex-direction:column;gap:2px;position:sticky;top:96px;margin:0}
-.oh-stack .tab-btn{text-align:left;background:none;border:none;border-left:2px solid var(--line);color:var(--muted);padding:14px 18px;font-size:1rem;font-weight:600;cursor:pointer;transition:color .2s,border-color .2s,background .2s;border-radius:0}
-.oh-stack .tab-btn:hover{color:var(--ink);transform:none;box-shadow:none}
-.oh-stack .tab-btn[aria-selected="true"]{color:var(--gold-soft);border-left-color:var(--gold);background:rgba(217,164,65,0.06)}
-.oh-stack .tab-panel{display:none;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-m);padding:40px;grid-template-columns:none;gap:0;align-items:stretch;animation:none}
-.oh-stack .tab-panel.active{display:block;animation:ohPanelIn .35s ease}
-@keyframes ohPanelIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-@keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.4)}}
-.oh-stack .tab-photo{position:relative;border-radius:10px;overflow:hidden;margin-bottom:26px;border:1px solid var(--line);background:var(--panel-alt);min-height:0;box-shadow:none}
-.oh-stack .tab-photo img{position:static;width:100%;height:auto;display:block}
-.oh-stack .tab-photo-tint{position:absolute;inset:0;background:linear-gradient(135deg,rgba(217,164,65,0.28),transparent 55%,rgba(79,70,229,0.18));mix-blend-mode:multiply;pointer-events:none}
-.oh-stack .tab-panel h3{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:1.5rem;margin-bottom:14px;letter-spacing:-0.01em}
-.oh-stack .tab-panel .desc{color:var(--muted);font-size:1.02rem;max-width:58ch;margin-bottom:26px}
-.oh-stack .tab-panel .desc strong{color:var(--ink);font-weight:600}
-.oh-stack .tab-cols{display:grid;grid-template-columns:1fr 1fr;gap:32px}
-@media (max-width:640px){.oh-stack .tab-cols{grid-template-columns:1fr}}
-.oh-stack .tab-col{background:none;border:none;border-radius:0;padding:0;flex:none;transition:none}
-.oh-stack .tab-col:hover{background:none;border-color:transparent;box-shadow:none;transform:none}
-.oh-stack .tab-col h4{font-family:'Manrope',system-ui,sans-serif;font-size:0.82rem;text-transform:none;letter-spacing:0.02em;color:var(--cyan);font-weight:700;margin-bottom:12px}
-.oh-stack .tab-col ul{list-style:none;padding:0;margin:0}
-.oh-stack .tab-col ul li{padding:8px 0;border-top:1px solid var(--line);color:var(--muted);font-size:0.96rem}
-.oh-stack .tab-col ul li:first-child{border-top:none}
-.oh-stack .tab-col ul li strong{color:var(--ink);font-weight:600}
-.oh-stack .img-num{display:none}
-.reveal{opacity:0;transform:translateY(30px);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1)}
-.reveal.is-visible{opacity:1;transform:translateY(0)}
-@media(max-width:991px){.oh-stack .builtin{grid-template-columns:1fr}}
-@media(max-width:880px){.oh-stack .tab-list{position:static;flex-direction:row;flex-wrap:wrap;gap:8px}.oh-stack .tab-btn{border-left:none;border-bottom:2px solid var(--line);padding:10px 4px;font-size:.82rem}.oh-stack .tab-btn[aria-selected="true"]{border-bottom-color:var(--gold);background:none}.oh-shine{padding:28px 20px 32px}.oh-sh-grid{grid-template-columns:1fr}.oh-process-grid{grid-template-columns:1fr 1fr!important}.oh-stats-grid{grid-template-columns:1fr 1fr!important;gap:1rem!important}}
-@media(max-width:575px){.oh-shine{padding:24px 16px 28px}.oh-sh-tab{font-size:.82rem;padding:10px 4px}.oh-stack .tab-panel{padding:26px}.oh-stack .tab-cols{grid-template-columns:1fr}.oh-process-grid{grid-template-columns:1fr!important}.oh-stats-grid{grid-template-columns:1fr 1fr!important}.oh-hero-badges{flex-wrap:wrap!important}.oh-hero-badges .oh-badge{font-size:.7rem!important;padding:.3rem .7rem!important}.oh-cta-buttons{flex-direction:column!important;align-items:center!important}.oh-cta-buttons a{width:100%!important;justify-content:center!important}.oh-seo-cards{grid-template-columns:1fr!important}.oh-sh-photo-mini strong{font-size:.85rem!important}.oh-sh-photo-mini span{font-size:.7rem!important}}
-@media(max-width:768px){.oh-process-grid{grid-template-columns:1fr 1fr!important}.oh-process-line{display:none!important}.oh-stats-grid{grid-template-columns:1fr 1fr!important;gap:1rem!important}.oh-seo-grid{grid-template-columns:1fr!important;gap:2rem!important}.oh-seo-cards{grid-template-columns:1fr!important}.oh-seo-pills{justify-content:center!important}.oh-cta-section{padding:4rem 0!important}.oh-cta-buttons{flex-direction:column!important;align-items:center!important}.oh-cta-buttons a{width:100%!important;justify-content:center!important}.oh-sh-photo-mini strong{font-size:.9rem!important}}
-@media(max-width:575px){.oh-process-grid{grid-template-columns:1fr!important}.oh-stats-grid{grid-template-columns:1fr 1fr!important}.oh-hero-badges{flex-wrap:wrap!important}.oh-hero-badges .oh-badge{font-size:.7rem!important;padding:.3rem .7rem!important}.oh-cta-buttons{flex-direction:column!important;align-items:center!important}.oh-cta-buttons a{width:100%!important;justify-content:center!important}}
+
+
+
+<style id="onwebapp-home-header">
+/* Homepage: white header/hero + violet accent theme.
+   Kept inline so it applies on every render (the static CSS is served as a
+   long-cached collected file, so stylesheet-only edits need a re-collect). */
+body.pg-home-index-html header.owh-header{background:#fff;border-color:transparent;box-shadow:none;backdrop-filter:none}
+body.pg-home-index-html{background-color:#fff;--hm-blue:#7c3aed;--hm-blue-dark:#6d28d9;--hm-navy:#26164f;--hm-soft:#f6f2fd;--hm-line:#e4d9f7}
+body.pg-home-index-html .oh-hero{background:#fff;position:relative;overflow:hidden}
+body.pg-home-index-html .oh-hero::before{background:none}
+body.pg-home-index-html .oh-hero::after{display:none}
+body.pg-home-index-html .oh-hero-title{color:#0d1b31;text-shadow:none;font-size:clamp(2.15rem,4.5vw,3.7rem)}
+body.pg-home-index-html .oh-hero-title .grad{background:linear-gradient(100deg,#7c3aed,#a78bfa);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+body.pg-home-index-html .oh-hero-sub{color:#5b6b82}
+body.pg-home-index-html .oh-hero-kicker{display:inline-block;font-size:.9rem;font-weight:800;letter-spacing:.16em;color:#7c3aed}
+body.pg-home-index-html .oh-badge{background:#f6f2fd;border-color:#e4d9f7;color:#41536b;backdrop-filter:none}
+body.pg-home-index-html .oh-badge:hover{border-color:#c4b5fd;background:#f3efff;color:#6d28d9}
+body.pg-home-index-html .oh-badge i{color:#7c3aed}
+body.pg-home-index-html .oh-badge-live .oh-dot{background:#7c3aed}
+body.pg-home-index-html .oh-badge-live .oh-dot::after{background:rgba(124,58,237,.35)}
+body.pg-home-index-html .oh-cta-primary{padding:.95rem 1.9rem;border-radius:12px;background:linear-gradient(135deg,#7c3aed,#6d28d9);color:#fff;font-weight:700;font-size:.95rem;letter-spacing:-.01em;box-shadow:0 10px 30px -10px rgba(124,58,237,.55),0 2px 6px rgba(124,58,237,.25),inset 0 1px 0 rgba(255,255,255,.25);transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s,background .28s}
+body.pg-home-index-html .oh-cta-primary i{transition:transform .28s cubic-bezier(.22,1,.36,1)}
+body.pg-home-index-html .oh-cta-primary:hover{background:linear-gradient(135deg,#8b5cf6,#7c3aed);color:#fff;transform:translateY(-2px);box-shadow:0 18px 40px -12px rgba(124,58,237,.6),0 4px 12px rgba(124,58,237,.3),inset 0 1px 0 rgba(255,255,255,.3)}
+body.pg-home-index-html .oh-cta-primary:hover i{transform:translateX(4px)}
+body.pg-home-index-html .oh-cta-primary:active{transform:translateY(0) scale(.99)}
+body.pg-home-index-html .oh-cta-play{padding:.6rem 1.5rem .6rem .7rem;border-radius:12px;background:#fff;border:1px solid #e4d9f7;color:#334155;font-weight:600;font-size:.95rem;box-shadow:0 2px 10px rgba(38,22,79,.06);transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s,border-color .28s,background .28s,color .28s}
+body.pg-home-index-html .oh-cta-play:hover{color:#26164f;border-color:#c4b5fd;background:#faf7ff;transform:translateY(-2px);box-shadow:0 12px 26px -12px rgba(124,58,237,.4)}
+body.pg-home-index-html .oh-cta-play:active{transform:translateY(0) scale(.99)}
+body.pg-home-index-html .oh-play-icon{width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,#7c3aed,#6d28d9);color:#fff;font-size:.72rem;box-shadow:0 6px 16px -6px rgba(124,58,237,.6);transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s}
+body.pg-home-index-html .oh-cta-play:hover .oh-play-icon{transform:scale(1.06);box-shadow:0 8px 22px -6px rgba(124,58,237,.7)}
+body.pg-home-index-html .oh-cta-primary:focus-visible,
+body.pg-home-index-html .oh-cta-play:focus-visible{outline:2px solid #7c3aed;outline-offset:3px}
+body.pg-home-index-html .oh-avatar{border-color:#fff}
+body.pg-home-index-html .oh-hero-proof p{color:#64748b}
+body.pg-home-index-html .oh-hero-proof p strong{color:#0d1b31}
+body.pg-home-index-html .oh-hero-content{position:relative;z-index:2}
+body.pg-home-index-html .oh-hero-bgvideo{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+body.pg-home-index-html .oh-hero-bgscrim{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(255,255,255,.97) 0%,rgba(255,255,255,.92) 42%,rgba(255,255,255,.55) 78%,rgba(255,255,255,.3) 100%)}
+@media(max-width:991px){body.pg-home-index-html .oh-hero-bgscrim{background:linear-gradient(180deg,rgba(255,255,255,.96) 0%,rgba(255,255,255,.9) 55%,rgba(255,255,255,.78) 100%)}}
+body.pg-home-index-html .oh-scroll-progress{background:linear-gradient(90deg,#6d28d9,#a78bfa)}
+body.pg-home-index-html .oh-shine{--cyan:#a78bfa}
+body.pg-home-index-html .oh-trust-item:hover{background:#f3efff;border-color:#c4b5fd;color:#6d28d9}
+/* Violet accents: navigation */
+body.pg-home-index-html .owh-nav-link::before{background:#7c3aed}
+body.pg-home-index-html .owh-nav-link:hover,
+body.pg-home-index-html .owh-nav-link.show,
+body.pg-home-index-html .owh-nav-link[aria-expanded="true"]{color:#7c3aed}
+/* Violet accents: hero + sections */
+body.pg-home-index-html .ow-eyebrow{color:#7c3aed}
+body.pg-home-index-html .ow-intro h2 em{color:#7c3aed}
+body.pg-home-index-html .ow-text-link{color:#6d28d9}
+body.pg-home-index-html .ow-text-link:hover{color:#7c3aed}
+body.pg-home-index-html .ow-process-item>span,
+body.pg-home-index-html .ow-index{color:#7c3aed}
+body.pg-home-index-html .ow-capability-content .ow-index{color:#c4b5fd}
+body.pg-home-index-html .ow-capability-content .ow-text-link{color:#c4b5fd}
+body.pg-home-index-html .ow-capability-row>a{color:#7c3aed}
+body.pg-home-index-html .ow-capability-feature{background:#26164f}
+body.pg-home-index-html .ow-discovery-image{background:#f1ecff}
+body.pg-home-index-html .ow-discovery-links a:hover{border-color:#a78bfa;color:#6d28d9}
+body.pg-home-index-html .ow-industry>i{color:#7c3aed}
+body.pg-home-index-html .ow-industry:hover{background:#faf7ff}
+body.pg-home-index-html .ow-faq-list summary i{color:#7c3aed}
+body.pg-home-index-html .ow-final-cta{background:#26164f}
+body.pg-home-index-html .ow-final-inner .ow-eyebrow{color:#c4b5fd}
+body.pg-home-index-html .ow-final-inner h2 em{color:#c4b5fd}
+body.pg-home-index-html .ow-btn-primary{background:#7c3aed}
+body.pg-home-index-html .ow-btn-primary:hover{background:#6d28d9}
+body.pg-home-index-html .ow-btn-secondary:hover{border-color:#c4b5fd}
+body.pg-home-index-html .ow-floating-icon{background:#ede9fe;color:#7c3aed}
+body.pg-home-index-html .ow-live-pulse{background:#7c3aed;box-shadow:0 0 0 6px #ede9fe}
+body.pg-home-index-html .ow-hero-orbit{border-color:rgba(167,139,250,.25)}
+body.pg-home-index-html .ow-visual{background:#f1ecff}
+body.pg-home-index-html .ow-visual-caption{background:rgba(38,22,79,.9)}
+body.pg-home-index-html .ow-caption-dot{background:#a78bfa}
+body.pg-home-index-html .ow-photo-note{background:rgba(38,22,79,.92)}
+body.pg-home-index-html .ow-photo-note>span{color:#c4b5fd}
+body.pg-home-index-html .ow-point-icon{background:#ede9fe;color:#7c3aed}
+body.pg-home-index-html .ow-outcome-icon{background:#ede9fe;color:#7c3aed}
+body.pg-home-index-html .ow-outcome-card:hover{background:#faf7ff}
+body.pg-home-index-html .ow-outcome-card>a{color:#6d28d9}
+body.pg-home-index-html .oh-section-alt,
+body.pg-home-index-html .oh-trust,
+body.pg-home-index-html .ow-process-section,
+body.pg-home-index-html .ow-discovery,
+body.pg-home-index-html .ow-faq-section,
+body.pg-home-index-html .ow-ecosystem-section{background:#fff}
+body.pg-home-index-html .oh-trust::after{background:linear-gradient(90deg,#fff,transparent 12%,transparent 88%,#fff)}
+/* Connected technology ecosystem intro section */
+body.pg-home-index-html .ow-connect-section{background:#fff}
+body.pg-home-index-html .ow-connect-tagline{margin-top:26px;font-size:1.14rem;line-height:1.6;color:#41536b}
+body.pg-home-index-html .ow-connect-tagline strong{color:#6d28d9;font-weight:800}
 </style>
-<style>
-/* ===== HOMEPAGE ADDITIONS: testimonials / industries / faq. Prefix: hm- ===== */
-.hm-grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
 
-.hm-testi{background:#fff;border:1px solid rgba(15,23,42,.06);border-radius:16px;margin:0;padding:2rem;height:100%;display:flex;flex-direction:column;transition:transform .3s ease,box-shadow .3s ease}
-.hm-testi:hover{transform:translateY(-4px);box-shadow:0 14px 34px rgba(15,23,42,.08)}
-.hm-testi__icon{color:#D9A441;font-size:1rem;margin-bottom:.9rem}
-.hm-testi__quote{font-size:.95rem;font-style:normal;color:#5B6478;line-height:1.75;margin:0 0 1.5rem;flex:1}
-.hm-testi__who{display:flex;align-items:center;gap:.8rem;padding-top:1.25rem;border-top:1px solid rgba(15,23,42,.07)}
-.hm-testi__av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff}
-.hm-testi__av i{font-size:.8rem}
-.hm-testi__name{display:block;font-weight:700;color:#0F172A;font-size:.9rem;line-height:1.35}
-.hm-testi__org{display:block;font-size:.8rem;color:#5B6478}
-.hm-more{display:inline-flex;align-items:center;gap:.5rem;margin-top:2.25rem;font-family:'Manrope',system-ui,sans-serif;font-weight:700;font-size:.92rem;color:#2563eb;text-decoration:none;transition:color .25s,gap .25s}
-.hm-more:hover{color:#7c3aed;gap:.75rem}
-.hm-more i{font-size:.8rem}
 
-.hm-grid-ind{display:grid;grid-template-columns:repeat(4,1fr);gap:1.1rem}
-.hm-ind{background:#fff;border:1px solid rgba(15,23,42,.06);border-radius:14px;padding:1.5rem 1.35rem;display:flex;flex-direction:column;gap:.55rem;transition:transform .3s ease,border-color .3s ease,box-shadow .3s ease}
-.hm-ind:hover{transform:translateY(-4px);border-color:rgba(37,99,235,.28);box-shadow:0 14px 32px rgba(15,23,42,.07)}
-.hm-ind__icon{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1rem;background:linear-gradient(135deg,rgba(79,70,229,.12),rgba(79,70,229,.04));color:#4F46E5}
-.hm-ind__icon--gold{background:linear-gradient(135deg,rgba(217,164,65,.16),rgba(217,164,65,.05));color:#A5760D}
-.hm-ind__icon--blue{background:linear-gradient(135deg,rgba(37,99,235,.12),rgba(37,99,235,.04));color:#2563eb}
-.hm-ind h3{font-family:'Manrope',system-ui,sans-serif;font-size:.95rem;font-weight:700;color:#0F172A;margin:0;line-height:1.35}
-.hm-ind p{font-size:.83rem;color:#5B6478;margin:0;line-height:1.6}
 
-.hm-faq__item{background:#fff;border:1px solid rgba(15,23,42,.06);border-radius:14px;margin-bottom:.7rem;overflow:hidden;transition:border-color .25s}
-.hm-faq__item[open]{border-color:rgba(37,99,235,.3)}
-.hm-faq__item summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.15rem 1.35rem;font-family:'Manrope',system-ui,sans-serif;font-weight:700;font-size:.95rem;color:#0F172A}
-.hm-faq__item summary::-webkit-details-marker{display:none}
-.hm-faq__item summary i{transition:transform .25s;flex:0 0 auto;color:#2563eb;font-size:.8rem}
-.hm-faq__item[open] summary i{transform:rotate(180deg)}
-.hm-faq__item summary:focus-visible{outline:2px solid #2563eb;outline-offset:-2px}
-.hm-faq__a{padding:0 1.35rem 1.25rem;color:#5B6478;font-size:.9rem;line-height:1.75;margin:0}
-
-@media(max-width:991px){.hm-grid3{grid-template-columns:1fr 1fr}.hm-grid-ind{grid-template-columns:1fr 1fr}}
-@media(max-width:767px){.hm-grid3{grid-template-columns:1fr}}
-@media(max-width:575px){.hm-grid-ind{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){
-    .hm-testi:hover,.hm-ind:hover{transform:none}
-    .hm-faq__item summary i{transition:none}
-    .hm-more:hover{gap:.5rem}
-}
-</style>
 {% endblock %}
 
 {% block content %}
@@ -282,34 +117,33 @@
 
 <!-- HERO -->
 <section class="oh-hero" id="hero">
-    <div class="oh-hero-bg"><video autoplay muted loop playsinline preload="auto" poster="{% static 'img/onweb.png' %}"><source src="{% static 'vid/H1.mp4' %}" type="video/mp4"></video></div>
+    <video class="oh-hero-bgvideo" src="{% static 'vid/hero.mp4' %}" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
+    <span class="oh-hero-bgscrim" aria-hidden="true"></span>
     <div class="container oh-hero-content">
         <div class="oh-hero-row">
             <div class="oh-hero-text">
                 <div class="oh-hero-badges oh-reveal">
-                    <span class="oh-badge oh-badge-live"><span class="oh-dot"></span> Web 4.0 Ready</span>
-                    <span class="oh-badge"><i class="fas fa-shield-halved"></i> ISO 27001</span>
-                    <span class="oh-badge"><i class="fas fa-universal-access"></i> WCAG 2.1 AA</span>
+                    <span class="oh-hero-kicker">WELCOME TO THE NEXT GENERATION OF THE WEB</span>
                 </div>
                 <h1 class="oh-hero-title oh-reveal">
-                    More Than Just<br>
-                    a <span class="grad"><span id="ohTypeText">Website Builder.</span></span><span class="oh-caret"></span>
+                    The Web Is Evolving.<br/>
+                    Your <span class="grad">Business Should Too.</span>
                 </h1>
-                <p class="oh-hero-sub oh-reveal oh-reveal-delay-1">{% trans "OnWebApp heralds the dawn of Web 4.0  the autonomous, AI-web. Web 4.0 is not a distant future; it is a reality we are living today." %}</p>
+                <p class="oh-hero-sub oh-reveal oh-reveal-delay-1">Discover a new generation of intelligent digital solutions combining AI, automation, and connected technologies to create smarter, more autonomous business ecosystems.</p>
                 <div class="oh-hero-actions oh-reveal oh-reveal-delay-2">
                     <a href="{% url 'contact:contact' %}" class="oh-cta-primary">{% trans "Book a Consultation" %} <i class="fas fa-arrow-right"></i></a>
                     <a href="{% url 'home:video_explainer' %}" class="oh-cta-play"><span class="oh-play-icon"><i class="fas fa-play"></i></span> {% trans "Watch Overview" %}</a>
                 </div>
                 <div class="oh-hero-proof oh-reveal oh-reveal-delay-3">
                     <div class="oh-avatar-stack">
-                        <div class="oh-avatar" style="--av-base:#2563eb;--av-end:#3b82f6">GB</div>
-                        <div class="oh-avatar" style="--av-base:#8b5cf6;--av-end:#a78bfa">MH</div>
-                        <div class="oh-avatar" style="--av-base:#ec4899;--av-end:#f472b6">AK</div>
+                        <div class="oh-avatar" style="--av-base:#7c3aed;--av-end:#a78bfa">GB</div>
+                        <div class="oh-avatar" style="--av-base:#8b5cf6;--av-end:#c4b5fd">MH</div>
+                        <div class="oh-avatar" style="--av-base:#ec4899;--av-end:#a78bfa">AK</div>
                         <div class="oh-avatar" style="--av-base:#10b981;--av-end:#34d399">+</div>
                     </div>
                     <div>
                         <div class="oh-rate"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><span style="margin-left:.4rem">5.0</span></div>
-                        <p><strong>150+ enterprises</strong> build with OnWebApp</p>
+                        <p><strong>Digital experiences</strong> built around real business needs</p>
                     </div>
                 </div>
             </div>
@@ -317,639 +151,153 @@
     </div>
 </section>
 
-<!-- LICENSES -->
-<div class="oh-trust">
-    <div class="oh-trust-track">
-        <div class="oh-trust-item"><i class="fas fa-shield-halved"></i> ISO 27001</div>
-        <div class="oh-trust-item"><i class="fas fa-globe"></i> GDPR Compliant</div>
-        <div class="oh-trust-item"><i class="fas fa-lock"></i> SOC 2 Type II</div>
-        <div class="oh-trust-item"><i class="fas fa-universal-access"></i> WCAG 2.1 AA</div>
-        <div class="oh-trust-item"><i class="fas fa-credit-card"></i> PCI DSS</div>
-        <div class="oh-trust-item"><i class="fas fa-certificate"></i> ISO 9001</div>
-        <div class="oh-trust-item"><i class="fas fa-key"></i> 256-bit AES Encryption</div>
-        <div class="oh-trust-item"><i class="fas fa-user-shield"></i> Zero Trust Security</div>
-        <div class="oh-trust-item"><i class="fas fa-flag"></i> CCPA Compliant</div>
-        <div class="oh-trust-item"><i class="fas fa-server"></i> 99.9% Uptime SLA</div>
-        <div class="oh-trust-item"><i class="fas fa-clock"></i> 24/7 Monitoring</div>
-        <div class="oh-trust-item"><i class="fas fa-file-shield"></i> Data Protection</div>
-        <div class="oh-trust-item"><i class="fas fa-shield-halved"></i> ISO 27001</div>
-        <div class="oh-trust-item"><i class="fas fa-globe"></i> GDPR Compliant</div>
-        <div class="oh-trust-item"><i class="fas fa-lock"></i> SOC 2 Type II</div>
-        <div class="oh-trust-item"><i class="fas fa-universal-access"></i> WCAG 2.1 AA</div>
-        <div class="oh-trust-item"><i class="fas fa-credit-card"></i> PCI DSS</div>
-        <div class="oh-trust-item"><i class="fas fa-certificate"></i> ISO 9001</div>
-        <div class="oh-trust-item"><i class="fas fa-key"></i> 256-bit AES Encryption</div>
-        <div class="oh-trust-item"><i class="fas fa-user-shield"></i> Zero Trust Security</div>
-        <div class="oh-trust-item"><i class="fas fa-flag"></i> CCPA Compliant</div>
-        <div class="oh-trust-item"><i class="fas fa-server"></i> 99.9% Uptime SLA</div>
-        <div class="oh-trust-item"><i class="fas fa-clock"></i> 24/7 Monitoring</div>
-        <div class="oh-trust-item"><i class="fas fa-file-shield"></i> Data Protection</div>
+<!-- CONNECTED TECHNOLOGY ECOSYSTEM -->
+<section class="ow-section ow-connect-section" id="connected-ecosystem">
+  <div class="ow-container">
+    <div class="ow-section-heading ow-reveal">
+      <span class="ow-eyebrow">One connected technology ecosystem</span>
+      <h2>Everything Your Business Needs to Evolve.</h2>
+      <p>Modern businesses need more than individual digital tools. They need connected technologies that work together.</p>
+      <p>OnWebApp brings software development, artificial intelligence, business automation, and system integration into one unified ecosystem — helping organizations simplify complexity, optimize operations, and unlock new opportunities for growth.</p>
+      <p class="ow-connect-tagline"><strong>One vision. Connected technologies. Smarter businesses.</strong></p>
     </div>
-</div>
-
-<!-- WHO WE ARE -->
-<section class="oh-section" style="background:#fff">
-    <div class="wrap">
-        <div class="section-head reveal" data-period="700">
-            <h2>Technology that connects. Solutions that move businesses forward.</h2>
-            <p>OnWebApp brings together Web, ERP, APIs, AI, IoT, Data, and Automation to create connected digital systems built around real business needs.</p>
-            <p style="font-weight:700;color:#0F172A;margin-top:1rem;font-size:1.1rem">Connect. Integrate. Transform.</p>
-        </div>
-        <div class="reveal oh-stats-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:2rem;margin-top:2.5rem;padding:2.5rem 0;border-top:1px solid rgba(15,23,42,.06)">
-            <div style="text-align:center">
-                <div style="font-family:'Fraunces',Georgia,serif;font-size:2.5rem;font-weight:500;color:#D9A441;line-height:1">150+</div>
-                <div style="font-size:.85rem;color:#5B6478;margin-top:.5rem;font-weight:500">Projects Delivered</div>
-            </div>
-            <div style="text-align:center">
-                <div style="font-family:'Fraunces',Georgia,serif;font-size:2.5rem;font-weight:500;color:#4F46E5;line-height:1">98%</div>
-                <div style="font-size:.85rem;color:#5B6478;margin-top:.5rem;font-weight:500">Client Retention</div>
-            </div>
-            <div style="text-align:center">
-                <div style="font-family:'Fraunces',Georgia,serif;font-size:2.5rem;font-weight:500;color:#D9A441;line-height:1">12+</div>
-                <div style="font-size:.85rem;color:#5B6478;margin-top:.5rem;font-weight:500">Years Experience</div>
-            </div>
-            <div style="text-align:center">
-                <div style="font-family:'Fraunces',Georgia,serif;font-size:2.5rem;font-weight:500;color:#4F46E5;line-height:1">40+</div>
-                <div style="font-size:.85rem;color:#5B6478;margin-top:.5rem;font-weight:500">Team Members</div>
-            </div>
-        </div>
-    </div>
+  </div>
 </section>
 
-
-
-<!-- END TO END PROJECT PROCESS -->
-<section class="oh-section" style="background:#fff">
-    <div class="wrap">
-        <div style="text-align:center;max-width:640px;margin:0 auto 3.5rem">
-            <span style="display:inline-block;font-family:'Fraunces',Georgia,serif;font-style:italic;color:#4F46E5;font-size:1.05rem;font-weight:500;margin-bottom:12px">End to end project process</span>
-            <h2 style="font-family:'Fraunces',Georgia,serif;font-size:clamp(1.8rem,3.5vw,2.5rem);font-weight:500;color:#0F172A;line-height:1.15;letter-spacing:-.01em;margin-bottom:.75rem">We don't just build and leave.</h2>
-            <p style="color:#5B6478;font-size:1rem;max-width:52ch;margin:0 auto;line-height:1.75">Strategy, design, development, deployment, and ongoing support under one roof.</p>
-        </div>
-        <div class="oh-process-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;position:relative">
-            <div class="oh-process-line" style="position:absolute;top:44px;left:0;right:0;height:2px;background:linear-gradient(90deg,rgba(37,99,235,.2),rgba(79,70,229,.2),rgba(217,164,65,.2),rgba(124,58,237,.2));z-index:0;border-radius:1px"></div>
-            <div style="position:relative;z-index:1;text-align:center">
-                <div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,rgba(37,99,235,.12),rgba(37,99,235,.04));display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem;border:2px solid #fff;box-shadow:0 2px 12px rgba(37,99,235,.12)"><i class="fas fa-compass" style="color:#2563eb;font-size:1.1rem"></i></div>
-                <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#2563eb;margin-bottom:.5rem">Step 1</div>
-                <div style="font-weight:700;color:#0F172A;margin-bottom:.5rem;font-size:1.05rem">Strategy &amp; Consulting</div>
-                <p style="font-size:.88rem;color:#5B6478;margin:0;line-height:1.65">Roadmaps, audits, and technical guidance.</p>
-            </div>
-            <div style="position:relative;z-index:1;text-align:center">
-                <div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,rgba(79,70,229,.12),rgba(79,70,229,.04));display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem;border:2px solid #fff;box-shadow:0 2px 12px rgba(79,70,229,.12)"><i class="fas fa-palette" style="color:#4F46E5;font-size:1.1rem"></i></div>
-                <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#4F46E5;margin-bottom:.5rem">Step 2</div>
-                <div style="font-weight:700;color:#0F172A;margin-bottom:.5rem;font-size:1.05rem">UI/UX Design</div>
-                <p style="font-size:.88rem;color:#5B6478;margin:0;line-height:1.65">User research, wireframes, pixel-perfect UI.</p>
-            </div>
-            <div style="position:relative;z-index:1;text-align:center">
-                <div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,rgba(217,164,65,.12),rgba(217,164,65,.04));display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem;border:2px solid #fff;box-shadow:0 2px 12px rgba(217,164,65,.12)"><i class="fas fa-code" style="color:#D9A441;font-size:1.1rem"></i></div>
-                <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#D9A441;margin-bottom:.5rem">Step 3</div>
-                <div style="font-weight:700;color:#0F172A;margin-bottom:.5rem;font-size:1.05rem">Full-Stack Development</div>
-                <p style="font-size:.88rem;color:#5B6478;margin:0;line-height:1.65">Frontend, backend, APIs, databases managed.</p>
-            </div>
-            <div style="position:relative;z-index:1;text-align:center">
-                <div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,rgba(124,58,237,.12),rgba(124,58,237,.04));display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem;border:2px solid #fff;box-shadow:0 2px 12px rgba(124,58,237,.12)"><i class="fas fa-rocket" style="color:#7c3aed;font-size:1.1rem"></i></div>
-                <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#7c3aed;margin-bottom:.5rem">Step 4</div>
-                <div style="font-weight:700;color:#0F172A;margin-bottom:.5rem;font-size:1.05rem">Launch &amp; Support</div>
-                <p style="font-size:.88rem;color:#5B6478;margin:0;line-height:1.65">Deployment, monitoring, and continuous updates.</p>
-            </div>
-        </div>
+<!-- INTRO / POSITIONING -->
+<section class="ow-intro ow-section">
+  <div class="ow-container ow-intro-grid">
+    <div class="ow-intro-copy ow-reveal">
+      <span class="ow-eyebrow">A connected digital foundation</span>
+      <h2>Technology should work <em>together.</em></h2>
+      <p>OnWebApp brings web development, business software, APIs, data, AI, and automation into one connected ecosystem. Instead of adding another disconnected tool, we build systems around the way your business actually works.</p>
+      <a class="ow-text-link" href="{% url 'contact:contact' %}">Talk about your project <i class="fas fa-arrow-right"></i></a>
     </div>
+    <div class="ow-visual ow-reveal">
+      <img src="{% static 'img/section.jpeg' %}" alt="OnWebApp digital platform" loading="lazy">
+      <div class="ow-visual-caption"><span class="ow-caption-dot"></span><span>One connected digital ecosystem</span></div>
+    </div>
+  </div>
+  <div class="ow-container ow-proof-row">
+    <div><strong>Web</strong><span>Digital experiences</span></div>
+    <div><strong>Systems</strong><span>Business operations</span></div>
+    <div><strong>Data</strong><span>Connected information</span></div>
+    <div><strong>Automation</strong><span>Smarter workflows</span></div>
+  </div>
 </section>
 
-<!-- BUILT-IN STACK -->
-<section class="oh-section oh-stack">
-    <div class="wrap">
-        <div class="section-head reveal" data-period="700">
-            <span class="kicker">Beyond the ordinary approach</span>
-            <h2>Four pillars every OnWebApp site is born with.</h2>
-            <p>Four core pillars built-in for building web and application, aligned with Web 4.0  the autonomous web.</p>
-        </div>
-        <div class="builtin reveal">
-            <div class="tab-list" id="tabList" role="tablist" aria-label="Built-in stack">
-                <button type="button" class="tab-btn" id="tab-search" role="tab" aria-selected="true" aria-controls="panel-search" data-target="panel-search">Content</button>
-                <button type="button" class="tab-btn" id="tab-integration" role="tab" aria-selected="false" aria-controls="panel-integration" data-target="panel-integration">Integration</button>
-                <button type="button" class="tab-btn" id="tab-automation" role="tab" aria-selected="false" aria-controls="panel-automation" data-target="panel-automation">Automation</button>
-                <button type="button" class="tab-btn" id="tab-ai" role="tab" aria-selected="false" aria-controls="panel-ai" data-target="panel-ai">AI</button>
-            </div>
-            <div class="tab-panel active" id="panel-search" role="tabpanel" aria-labelledby="tab-search">
-                <div class="tab-photo"><img src="{% static 'img/se.png' %}" alt="Content"><span class="tab-photo-tint"></span></div>
-                <h3>Content</h3>
-                <p class="desc">Search that understands. Content that gets discovered.</p>
-                <p style="color:#5B6478;font-size:.92rem;line-height:1.7;margin-bottom:1.5rem">OnWebApp combines intelligent search with AI-ready content systems to help websites deliver better answers to users and improve how content is discovered across traditional search engines and generative AI platforms.</p>
-                <div class="tab-cols">
-                    <div class="tab-col">
-                        <h4>AI-Powered Search</h4>
-                        <ul>
-                            <li><strong>Instant Answers</strong> &#x2014; transform search into an experience that responds like a knowledgeable support agent</li>
-                            <li><strong>Conversational Search</strong> &#x2014; let users search naturally using complete questions and everyday language</li>
-                            <li><strong>Context-Aware Results</strong> &#x2014; go beyond keyword matching using page content, metadata, and user intent</li>
-                            <li><strong>Intelligent Product Discovery</strong> &#x2014; help users find products using natural descriptions and attributes</li>
-                        </ul>
-                    </div>
-                    <div class="tab-col">
-                        <h4>Content Built for Search and AI</h4>
-                        <ul>
-                            <li><strong>GEO-Optimized Content</strong> &#x2014; improve visibility across generative search and AI answer engines</li>
-                            <li><strong>AI-Ready Content Architecture</strong> &#x2014; organize content into clear entities, topics, and structured information</li>
-                            <li><strong>Automated Content Generation</strong> &#x2014; generate pages, FAQs, and descriptions at scale with consistent brand guidelines</li>
-                            <li><strong>Structured Data &amp; Schema</strong> &#x2014; help search engines understand pages, products, and organizations</li>
-                        </ul>
-                    </div>
-                </div>
-                <div style="margin-top:1.5rem;padding:1.25rem 1.5rem;border-radius:12px;background:#F4F6FB;border:1px solid rgba(15,23,42,.04)">
-                    <div style="font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#A5760D;margin-bottom:.5rem">From Search to Answer</div>
-                    <p style="font-size:.88rem;color:#5B6478;margin:0;line-height:1.65"><strong style="color:#0F172A">Understand &#x2192; Retrieve &#x2192; Generate &#x2192; Optimize</strong> &#x2014; connects intelligent search and content generation into one workflow, helping businesses create digital experiences that are easier for people &#x2014; and AI systems &#x2014; to understand.</p>
-                </div>
-            </div>
-            <div class="tab-panel" id="panel-integration" role="tabpanel" aria-labelledby="tab-integration">
-                <div class="tab-photo"><img src="{% static 'img/back.jpeg' %}" alt="Integration"><span class="tab-photo-tint"></span></div>
-                <h3>Integration</h3>
-                <p class="desc">Connect every system. Orchestrate every operation.</p>
-                <p style="color:#5B6478;font-size:.92rem;line-height:1.7;margin-bottom:1.5rem">Bring your business applications, APIs, data sources, IoT devices, and external platforms together through a connected integration layer. OnWebApp helps businesses move data between systems, automate processes, and maintain a consistent source of truth across their operations.</p>
-                <div class="tab-cols">
-                    <div class="tab-col">
-                        <h4>Plug &amp; Play Integration</h4>
-                        <ul>
-                            <li><strong>50+ Connectors</strong> &#x2014; connect Shopify, Stripe, Salesforce, and other services without rebuilding infrastructure</li>
-                            <li><strong>API-First Architecture</strong> &#x2014; build custom integrations with REST APIs, webhooks, and secure data exchange</li>
-                            <li><strong>Flexible Integration</strong> &#x2014; connect cloud apps, internal systems, databases, and business tools</li>
-                        </ul>
-                    </div>
-                    <div class="tab-col">
-                        <h4>Unified Business Operations</h4>
-                        <ul>
-                            <li><strong>ERP &amp; CRM Synchronization</strong> &#x2014; keep customer, product, inventory, and financial data synchronized</li>
-                            <li><strong>Data Integration</strong> &#x2014; move data between applications while reducing duplicates and manual entry</li>
-                            <li><strong>IoT &amp; Device Integration</strong> &#x2014; connect sensors, kiosks, and equipment to business applications</li>
-                            <li><strong>B2B Integration</strong> &#x2014; connect suppliers, partners, and marketplaces through structured APIs</li>
-                        </ul>
-                    </div>
-                </div>
-                <div style="margin-top:1.5rem;padding:1.25rem 1.5rem;border-radius:12px;background:#F4F6FB;border:1px solid rgba(15,23,42,.04)">
-                    <div style="font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#A5760D;margin-bottom:.5rem">Integration That Works With Your Stack</div>
-                    <p style="font-size:.88rem;color:#5B6478;margin:0;line-height:1.65"><strong style="color:#0F172A">Connect &#x2192; Synchronize &#x2192; Automate &#x2192; Monitor</strong> &#x2014; whether you are connecting an ERP, synchronizing e-commerce data, integrating an API, or bringing IoT devices into your workflow, OnWebApp provides the integration layer that keeps systems connected.</p>
-                </div>
-                <a href="{% url 'integration:integration_homepage' %}" style="display:inline-flex;align-items:center;gap:.45rem;margin-top:20px;font-size:.88rem;font-weight:700;color:#A5760D;text-decoration:none">Explore Integration <i class="fas fa-arrow-right"></i></a>
-            </div>
-            <div class="tab-panel" id="panel-automation" role="tabpanel" aria-labelledby="tab-automation">
-                <div class="tab-photo"><img src="{% static 'img/auto.png' %}" alt="Automation"><span class="tab-photo-tint"></span></div>
-                <h3>Automation</h3>
-                <p class="desc">Turn processes into systems that run themselves.</p>
-                <p style="color:#5B6478;font-size:.92rem;line-height:1.7;margin-bottom:1.5rem">Automate repetitive work, coordinate complex business processes, and connect actions across websites, applications, enterprise systems, and connected devices. OnWebApp turns business rules into workflows that execute consistently with less manual intervention.</p>
-                <div class="tab-cols">
-                    <div class="tab-col">
-                        <h4>Website &amp; Business Automation</h4>
-                        <ul>
-                            <li><strong>Workflow Automation</strong> &#x2014; create workflows that respond to events, conditions, and business rules automatically</li>
-                            <li><strong>Customer Journeys</strong> &#x2014; build automated journeys connecting interactions, data, and actions across the lifecycle</li>
-                            <li><strong>Scheduled Operations</strong> &#x2014; run recurring tasks automatically based on schedules or predefined conditions</li>
-                            <li><strong>Intelligent Actions</strong> &#x2014; combine rules, APIs, data, and AI-powered decisions that adapt to business situations</li>
-                        </ul>
-                    </div>
-                    <div class="tab-col">
-                        <h4>Enterprise Automation</h4>
-                        <ul>
-                            <li><strong>Cross-System Workflows</strong> &#x2014; orchestrate processes across websites, CRM, ERP, APIs, and databases</li>
-                            <li><strong>RPA &amp; Browser Automation</strong> &#x2014; automate repetitive browser and computer-based tasks</li>
-                            <li><strong>Robots &amp; Kiosks</strong> &#x2014; bridge digital workflows with physical environments through connected devices</li>
-                            <li><strong>Industrial Automation</strong> &#x2014; connect operational data and automation across industrial environments</li>
-                        </ul>
-                    </div>
-                </div>
-                <div style="margin-top:1.5rem;padding:1.25rem 1.5rem;border-radius:12px;background:#F4F6FB;border:1px solid rgba(15,23,42,.04)">
-                    <div style="font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#A5760D;margin-bottom:.5rem">From Trigger to Action</div>
-                    <p style="font-size:.88rem;color:#5B6478;margin:0;line-height:1.65"><strong style="color:#0F172A">Detect &#x2192; Decide &#x2192; Execute &#x2192; Monitor</strong> &#x2014; a workflow can start from a user action, API request, scheduled event, system change, or sensor signal &#x2014; then execute actions across connected systems.</p>
-                </div>
-            </div>
-            <div class="tab-panel" id="panel-ai" role="tabpanel" aria-labelledby="tab-ai">
-                <div class="tab-photo"><img src="{% static 'img/ma.jpg' %}" alt="AI"><span class="tab-photo-tint"></span></div>
-                <h3>AI</h3>
-                <p class="desc">Intelligence that understands, predicts, and acts.</p>
-                <p style="color:#5B6478;font-size:.92rem;line-height:1.7;margin-bottom:1.5rem">AI is built into OnWebApp to help businesses understand data, anticipate patterns, generate useful content, and turn insights into automated actions. From customer behavior to operational workflows, AI works alongside your existing systems rather than sitting apart from them.</p>
-                <div class="tab-cols">
-                    <div class="tab-col">
-                        <h4>Predictive Intelligence</h4>
-                        <ul>
-                            <li><strong>Behavior Prediction</strong> &#x2014; analyze behavioral patterns to identify potential customer needs and opportunities</li>
-                            <li><strong>Intelligent Segmentation</strong> &#x2014; group customers, products, or data based on behavior and predicted intent</li>
-                            <li><strong>Anomaly Detection</strong> &#x2014; identify unusual activity, unexpected changes, and patterns requiring attention</li>
-                            <li><strong>Predictive Insights</strong> &#x2014; turn historical and real-time data into insights that identify trends earlier</li>
-                        </ul>
-                    </div>
-                    <div class="tab-col">
-                        <h4>Generative AI</h4>
-                        <ul>
-                            <li><strong>AI-Powered Workflows</strong> &#x2014; use AI to interpret information, make decisions, and support business processes</li>
-                            <li><strong>Content Generation</strong> &#x2014; generate pages, descriptions, summaries, FAQs, and reports at scale</li>
-                            <li><strong>AI Recommendations</strong> &#x2014; transform data into actionable recommendations for content and operations</li>
-                            <li><strong>AI-Generated Reports</strong> &#x2014; turn large amounts of data into structured summaries and insights</li>
-                        </ul>
-                    </div>
-                </div>
-                <div style="margin-top:1.5rem;padding:1.25rem 1.5rem;border-radius:12px;background:#F4F6FB;border:1px solid rgba(15,23,42,.04)">
-                    <div style="font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#A5760D;margin-bottom:.5rem">From Intelligence to Action</div>
-                    <p style="font-size:.88rem;color:#5B6478;margin:0;line-height:1.65"><strong style="color:#0F172A">Understand &#x2192; Predict &#x2192; Generate &#x2192; Automate</strong> &#x2014; OnWebApp connects AI with your websites, business systems, data, and workflows so intelligence can move beyond analysis and become part of everyday operations.</p>
-                </div>
-            </div>
-        </div>
+<!-- HOW WE WORK -->
+<section class="ow-process-section">
+  <div class="ow-container">
+    <div class="ow-section-heading ow-reveal">
+      <span class="ow-eyebrow">From idea to impact</span>
+      <h2>One partner. From first question to long-term growth.</h2>
+      <p>We combine strategy, design, engineering, and continuous improvement in a clear process.</p>
     </div>
+    <div class="ow-process-list">
+      <article class="ow-process-item ow-reveal"><span>01</span><div><h3>Understand</h3><p>We learn your goals, map the current process, and identify what needs to change.</p></div><i class="fas fa-compass"></i></article>
+      <article class="ow-process-item ow-reveal"><span>02</span><div><h3>Design</h3><p>We shape the experience and architecture around your users, workflows, and systems.</p></div><i class="fas fa-pen-ruler"></i></article>
+      <article class="ow-process-item ow-reveal"><span>03</span><div><h3>Build & connect</h3><p>We develop the solution and connect the tools, data, and services it depends on.</p></div><i class="fas fa-code-branch"></i></article>
+      <article class="ow-process-item ow-reveal"><span>04</span><div><h3>Improve</h3><p>We launch, monitor, and refine the system as your business evolves.</p></div><i class="fas fa-chart-line"></i></article>
+    </div>
+  </div>
 </section>
 
-
-<!-- SEO -->
-<section class="oh-section" style="background:#F4F6FB">
-    <div class="wrap">
-        <div class="oh-seo-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center">
-            <div>
-                <span style="display:inline-block;font-family:'Fraunces',Georgia,serif;font-style:italic;color:#D9A441;font-size:1.05rem;font-weight:500;margin-bottom:12px">Built-in SEO</span>
-                <h2 style="font-family:'Fraunces',Georgia,serif;font-size:clamp(1.8rem,3.5vw,2.5rem);font-weight:500;color:#0F172A;line-height:1.15;letter-spacing:-.01em;margin-bottom:1.25rem">Rank higher from day one. Not after.</h2>
-                <p style="color:#5B6478;font-size:1.05rem;line-height:1.75;max-width:48ch;margin-bottom:1.5rem">Every OnWebApp site ships with SEO baked in. Clean code, structured data, fast load times, and intelligent content optimization built into the platform.</p>
-                <div class="oh-seo-pills" style="display:flex;flex-wrap:wrap;gap:.75rem;margin-bottom:2rem">
-                    <a href="{% url 'seo_analyzer:seo_home_marketing' %}" style="display:inline-flex;align-items:center;gap:.45rem;padding:.55rem 1.1rem;border-radius:50px;background:#fff;border:1px solid rgba(15,23,42,.08);color:#0F172A;font-size:.82rem;font-weight:600;text-decoration:none;transition:all .3s" onmouseover="this.style.borderColor='rgba(37,99,235,.3)';this.style.color='#2563eb'" onmouseout="this.style.borderColor='rgba(15,23,42,.08)';this.style.color='#0F172A'"><i class="fas fa-home" style="font-size:.7rem;color:#2563eb"></i> SEO Home</a>
-                    <a href="{% url 'seo_analyzer:seo_keyword_marketing' %}" style="display:inline-flex;align-items:center;gap:.45rem;padding:.55rem 1.1rem;border-radius:50px;background:#fff;border:1px solid rgba(15,23,42,.08);color:#0F172A;font-size:.82rem;font-weight:600;text-decoration:none;transition:all .3s" onmouseover="this.style.borderColor='rgba(37,99,235,.3)';this.style.color='#2563eb'" onmouseout="this.style.borderColor='rgba(15,23,42,.08)';this.style.color='#0F172A'"><i class="fas fa-key" style="font-size:.7rem;color:#2563eb"></i> Keywords</a>
-                    <a href="{% url 'seo_analyzer:seo_content_marketing' %}" style="display:inline-flex;align-items:center;gap:.45rem;padding:.55rem 1.1rem;border-radius:50px;background:#fff;border:1px solid rgba(15,23,42,.08);color:#0F172A;font-size:.82rem;font-weight:600;text-decoration:none;transition:all .3s" onmouseover="this.style.borderColor='rgba(37,99,235,.3)';this.style.color='#2563eb'" onmouseout="this.style.borderColor='rgba(15,23,42,.08)';this.style.color='#0F172A'"><i class="fas fa-file-alt" style="font-size:.7rem;color:#2563eb"></i> Content</a>
-                    <a href="{% url 'seo_analyzer:seo_url_marketing' %}" style="display:inline-flex;align-items:center;gap:.45rem;padding:.55rem 1.1rem;border-radius:50px;background:#fff;border:1px solid rgba(15,23,42,.08);color:#0F172A;font-size:.82rem;font-weight:600;text-decoration:none;transition:all .3s" onmouseover="this.style.borderColor='rgba(37,99,235,.3)';this.style.color='#2563eb'" onmouseout="this.style.borderColor='rgba(15,23,42,.08)';this.style.color='#0F172A'"><i class="fas fa-link" style="font-size:.7rem;color:#2563eb"></i> URL Analysis</a>
-                    <a href="{% url 'seo_analyzer:seo_links_marketing' %}" style="display:inline-flex;align-items:center;gap:.45rem;padding:.55rem 1.1rem;border-radius:50px;background:#fff;border:1px solid rgba(15,23,42,.08);color:#0F172A;font-size:.82rem;font-weight:600;text-decoration:none;transition:all .3s" onmouseover="this.style.borderColor='rgba(37,99,235,.3)';this.style.color='#2563eb'" onmouseout="this.style.borderColor='rgba(15,23,42,.08)';this.style.color='#0F172A'"><i class="fas fa-project-diagram" style="font-size:.7rem;color:#2563eb"></i> Backlinks</a>
-                </div>
-                <a href="{% url 'seo_analyzer:seo_home_marketing' %}" style="display:inline-flex;align-items:center;gap:.55rem;padding:.85rem 2rem;border-radius:50px;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;font-weight:700;font-size:.9rem;text-decoration:none;transition:all .35s;box-shadow:0 6px 28px rgba(37,99,235,.3)" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 10px 36px rgba(37,99,235,.4)'" onmouseout="this.style.transform='';this.style.boxShadow='0 6px 28px rgba(37,99,235,.3)'">Explore SEO Tools <i class="fas fa-arrow-right" style="font-size:.8rem"></i></a>
-            </div>
-            <div class="oh-seo-cards" style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
-                <div style="background:#fff;border-radius:14px;padding:1.5rem;border:1px solid rgba(15,23,42,.06);box-shadow:0 2px 12px rgba(15,23,42,.04)">
-                    <div style="width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,rgba(37,99,235,.1),rgba(37,99,235,.05));display:flex;align-items:center;justify-content:center;margin-bottom:.85rem"><i class="fas fa-search" style="color:#2563eb;font-size:1rem"></i></div>
-                    <div style="font-weight:700;color:#0F172A;margin-bottom:.3rem;font-size:.95rem">Keyword Research</div>
-                    <p style="font-size:.82rem;color:#5B6478;margin:0;line-height:1.55">Find high-impact keywords your audience is searching for.</p>
-                </div>
-                <div style="background:#fff;border-radius:14px;padding:1.5rem;border:1px solid rgba(15,23,42,.06);box-shadow:0 2px 12px rgba(15,23,42,.04)">
-                    <div style="width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,rgba(79,70,229,.1),rgba(79,70,229,.05));display:flex;align-items:center;justify-content:center;margin-bottom:.85rem"><i class="fas fa-file-alt" style="color:#4F46E5;font-size:1rem"></i></div>
-                    <div style="font-weight:700;color:#0F172A;margin-bottom:.3rem;font-size:.95rem">Content Analysis</div>
-                    <p style="font-size:.82rem;color:#5B6478;margin:0;line-height:1.55">Optimize your pages for search intent and readability.</p>
-                </div>
-                <div style="background:#fff;border-radius:14px;padding:1.5rem;border:1px solid rgba(15,23,42,.06);box-shadow:0 2px 12px rgba(15,23,42,.04)">
-                    <div style="width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,rgba(217,164,65,.1),rgba(217,164,65,.05));display:flex;align-items:center;justify-content:center;margin-bottom:.85rem"><i class="fas fa-gauge-high" style="color:#D9A441;font-size:1rem"></i></div>
-                    <div style="font-weight:700;color:#0F172A;margin-bottom:.3rem;font-size:.95rem">Performance</div>
-                    <p style="font-size:.82rem;color:#5B6478;margin:0;line-height:1.55">Core Web Vitals and speed scores baked in.</p>
-                </div>
-                <div style="background:#fff;border-radius:14px;padding:1.5rem;border:1px solid rgba(15,23,42,.06);box-shadow:0 2px 12px rgba(15,23,42,.04)">
-                    <div style="width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,rgba(124,58,237,.1),rgba(124,58,237,.05));display:flex;align-items:center;justify-content:center;margin-bottom:.85rem"><i class="fas fa-project-diagram" style="color:#7c3aed;font-size:1rem"></i></div>
-                    <div style="font-weight:700;color:#0F172A;margin-bottom:.3rem;font-size:.95rem">Backlink Monitoring</div>
-                    <p style="font-size:.82rem;color:#5B6478;margin:0;line-height:1.55">Track your link profile and domain authority.</p>
-                </div>
-            </div>
-        </div>
+<!-- CAPABILITIES -->
+<section class="ow-capabilities ow-section">
+  <div class="ow-container">
+    <div class="ow-section-heading ow-reveal">
+      <span class="ow-eyebrow">What we bring together</span>
+      <h2>Everything your digital operation needs to move forward.</h2>
+      <p>Choose the capabilities you need today. Build on a foundation that can grow with you tomorrow.</p>
     </div>
-</section>
-<!-- WHERE WE SHINE -->
-<section class="oh-section" id="shine">
-    <div class="container">
-        <div style="text-align:center;margin-bottom:3rem">
-            <span class="oh-section-label oh-reveal" style="font-family:'Fraunces',Georgia,serif;font-style:italic;color:#A5760D;font-size:1.1rem;font-weight:500;text-transform:none;letter-spacing:0">Where We Shine</span>
-            <h2 class="oh-section-title oh-reveal oh-reveal-delay-1" style="font-size:clamp(1.5rem,2.5vw,2rem);font-family:'Fraunces',Georgia,serif;font-weight:500">Three Core Capabilities<br>Built Into Every Project.</h2>
-            <p class="oh-section-sub oh-reveal oh-reveal-delay-2" style="margin:0 auto;max-width:640px;color:#5B6478">Website monitoring, dashboard design, project tracking system and API development - integrated into every project from the start, not added as an afterthought.</p>
-        </div>
-        <div class="oh-shine" id="shineBlock">
-            <div class="oh-sh-tabs" id="shineTabList" role="tablist" aria-label="Where we shine">
-                <button type="button" class="oh-sh-tab" id="shineTab-mon" role="tab" aria-selected="true" aria-controls="shPanel-mon" data-target="shPanel-mon"><i class="fas fa-tower-broadcast"></i> Monitoring</button>
-                <button type="button" class="oh-sh-tab" id="shineTab-dash" role="tab" aria-selected="false" aria-controls="shPanel-dash" data-target="shPanel-dash"><i class="fas fa-table-columns"></i> Dashboards</button>
-                <button type="button" class="oh-sh-tab" id="shineTab-api" role="tab" aria-selected="false" aria-controls="shPanel-api" data-target="shPanel-api"><i class="fas fa-code"></i> API</button>
-            </div>
-            <div class="oh-sh-panels">
-                <div class="oh-sh-panel active" id="shPanel-mon" role="tabpanel" aria-labelledby="shineTab-mon">
-                    <div class="oh-sh-grid">
-                        <div class="oh-sh-photo">
-                            <div class="oh-sh-photo-inner">
-                                <div class="oh-sh-photo-icon" style="color:#4F46E5"><i class="fas fa-tower-broadcast"></i></div>
-                                <div class="oh-sh-photo-stat">99.97%</div>
-                                <div class="oh-sh-photo-label">Uptime SLA</div>
-                                <div class="oh-sh-photo-bar"><div class="oh-sh-photo-bar-fill" style="width:99.97%"></div></div>
-                                <div class="oh-sh-photo-row">
-                                    <div class="oh-sh-photo-mini"><strong>12ms</strong><span>Avg Response</span></div>
-                                    <div class="oh-sh-photo-mini"><strong>24/7</strong><span>Live Alerts</span></div>
-                                    <div class="oh-sh-photo-mini"><strong>&lt;30s</strong><span>Detect</span></div>
-                                </div>
-                            </div>
-                            <span class="oh-sh-photo-tint"></span>
-                        </div>
-                        <div class="oh-sh-body">
-                            <span class="oh-sh-kicker">Oversight  Platform</span>
-                            <h3>Website Monitoring Platform</h3>
-                            <p>A dedicated monitoring platform that keeps watch over your uptime, performance, and health  24/7.</p>
-                            <ul>
-                                <li><strong>Uptime, performance &amp; health checks</strong>  every page, every endpoint, every minute</li>
-                                <li><strong>Instant alerts before users notice</strong>  Slack, email, or SMS in under 30 seconds</li>
-                                <li><strong>SLA-backed reliability</strong>  99.97% uptime guaranteed or credits back</li>
-                            </ul>
-                            <a href="{% url 'contact:contact' %}" class="oh-sh-cta">Explore the monitor <i class="fas fa-arrow-right"></i></a>
-                        </div>
-                    </div>
-                </div>
-                <div class="oh-sh-panel" id="shPanel-dash" role="tabpanel" aria-labelledby="shineTab-dash">
-                    <div class="oh-sh-grid">
-                        <div class="oh-sh-photo">
-                            <div class="oh-sh-photo-inner">
-                                <div class="oh-sh-photo-icon" style="color:#D9A441"><i class="fas fa-table-columns"></i></div>
-                                <div class="oh-sh-photo-row">
-                                    <div class="oh-sh-photo-mini"><strong>84%</strong><span>Conversion</span></div>
-                                    <div class="oh-sh-photo-mini"><strong>2.1x</strong><span>Engagement</span></div>
-                                    <div class="oh-sh-photo-mini"><strong>340K</strong><span>Visitors</span></div>
-                                </div>
-                                <div class="oh-sh-photo-bar"><div class="oh-sh-photo-bar-fill" style="width:84%"></div></div>
-                                <div class="oh-sh-photo-row">
-                                    <div class="oh-sh-photo-mini"><strong>↓12%</strong><span>Bounce Rate</span></div>
-                                    <div class="oh-sh-photo-mini"><strong>↑28%</strong><span>Retention</span></div>
-                                </div>
-                            </div>
-                            <span class="oh-sh-photo-tint"></span>
-                        </div>
-                        <div class="oh-sh-body">
-                            <span class="oh-sh-kicker">Design  Interface</span>
-                            <h3>Dashboard Design</h3>
-                            <p>Data-rich, intuitive dashboards that turn complex metrics into clear, actionable insight.</p>
-                            <ul>
-                                <li><strong>Conversion-focused interface design</strong>  every pixel serves a business goal</li>
-                                <li><strong>Clear, glanceable data visualisation</strong>  patterns spotted in seconds, not minutes</li>
-                                <li><strong>Designed to be understood in seconds</strong>  zero training required</li>
-                            </ul>
-                            <a href="{% url 'contact:contact' %}" class="oh-sh-cta">See our dashboards <i class="fas fa-arrow-right"></i></a>
-                        </div>
-                    </div>
-                </div>
-                <div class="oh-sh-panel" id="shPanel-api" role="tabpanel" aria-labelledby="shineTab-api">
-                    <div class="oh-sh-grid">
-                        <div class="oh-sh-photo">
-                            <div class="oh-sh-photo-inner" style="padding:0;align-items:stretch">
-                                <div class="oh-sh-photo-code"><span class="hl-c">// POST /api/v2/webhooks</span>
-<span class="hl-k">curl</span> -X POST <span class="hl-s">/api/v2/webhooks</span> \
-  -H <span class="hl-s">"Authorization: Bearer key_abc123"</span> \
-  -d <span class="hl-s">'{
-    "event": "order.created",
-    "url": "https://your.app/hook",
-    "secret": "whsec_..."
-  }'</span>
-
-<span class="hl-c">// Response 201 Created</span>
-{
-  <span class="hl-s">"id"</span>: <span class="hl-s">"whk_9f8e7d6c"</span>,
-  <span class="hl-s">"status"</span>: <span class="hl-s">"active"</span>,
-  <span class="hl-s">"created_at"</span>: <span class="hl-s">"2026-09-18T12:00:00Z"</span>
-}</div>
-                            </div>
-                            <span class="oh-sh-photo-tint"></span>
-                        </div>
-                        <div class="oh-sh-body">
-                            <span class="oh-sh-kicker">Engineering  API</span>
-                            <h3>API Design</h3>
-                            <p>Well-documented, secure, and scalable APIs designed for developers and the systems you integrate with.</p>
-                            <ul>
-                                <li><strong>Secure, versioned &amp; documented endpoints</strong>  OAuth 2.0, rate limits, and OpenAPI specs</li>
-                                <li><strong>Built to scale with your users</strong>  from 100 to 100M requests</li>
-                                <li><strong>Developer-friendly &amp; easy to integrate</strong>  SDKs, webhooks, and sandbox environments</li>
-                            </ul>
-                            <a href="{% url 'contact:contact' %}" class="oh-sh-cta">Explore the API <i class="fas fa-arrow-right"></i></a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+    <div class="ow-capability-feature ow-reveal">
+      <div class="ow-capability-image"><img src="{% static 'img/auto.png' %}" alt="Connected business automation" loading="lazy"></div>
+      <div class="ow-capability-content"><span class="ow-index">01 / CONNECTED SYSTEMS</span><h3>Make your tools work as one.</h3><p>Connect applications, APIs, business platforms, and data sources so information can move reliably across your organization.</p><a href="{% url 'integration:integration_homepage' %}" class="ow-text-link">Explore integration <i class="fas fa-arrow-right"></i></a></div>
     </div>
+    <div class="ow-capability-rows">
+      <article class="ow-capability-row ow-reveal"><span class="ow-index">02</span><div><h3>Web & application development</h3><p>Fast, accessible websites and scalable applications built around your business logic.</p></div><a href="{% url 'home:web_development' %}" aria-label="Explore web development"><i class="fas fa-arrow-up-right-from-square"></i></a></article>
+      <article class="ow-capability-row ow-reveal"><span class="ow-index">03</span><div><h3>Business systems & ERP</h3><p>Bring operational data, reporting, and core business processes into a clearer system.</p></div><a href="{% url 'services:erp_integration' %}" aria-label="Explore ERP"><i class="fas fa-arrow-up-right-from-square"></i></a></article>
+      <article class="ow-capability-row ow-reveal"><span class="ow-index">04</span><div><h3>AI & intelligent content</h3><p>Make information easier to discover, understand, and use across digital experiences.</p></div><a href="{% url 'seo_analyzer:seo_home_marketing' %}" aria-label="Explore SEO tools"><i class="fas fa-arrow-up-right-from-square"></i></a></article>
+      <article class="ow-capability-row ow-reveal"><span class="ow-index">05</span><div><h3>Workflow automation</h3><p>Reduce repetitive work by connecting processes and orchestrating tasks across systems.</p></div><a href="{% url 'platform_monitoring:automation' %}" aria-label="Explore automation"><i class="fas fa-arrow-up-right-from-square"></i></a></article>
+      <article class="ow-capability-row ow-reveal"><span class="ow-index">06</span><div><h3>Brand & digital experience</h3><p>Create a consistent identity and intuitive experience across your digital presence.</p></div><a href="{% url 'branding:landing' %}" aria-label="Explore branding"><i class="fas fa-arrow-up-right-from-square"></i></a></article>
+    </div>
+  </div>
 </section>
 
-<div class="oh-section-divider"></div>
-
-<!-- SERVICES -->
-<section class="oh-section" style="background:#fff;padding:0">
-    <div class="oh-svc-wrap" id="svcWrap">
-        <div class="oh-svc-pin" id="svcPin">
-            <div style="text-align:center;padding:0 0 20px">
-                <div class="oh-section-label" style="color:#A5760D">Our Services</div>
-                <h2 class="oh-section-title">End-to-End Web & Mobile App Development</h2>
-                <p class="oh-section-sub" style="margin:0 auto">From strategy to execution, we deliver complete digital transformation.</p>
-            </div>
-            <div class="oh-svc-progress"><span class="oh-svc-counter"><strong id="svcNum">01</strong> / 04</span><div class="oh-svc-progress-line"><div class="oh-svc-progress-fill" id="svcFill" style="height:0%"></div></div></div>
-            <div class="oh-svc-slide active" data-svc="0">
-                <div class="oh-svc-body">
-                    <span class="oh-svc-num">01</span>
-                    <h3>Web Development</h3>
-                    <p>Scalable solutions built with React, Django, Node.js, and modern stacks. From MVPs to enterprise platforms, engineered to perform.</p>
-                    <ul style="list-style:none;padding:0;margin:0 0 20px">
-                        <li style="padding:6px 0;border-top:1px solid rgba(15,23,42,.08);color:#5B6478;font-size:.92rem"><strong style="color:#0F172A">Custom architecture</strong> - built around your business logic, not generic templates</li>
-                        <li style="padding:6px 0;border-top:1px solid rgba(15,23,42,.08);color:#5B6478;font-size:.92rem"><strong style="color:#0F172A">API-first development</strong> - headless backends that power web, mobile, and IoT</li>
-                        <li style="padding:6px 0;border-top:1px solid rgba(15,23,42,.08);color:#5B6478;font-size:.92rem"><strong style="color:#0F172A">Performance by default</strong> - Core Web Vitals optimised from day one</li>
-                    </ul>
-                    <a href="{% url 'home:web_development' %}" class="oh-svc-cta">Explore Web Development <i class="fas fa-arrow-right"></i></a>
-                </div>
-            </div>
-            <div class="oh-svc-slide" data-svc="1">
-                <div class="oh-svc-body">
-                    <span class="oh-svc-num">02</span>
-                    <h3>ERP</h3>
-                    <p>Enterprise resource planning integrated into your web platform. ERPNext, SAP, and Odoo - one source of truth for every operation.</p>
-                    <ul style="list-style:none;padding:0;margin:0 0 20px">
-                        <li style="padding:6px 0;border-top:1px solid rgba(15,23,42,.08);color:#5B6478;font-size:.92rem"><strong style="color:#0F172A">Real-time sync</strong> - inventory, orders, and finance updated instantly</li>
-                        <li style="padding:6px 0;border-top:1px solid rgba(15,23,42,.08);color:#5B6478;font-size:.92rem"><strong style="color:#0F172A">Custom dashboards</strong> - KPIs and reporting tailored to your workflow</li>
-                        <li style="padding:6px 0;border-top:1px solid rgba(15,23,42,.08);color:#5B6478;font-size:.92rem"><strong style="color:#0F172A">Multi-system integration</strong> - ERPNext, SAP, Odoo connected to your platform</li>
-                    </ul>
-                    <a href="{% url 'services:erp_integration' %}" class="oh-svc-cta">Explore ERP <i class="fas fa-arrow-right"></i></a>
-                </div>
-            </div>
-            <div class="oh-svc-slide" data-svc="2">
-                <div class="oh-svc-body">
-                    <span class="oh-svc-num">03</span>
-                    <h3>Branding</h3>
-                    <p>Strategic brand identity that connects. From logo systems to full brand guidelines, built to resonate and endure.</p>
-                    <ul style="list-style:none;padding:0;margin:0 0 20px">
-                        <li style="padding:6px 0;border-top:1px solid rgba(15,23,42,.08);color:#5B6478;font-size:.92rem"><strong style="color:#0F172A">Visual identity systems</strong> - logos, typography, colour palettes, and motion</li>
-                        <li style="padding:6px 0;border-top:1px solid rgba(15,23,42,.08);color:#5B6478;font-size:.92rem"><strong style="color:#0F172A">Brand guidelines</strong> - scalable design systems your team can ship with</li>
-                        <li style="padding:6px 0;border-top:1px solid rgba(15,23,42,.08);color:#5B6478;font-size:.92rem"><strong style="color:#0F172A">Concept presentations</strong> - side-by-side comparisons with feedback tools</li>
-                    </ul>
-                    <a href="{% url 'branding:landing' %}" class="oh-svc-cta">Explore Branding <i class="fas fa-arrow-right"></i></a>
-                </div>
-            </div>
-            <div class="oh-svc-slide" data-svc="3">
-                <div class="oh-svc-body">
-                    <span class="oh-svc-num">04</span>
-                    <h3>Automation</h3>
-                    <p>Recipes that run your website and enterprise on autopilot - from the simplest task to complex cross-system workflows.</p>
-                    <ul style="list-style:none;padding:0;margin:0 0 20px">
-                        <li style="padding:6px 0;border-top:1px solid rgba(15,23,42,.08);color:#5B6478;font-size:.92rem"><strong style="color:#0F172A">Workflow automation</strong> - business rules that trigger actions without manual input</li>
-                        <li style="padding:6px 0;border-top:1px solid rgba(15,23,42,.08);color:#5B6478;font-size:.92rem"><strong style="color:#0F172A">RPA integration</strong> - robots and kiosks connected to your digital platform</li>
-                        <li style="padding:6px 0;border-top:1px solid rgba(15,23,42,.08);color:#5B6478;font-size:.92rem"><strong style="color:#0F172A">Smart scheduling</strong> - task orchestration across teams and systems</li>
-                    </ul>
-                    <a href="{% url 'platform_monitoring:automation' %}" class="oh-svc-cta">Explore Automation <i class="fas fa-arrow-right"></i></a>
-                </div>
-            </div>
-            <div class="oh-svc-nav" id="svcNav">
-                <button type="button" class="oh-svc-dot active" data-goto="0" aria-label="Web Development"></button>
-                <button type="button" class="oh-svc-dot" data-goto="1" aria-label="ERP"></button>
-                <button type="button" class="oh-svc-dot" data-goto="2" aria-label="Branding"></button>
-                <button type="button" class="oh-svc-dot" data-goto="3" aria-label="Automation"></button>
-            </div>
-        </div>
+<!-- CONNECTED BUSINESS ECOSYSTEM -->
+<section class="ow-ecosystem-section">
+  <div class="ow-container">
+    <div class="ow-ecosystem-heading oh-reveal">
+      <span class="ow-eyebrow">A system, not another silo</span>
+      <h2>Your digital tools should share context, not create more work.</h2>
+      <p>OnWebApp helps bring the customer experience, internal operations, and business data into a more connected environment. Start with one challenge, then extend the foundation as your needs grow.</p>
     </div>
+    <div class="ow-ecosystem-layout">
+      <div class="ow-ecosystem-photo oh-reveal">
+        <img src="https://images.unsplash.com/photo-1551434678-e076c223a692?auto=format&fit=crop&w=1400&q=88" alt="A team collaborating around digital product work" loading="lazy">
+        <div class="ow-photo-note"><span>01</span><div><strong>One connected view</strong><small>People, processes, and technology</small></div></div>
+      </div>
+      <div class="ow-ecosystem-points">
+        <article class="ow-ecosystem-point oh-reveal"><span class="ow-point-icon"><i class="fas fa-globe"></i></span><div><h3>Your digital presence</h3><p>Give customers a clear, useful way to discover your business, understand your services, and take the next step.</p></div></article>
+        <article class="ow-ecosystem-point oh-reveal"><span class="ow-point-icon"><i class="fas fa-diagram-project"></i></span><div><h3>Your connected operations</h3><p>Connect the applications and services your team already relies on, reducing disconnected steps and repeated data entry.</p></div></article>
+        <article class="ow-ecosystem-point oh-reveal"><span class="ow-point-icon"><i class="fas fa-chart-simple"></i></span><div><h3>Your business intelligence</h3><p>Make information easier to access and use, so teams can understand activity and make more informed decisions.</p></div></article>
+        <article class="ow-ecosystem-point oh-reveal"><span class="ow-point-icon"><i class="fas fa-arrows-rotate"></i></span><div><h3>Your evolving foundation</h3><p>Build in stages, keeping room for new workflows, integrations, services, and business requirements.</p></div></article>
+      </div>
+    </div>
+  </div>
 </section>
 
-<!-- TESTIMONIALS -->
-<section class="oh-section" style="background:#F4F6FB">
-    <div class="wrap">
-        <div class="section-head" style="max-width:680px;margin-bottom:3rem">
-            <span class="kicker">In their words</span>
-            <h2>What changed for the teams we work with.</h2>
-            <p>Every engagement is measured against a baseline agreed before we start, so the outcome is verifiable rather than anecdotal.</p>
-        </div>
-        <div class="hm-grid3">
-            <figure class="hm-testi">
-                <i class="fas fa-star hm-testi__icon" aria-hidden="true"></i>
-                <blockquote class="hm-testi__quote">We needed a storefront that could talk to an ERP we were not allowed to replace. The integration layer handled that, and we launched in a single quarter without touching the legacy system.</blockquote>
-                <figcaption class="hm-testi__who">
-                    <span class="hm-testi__av" style="background:linear-gradient(135deg,#f472b6,#ec4899)" aria-hidden="true"><i class="fas fa-user"></i></span>
-                    <span>
-                        <span class="hm-testi__name">Ecommerce Manager</span>
-                        <span class="hm-testi__org">Specialty Retail</span>
-                    </span>
-                </figcaption>
-            </figure>
-            <figure class="hm-testi">
-                <i class="fas fa-star hm-testi__icon" aria-hidden="true"></i>
-                <blockquote class="hm-testi__quote">The first project was a proof of concept. Six months later the same integration runs our nightly jobs across three facilities without anyone maintaining it by hand.</blockquote>
-                <figcaption class="hm-testi__who">
-                    <span class="hm-testi__av" style="background:linear-gradient(135deg,#D9A441,#A5760D)" aria-hidden="true"><i class="fas fa-user"></i></span>
-                    <span>
-                        <span class="hm-testi__name">Plant Systems Engineer</span>
-                        <span class="hm-testi__org">Automotive Components</span>
-                    </span>
-                </figcaption>
-            </figure>
-            <figure class="hm-testi">
-                <i class="fas fa-star hm-testi__icon" aria-hidden="true"></i>
-                <blockquote class="hm-testi__quote">The dashboard replaced four spreadsheets and a weekly manual report. Leadership sees the same numbers now, which ended a recurring argument about whose figures were right.</blockquote>
-                <figcaption class="hm-testi__who">
-                    <span class="hm-testi__av" style="background:linear-gradient(135deg,#2563eb,#60a5fa)" aria-hidden="true"><i class="fas fa-user"></i></span>
-                    <span>
-                        <span class="hm-testi__name">Finance Business Partner</span>
-                        <span class="hm-testi__org">Banking &amp; Financial Services</span>
-                    </span>
-                </figcaption>
-            </figure>
-        </div>
-        <div style="text-align:center">
-            <a class="hm-more" href="{% url 'home:testimonials' %}">Read more client stories <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
-        </div>
+<!-- PRACTICAL BUSINESS OUTCOMES -->
+<section class="ow-outcomes-section">
+  <div class="ow-container">
+    <div class="ow-outcomes-top oh-reveal"><div><span class="ow-eyebrow">Designed for meaningful progress</span><h2>Make everyday work clearer, connected, and easier to improve.</h2></div><p>Technology matters when it solves a real operational problem. We focus on useful outcomes rather than adding complexity for its own sake.</p></div>
+    <div class="ow-outcome-grid">
+      <article class="ow-outcome-card oh-reveal"><span class="ow-outcome-number">01</span><div class="ow-outcome-icon"><i class="fas fa-link"></i></div><h3>Less fragmentation</h3><p>Bring disconnected tools and information closer together so teams spend less time switching between systems.</p><a href="{% url 'integration:integration_homepage' %}">Connect your systems <i class="fas fa-arrow-right"></i></a></article>
+      <article class="ow-outcome-card oh-reveal"><span class="ow-outcome-number">02</span><div class="ow-outcome-icon"><i class="fas fa-clock"></i></div><h3>More focused teams</h3><p>Identify repeatable tasks and streamline handoffs, giving people more room for work that needs their judgment.</p><a href="{% url 'platform_monitoring:automation' %}">Explore automation <i class="fas fa-arrow-right"></i></a></article>
+      <article class="ow-outcome-card oh-reveal"><span class="ow-outcome-number">03</span><div class="ow-outcome-icon"><i class="fas fa-layer-group"></i></div><h3>Room to scale</h3><p>Choose a practical starting point and build on it without losing sight of the bigger system.</p><a href="{% url 'contact:contact' %}">Plan your next step <i class="fas fa-arrow-right"></i></a></article>
     </div>
+  </div>
+</section>
+
+<!-- BUILT-IN SEO / DISCOVERY -->
+<section class="ow-discovery">
+  <div class="ow-container ow-discovery-grid">
+    <div class="ow-discovery-image ow-reveal"><img src="{% static 'img/se.png' %}" alt="Search and content optimization" loading="lazy"></div>
+    <div class="ow-discovery-copy ow-reveal"><span class="ow-eyebrow">Visibility by design</span><h2>Be discoverable from the start.</h2><p>Technical foundations, structured content, performance, and search insights help your digital presence get understood by people and search engines.</p><div class="ow-discovery-links"><a href="{% url 'seo_analyzer:seo_keyword_marketing' %}">Keyword research</a><a href="{% url 'seo_analyzer:seo_content_marketing' %}">Content analysis</a><a href="{% url 'seo_analyzer:seo_url_marketing' %}">URL analysis</a><a href="{% url 'seo_analyzer:seo_links_marketing' %}">Backlink monitoring</a></div><a href="{% url 'seo_analyzer:seo_home_marketing' %}" class="ow-text-link">Explore SEO tools <i class="fas fa-arrow-right"></i></a></div>
+  </div>
 </section>
 
 <!-- INDUSTRIES -->
-<section class="oh-section" style="background:#fff">
-    <div class="wrap">
-        <div class="section-head" style="max-width:680px;margin-bottom:3rem">
-            <span class="kicker">Industries we serve</span>
-            <h2>Built for the way your sector actually works.</h2>
-            <p>Catalogs, compliance, field operations, finance — each industry carries its own constraints, and the shape of the system follows them.</p>
-        </div>
-        <ul class="hm-grid-ind" style="list-style:none;padding:0;margin:0">
-            <li class="hm-ind">
-                <span class="hm-ind__icon" aria-hidden="true"><i class="fas fa-heartbeat"></i></span>
-                <h3>Healthcare</h3>
-                <p>Patient portals, scheduling, and operational systems where accuracy and access both matter.</p>
-            </li>
-            <li class="hm-ind">
-                <span class="hm-ind__icon hm-ind__icon--gold" aria-hidden="true"><i class="fas fa-store"></i></span>
-                <h3>Retail &amp; E-Commerce</h3>
-                <p>Storefronts, inventory, and order flows that stay consistent across every channel.</p>
-            </li>
-            <li class="hm-ind">
-                <span class="hm-ind__icon hm-ind__icon--blue" aria-hidden="true"><i class="fas fa-landmark"></i></span>
-                <h3>Financial Services</h3>
-                <p>Reporting, reconciliation, and audit trails that need to hold up to scrutiny.</p>
-            </li>
-            <li class="hm-ind">
-                <span class="hm-ind__icon" aria-hidden="true"><i class="fas fa-industry"></i></span>
-                <h3>Manufacturing &amp; Industrial</h3>
-                <p>Production data, maintenance schedules, and plant reporting connected end to end.</p>
-            </li>
-            <li class="hm-ind">
-                <span class="hm-ind__icon hm-ind__icon--blue" aria-hidden="true"><i class="fas fa-truck-fast"></i></span>
-                <h3>Logistics &amp; Wholesale</h3>
-                <p>Stock, dispatch, and delivery updates moving between systems without re-keying.</p>
-            </li>
-            <li class="hm-ind">
-                <span class="hm-ind__icon hm-ind__icon--gold" aria-hidden="true"><i class="fas fa-utensils"></i></span>
-                <h3>Food &amp; Beverage</h3>
-                <p>Menus, orders, and supplier catalogs kept current across locations and channels.</p>
-            </li>
-            <li class="hm-ind">
-                <span class="hm-ind__icon hm-ind__icon--blue" aria-hidden="true"><i class="fas fa-graduation-cap"></i></span>
-                <h3>Education</h3>
-                <p>Enrollment, content, and administration built for the people who run them daily.</p>
-            </li>
-            <li class="hm-ind">
-                <span class="hm-ind__icon" aria-hidden="true"><i class="fas fa-building-columns"></i></span>
-                <h3>Government &amp; Civic</h3>
-                <p>Public-facing services and internal workflows designed for accessibility and trust.</p>
-            </li>
-        </ul>
-        <div style="text-align:center;margin-top:2.5rem">
-            <a class="hm-more" href="{% url 'contact:contact' %}">Discuss your project <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
-        </div>
+<section class="ow-industries ow-section">
+  <div class="ow-container">
+    <div class="ow-section-heading ow-reveal"><span class="ow-eyebrow">Built around your reality</span><h2>Technology shaped by the work you do.</h2><p>Different sectors have different constraints. We adapt the system to the people, processes, and standards behind your operation.</p></div>
+    <div class="ow-industry-grid">
+      <article class="ow-industry ow-reveal"><i class="fas fa-industry"></i><h3>Manufacturing</h3><p>Production data, maintenance, and operational visibility.</p></article>
+      <article class="ow-industry ow-reveal"><i class="fas fa-store"></i><h3>Retail & commerce</h3><p>Storefronts, inventory, orders, and customer journeys.</p></article>
+      <article class="ow-industry ow-reveal"><i class="fas fa-truck-fast"></i><h3>Logistics</h3><p>Stock, dispatch, and delivery information across systems.</p></article>
+      <article class="ow-industry ow-reveal"><i class="fas fa-building-columns"></i><h3>Financial services</h3><p>Reporting, reconciliation, and traceable workflows.</p></article>
+      <article class="ow-industry ow-reveal"><i class="fas fa-heart-pulse"></i><h3>Healthcare</h3><p>Accessible services and dependable operational systems.</p></article>
+      <article class="ow-industry ow-reveal"><i class="fas fa-graduation-cap"></i><h3>Education</h3><p>Enrollment, learning content, and administration.</p></article>
     </div>
+  </div>
 </section>
 
 <!-- FAQ -->
-<section class="oh-section" style="background:#f8fafc">
-    <div class="wrap">
-        <div class="section-head" style="max-width:680px;margin-bottom:3rem">
-            <span class="kicker">Questions, answered</span>
-            <h2>What teams usually ask before the first call.</h2>
-        </div>
-        <div style="max-width:840px">
-            <details class="hm-faq__item">
-                <summary>What does OnWebApp actually build? <i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
-                <p class="hm-faq__a">Websites, web and mobile applications, and the integrations and automations that connect them to the systems you already run. Projects range from a single marketing site to an operations platform that spans several departments.</p>
-            </details>
-            <details class="hm-faq__item">
-                <summary>Can you work with the systems we already have? <i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
-                <p class="hm-faq__a">Yes. Most of our work starts with an existing landscape — an ERP, a CRM, spreadsheets, or software a team has outgrown. We integrate with what is in place rather than assuming a greenfield rebuild.</p>
-            </details>
-            <details class="hm-faq__item">
-                <summary>Do we have to replace our current platform to get value from it? <i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
-                <p class="hm-faq__a">No. Integration and automation layers are designed to sit around the platform you already use, so the first improvements show up in day-to-day work without a migration project.</p>
-            </details>
-            <details class="hm-faq__item">
-                <summary>What comes built in with every OnWebApp site? <i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
-                <p class="hm-faq__a">The built-in stack described above — content, integration, automation, and AI — ships as part of the foundation rather than being added on request later. A site can connect to other systems and run processes on its own from day one.</p>
-            </details>
-            <details class="hm-faq__item">
-                <summary>How does a project usually start? <i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
-                <p class="hm-faq__a">With a conversation about the process that needs to change. We document how the work happens today, agree a baseline before anything is built, and scope the first release around an outcome that can be measured against it.</p>
-            </details>
-            <details class="hm-faq__item">
-                <summary>How do we get started? <i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
-                <p class="hm-faq__a">Send us a note through the <a href="{% url 'contact:contact' %}" style="color:#2563eb;font-weight:700">contact page</a> describing what you are trying to build or fix. We will come back with the questions we need answered and a suggested first step.</p>
-            </details>
-        </div>
+<section class="ow-faq-section">
+  <div class="ow-container ow-faq-grid">
+    <div class="ow-section-heading ow-reveal"><span class="ow-eyebrow">A few useful answers</span><h2>Before we start, here is what to know.</h2><p>Every project starts with understanding your current setup and what you want to improve.</p><a href="{% url 'contact:contact' %}" class="ow-text-link">Ask us a question <i class="fas fa-arrow-right"></i></a></div>
+    <div class="ow-faq-list ow-reveal">
+      <details><summary>What does OnWebApp build?<i class="fas fa-plus"></i></summary><p>Websites, web and mobile applications, and the integrations and automations that connect them to the systems you already use.</p></details>
+      <details><summary>Can you work with our existing software?<i class="fas fa-plus"></i></summary><p>Yes. We can integrate with an existing ERP, CRM, spreadsheets, APIs, and other business tools rather than assuming everything must be replaced.</p></details>
+      <details><summary>Do we need to automate everything at once?<i class="fas fa-plus"></i></summary><p>No. We identify a useful starting point, deliver it in manageable steps, and expand when the foundations are working well.</p></details>
+      <details><summary>How does a project begin?<i class="fas fa-plus"></i></summary><p>With a conversation about your goals, current process, constraints, and the outcome you want to measure.</p></details>
     </div>
+  </div>
 </section>
 
 <!-- FINAL CTA -->
-<section style="padding:7rem 0;background:#fff;position:relative;overflow:hidden">
-    <div style="position:absolute;inset:0;pointer-events:none">
-        <div style="position:absolute;top:-120px;right:-80px;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(37,99,235,.06),transparent 70%)"></div>
-        <div style="position:absolute;bottom:-100px;left:-60px;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(217,164,65,.05),transparent 70%)"></div>
-        <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(79,70,229,.04),transparent 70%)"></div>
-    </div>
-    <div class="container" style="text-align:center;position:relative;z-index:1">
-        <div class="oh-reveal">
-            <div style="display:inline-flex;align-items:center;gap:.5rem;padding:.5rem 1.2rem;border-radius:50px;background:rgba(15,23,42,.03);border:1px solid rgba(15,23,42,.06);margin-bottom:2rem">
-                <div style="width:8px;height:8px;border-radius:50%;background:#4F46E5;animation:pulse-dot 2s infinite"></div>
-                <span style="font-size:.8rem;color:#5B6478;font-weight:500">Let's build something great</span>
-            </div>
-            <h2 style="font-family:'Fraunces',Georgia,serif;font-size:clamp(2rem,4.5vw,3.2rem);font-weight:500;line-height:1.1;letter-spacing:-.02em;color:#0F172A;margin-bottom:1.5rem">Build. Connect. Automate.</h2>
-            <p style="color:#5B6478;font-size:1.1rem;max-width:540px;margin:0 auto 2.5rem;line-height:1.75">Your next digital system shouldn't be a collection of disconnected tools. Let's design, develop, integrate, and automate a solution built around your business.</p>
-            <div class="oh-cta-buttons" style="display:flex;justify-content:center;flex-wrap:wrap;gap:1rem">
-                <a href="{% url 'contact:contact' %}" style="display:inline-flex;align-items:center;gap:.55rem;padding:.95rem 2.3rem;border-radius:50px;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;font-weight:700;font-size:.95rem;text-decoration:none;transition:all .35s;box-shadow:0 6px 28px rgba(37,99,235,.3)" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 10px 36px rgba(37,99,235,.4)'" onmouseout="this.style.transform='';this.style.boxShadow='0 6px 28px rgba(37,99,235,.3)'">Book a Consultation <i class="fas fa-arrow-right" style="font-size:.85rem"></i></a>
-                <a href="{% url 'home:testimonials' %}" style="display:inline-flex;align-items:center;gap:.55rem;padding:.95rem 2.3rem;border-radius:50px;background:#fff;border:1px solid rgba(15,23,42,.1);color:#0F172A;font-weight:700;font-size:.95rem;text-decoration:none;transition:all .35s" onmouseover="this.style.borderColor='rgba(37,99,235,.3)';this.style.color='#2563eb'" onmouseout="this.style.borderColor='rgba(15,23,42,.1)';this.style.color='#0F172A'">Explore Our Work <i class="fas fa-arrow-right" style="font-size:.85rem"></i></a>
-            </div>
-        </div>
-    </div>
-</section>
+<section class="ow-final-cta"><div class="ow-container ow-final-inner"><span class="ow-eyebrow">Let's move your business forward</span><h2>Build something that<br><em>works better together.</em></h2><p>Tell us what you are trying to improve. We will help you find the right first step.</p><div><a class="ow-btn-primary" href="{% url 'contact:contact' %}">Book a consultation <i class="fas fa-arrow-right"></i></a><a class="ow-btn-secondary" href="{% url 'home:testimonials' %}">Explore our work</a></div></div></section>
 
 <script>
 var scrollProgress = document.getElementById('scrollProgress');
@@ -966,7 +314,7 @@ var observer = new IntersectionObserver(function(entries) {
         }
     });
 }, { threshold: 0.1 });
-document.querySelectorAll('.oh-reveal, .reveal').forEach(function(el) {
+document.querySelectorAll('.oh-reveal, .ow-reveal, .reveal').forEach(function(el) {
     observer.observe(el);
 });
 
@@ -1059,30 +407,6 @@ if (shineTabList) {
     });
 })();
 
-// Typewriter effect for "Website Builder."
-var typeText = document.getElementById('ohTypeText');
-if (typeText) {
-    var phrase = 'Website Builder.';
-    typeText.textContent = '';
-    var idx = 0;
-    var started = false;
-    var typeTimer = null;
-    var typeObserver = new IntersectionObserver(function(entries) {
-        entries.forEach(function(entry) {
-            if (entry.isIntersecting && !started) {
-                started = true;
-                setTimeout(function() {
-                    typeTimer = setInterval(function() {
-                        idx++;
-                        typeText.textContent = phrase.slice(0, idx);
-                        if (idx >= phrase.length) clearInterval(typeTimer);
-                    }, 48);
-                }, 450);
-                typeObserver.unobserve(entry.target);
-            }
-        });
-    }, { threshold: 0.5 });
-    typeObserver.observe(typeText);
-}
+
 </script>
 {% endblock %}

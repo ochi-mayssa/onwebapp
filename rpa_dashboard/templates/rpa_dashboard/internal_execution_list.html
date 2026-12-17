@@ -9,8 +9,8 @@
 <div class="alert alert-warning small">One or more date filters were invalid and were ignored. Use YYYY-MM-DD.</div>
 {% endif %}
 
-<form method="get" class="card border-0 shadow-sm rounded-4 mb-4">
-  <div class="card-body">
+<form method="get" class="dash-card mb-4">
+  <div class="p-4">
     <div class="row g-3 align-items-end">
       <div class="col-md-2">
         <label class="form-label small mb-1" for="id_status">Status</label>
@@ -57,57 +57,59 @@
         <input class="form-control form-control-sm" type="date" id="id_date_to" name="date_to" value="{{ active_filters.date_to }}">
       </div>
       <div class="col-md-1">
-        <button class="btn btn-sm btn-primary w-100" type="submit">Apply</button>
+        <button class="btn btn-primary rounded-pill w-100 fw-700" type="submit">Apply</button>
       </div>
     </div>
   </div>
 </form>
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h2 class="h5 mb-0">{{ page_obj.paginator.count }} execution(s)</h2>
-  <a class="btn btn-sm btn-outline-secondary" href="{% url 'rpa_dashboard:export_executions_csv' %}?status={{ active_filters.status }}&amp;workflow={{ active_filters.workflow }}&amp;customer={{ active_filters.customer }}&amp;operator={{ active_filters.operator }}&amp;date_from={{ active_filters.date_from }}&amp;date_to={{ active_filters.date_to }}">Export filtered CSV</a>
-</div>
+<div class="dash-card">
+  <div class="dash-card-head">
+    <h5 class="dash-card-title">{{ page_obj.paginator.count }} execution(s)</h5>
+    <a class="btn btn-light border rounded-pill px-3 fw-700" href="{% url 'rpa_dashboard:export_executions_csv' %}?status={{ active_filters.status }}&amp;workflow={{ active_filters.workflow }}&amp;customer={{ active_filters.customer }}&amp;operator={{ active_filters.operator }}&amp;date_from={{ active_filters.date_from }}&amp;date_to={{ active_filters.date_to }}">Export filtered CSV</a>
+  </div>
 
 {% if executions %}
-<div class="table-responsive card border-0 shadow-sm rounded-4">
-  <table class="table table-sm align-middle mb-0">
-    <thead>
-      <tr>
-        <th>ID</th><th>Workflow</th><th>Customer</th><th>Operator</th><th>WorkItem</th>
-        <th>Status</th><th>Started</th><th>Finished</th><th>Duration</th><th>Attempts</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for execution in executions %}
-      <tr>
-        <td><a href="{% url 'rpa_dashboard:internal_execution_detail' execution.pk %}">#{{ execution.pk }}</a></td>
-        <td>{{ execution.workflow.title }}</td>
-        <td>{{ execution.client.name|default:'—' }}</td>
-        <td>{{ execution.operator|default:'—' }}</td>
-        <td>{{ execution.work_item.title|default:'—' }}</td>
-        <td><span class="badge bg-secondary">{{ execution.get_status_display }}</span></td>
-        <td class="small text-muted">{{ execution.started_at|default:'—' }}</td>
-        <td class="small text-muted">{{ execution.completed_at|default:'—' }}</td>
-        <td class="small">{{ execution.duration_seconds|floatformat:1 }}s</td>
-        <td class="small">{{ execution.attempt_count }}</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-</div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th class="px-4 py-3">ID</th><th class="px-4 py-3">Workflow</th><th class="px-4 py-3">Customer</th><th class="px-4 py-3">Operator</th><th class="px-4 py-3">WorkItem</th>
+          <th class="px-4 py-3">Status</th><th class="px-4 py-3">Started</th><th class="px-4 py-3">Finished</th><th class="px-4 py-3">Duration</th><th class="px-4 py-3">Attempts</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for execution in executions %}
+        <tr>
+          <td class="px-4 py-3"><a href="{% url 'rpa_dashboard:internal_execution_detail' execution.pk %}">#{{ execution.pk }}</a></td>
+          <td class="px-4 py-3">{{ execution.workflow.title }}</td>
+          <td class="px-4 py-3">{{ execution.client.name|default:'—' }}</td>
+          <td class="px-4 py-3">{{ execution.operator|default:'—' }}</td>
+          <td class="px-4 py-3">{{ execution.work_item.title|default:'—' }}</td>
+          <td class="px-4 py-3"><span class="badge bg-surface-secondary text-secondary rounded-pill px-3 py-2 fw-800">{{ execution.get_status_display }}</span></td>
+          <td class="px-4 py-3 small text-secondary">{{ execution.started_at|default:'—' }}</td>
+          <td class="px-4 py-3 small text-secondary">{{ execution.completed_at|default:'—' }}</td>
+          <td class="px-4 py-3 small">{{ execution.duration_seconds|floatformat:1 }}s</td>
+          <td class="px-4 py-3 small">{{ execution.attempt_count }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 
 {% if page_obj.has_other_pages %}
-<nav class="mt-3" aria-label="Execution pages">
-  <ul class="pagination pagination-sm">
-    {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>{% endif %}
-    <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
-    {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>{% endif %}
-  </ul>
-</nav>
+  <div class="p-4">
+    <nav aria-label="Execution pages">
+      <ul class="pagination pagination-sm mb-0">
+        {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>{% endif %}
+        <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+        {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>{% endif %}
+      </ul>
+    </nav>
+  </div>
 {% endif %}
 {% else %}
-<div class="card border-0 shadow-sm rounded-4 p-4">
-  <p class="text-muted mb-0">No internal executions match the current filters.</p>
-</div>
+  <div class="dash-empty"><i data-lucide="inbox" style="width:40px;"></i><p class="mt-2 mb-0">No internal executions match the current filters.</p></div>
 {% endif %}
+</div>
 {% endblock %}

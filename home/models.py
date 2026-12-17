@@ -181,6 +181,11 @@ class RPAConsultationRequest(models.Model):
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
         null=True, blank=True, related_name='rpa_consultation_requests',
     )
+    converted_request = models.ForeignKey(
+        'automation.AutomationRequest', on_delete=models.SET_NULL,
+        null=True, blank=True, related_name='converted_consultations',
+        help_text='Automation intake request created from this consultation.',
+    )
     reference = models.CharField(max_length=32, unique=True, blank=True, editable=False)
     full_name = models.CharField(max_length=120)
     business_email = models.EmailField()

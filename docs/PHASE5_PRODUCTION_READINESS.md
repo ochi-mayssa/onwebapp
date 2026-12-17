@@ -49,7 +49,11 @@ Redis end-to-end result is claimed here.
 | Staff-only monitoring | Operations helpers and dashboard context are scoped to `execution_context='internal'`; all state-changing views remain staff-only POST with CSRF. |
 | Needs-review visibility | The internal dashboard shows a needs-review KPI/list and each execution detail page shows durable action states, failure classification, attempt count, and a redacted key prefix. Customer executions are never included. |
 | Private artifacts | Screenshots remain under `AUTOMATION_ARTIFACT_ROOT`; templates expose only artifact references, never storage keys or paths. |
-| Browser image | `Dockerfile.browser` sets `AUTOMATION_BROWSER_WORKER=True` and consumes only `AUTOMATION_BROWSER_QUEUE` (default `browser`). |
+| Browser image | `Dockerfile.browser` sets `AUTOMATION_BROWSER_WORKER=True` and consumes only `AUTOMATION_BROWSER_QUEUE` (default `browser`). Its Compose environment is the least-privilege `x-browser-env` allowlist, with no Stripe, Resend/SMTP or unrelated secrets. |
+| Container identity | `Dockerfile` and `Dockerfile.browser` run as fixed non-root `appuser` UID/GID `10001:10001`; Compose pins the same user for `migrate`, `web`, `worker`, `beat` and `browser-worker`. |
+| Migration boundary | The image `CMD` is Gunicorn only. Only the one-off `migrate` profile runs `migrate --noinput && initialize_onwebapp --skip-migrate`. |
+| Service environment split | Each Compose service gets an exact allowlist: `migrate`/`beat` 10 keys (control plane), `web` 33, `worker` 22, `browser-worker` 18, and `artifact-init` none. Stripe is web-only; Resend/SMTP is web+worker; Beat/migrate/browser receive neither. |
+| Container check tests | `automation/test_container_security.py` statically verifies the per-service env allowlists, browser worker secret exclusions, required Django/DB/broker/automation settings, Compose structure, non-root users, migration separation, artifact ownership and Beat presence. |
 
 ## Required infrastructure (not verified locally)
 
@@ -60,13 +64,22 @@ Redis end-to-end result is claimed here.
    `AUTOMATION_BROWSER_WORKER=True` and must **not** consume `browser`.
 4. One isolated browser worker built from `Dockerfile.browser`, consuming only
    `AUTOMATION_BROWSER_QUEUE`, with no public port, read-only root filesystem
-   where possible, and a persistent private artifact volume.
-5. Celery beat only if the existing non-automation periodic tasks are required.
-   Automation recovery uses the management command below, not beat.
+   where possible, and a persistent private artifact volume. Give it only the
+   `x-browser-env` variables; never Stripe, Resend/SMTP or the full web env.
+5. Exactly one Celery Beat instance. It runs stale/undelivered/due-retry
+   recovery every five minutes via `automation.recover_stale_executions`, plus
+   the existing periodic tasks in `CELERY_BEAT_SCHEDULE`.
 6. Network-level egress enforcement. Application SSRF validation cannot fully
    prevent DNS rebinding or non-HTTP socket egress.
-7. A scheduled job running `requeue_stale_executions` with strict timeouts and
-   alerting on its output.
+7. Alerting on recovery failures. The scheduled task logs start, output,
+   completion, and failures, and re-raises errors so Celery marks the run failed;
+   also monitor needs-review counts and the recovery command output.
+8. Non-root runtime identity `10001:10001` on every application container, with
+   `staticfiles`, `media`, `private_media` and the private artifact root writable
+   only by that user. Run the `artifact-init` ownership step (or an equivalent
+   host/volume `chown` with mode `0750`) before web/browser start.
+9. A dedicated one-off migration/initialization job. Do not restore
+   `manage.py migrate` to the image `CMD` or to web/worker start commands.
 
 ## Exact process commands
 
@@ -96,15 +109,19 @@ celery -A websity_project worker \
   --loglevel=info
 ```
 
-One-off migration and health:
+One-off migration, initialization and health:
 
 ```bash
 python manage.py migrate --noinput
+python manage.py initialize_onwebapp --skip-migrate
 python manage.py check
 python manage.py makemigrations --check --dry-run automation rpa_dashboard
 python manage.py automation_healthcheck --check-broker --strict
 python manage.py automation_healthcheck --check-broker --json
 ```
+
+The production Compose file runs the first two commands in its `migrate` profile
+service. Web, worker, Beat and browser services never migrate on start.
 
 Migration `automation/0006_actionexecution_and_more.py` creates the
 `ActionExecution` table and its constraints. It **must be applied before** code
@@ -113,7 +130,9 @@ pre-5.1 executions are seeded from their existing checkpoints when next run,
 and a legacy execution without action rows is treated as side-effect-risky for
 operator retry.
 
-Stale/undelivered/due-retry recovery (cron/systemd, after migrations):
+Stale/undelivered/due-retry recovery runs automatically every five minutes
+through Celery Beat (`automation.recover_stale_executions`). The same logic is
+available manually after migrations:
 
 ```bash
 python manage.py requeue_stale_executions --dry-run

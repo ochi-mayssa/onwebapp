@@ -3,27 +3,26 @@
 
 {% block title %}{% trans "My API Requests" %}{% endblock %}
 
-{% block content %}
-<div class="container py-5">
-    <div class="row">
-        <div class="col-12 d-flex justify-content-between align-items-center mb-3">
-            <div>
-                <h4 class="mb-1">{% trans "My API Requests" %}</h4>
-                <div class="text-muted small">
-                    {% trans "Track the API requests associated with your account. Internal review notes are never shown here." %}
-                </div>
-            </div>
-            <div class="d-flex gap-2">
-                <a href="{% url 'home:request_api' %}" class="btn btn-primary btn-sm">
-                    {% trans "New request" %}
-                </a>
-                <a href="{% url 'users:profile_dashboard' %}" class="btn btn-outline-secondary btn-sm">
-                    {% trans "Back to profile" %}
-                </a>
-            </div>
-        </div>
-    </div>
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'users:profile_dashboard' %}">{% trans "Profile" %}</a></li>
+<li class="breadcrumb-item active" aria-current="page">{% trans "My API Requests" %}</li>
+{% endblock %}
 
+{% block page_title %}{% trans "My API Requests" %}{% endblock %}
+{% block page_subtitle %}{% trans "Track the API requests associated with your account. Internal review notes are never shown here." %}{% endblock %}
+
+{% block page_actions %}
+<div class="d-flex gap-2 flex-wrap justify-content-end">
+    <a href="{% url 'home:request_api' %}" class="btn btn-primary btn-sm">
+        {% trans "New request" %}
+    </a>
+    <a href="{% url 'users:profile_dashboard' %}" class="btn btn-outline-secondary btn-sm">
+        {% trans "Back to profile" %}
+    </a>
+</div>
+{% endblock %}
+
+{% block dashboard_content %}
     <div class="row mb-4">
         <div class="col-12">
             <form method="get" class="card border-0 shadow-sm p-3">
@@ -146,5 +145,4 @@
             </div>
         </div>
     </div>
-</div>
 {% endblock %}

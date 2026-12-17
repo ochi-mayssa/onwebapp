@@ -5,22 +5,25 @@
 
 {% block meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 
-{% block content %}
-<div class="container py-4">
-    {% include 'documents/_messages.html' %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'documents:admin_list' %}">Documents</a></li>
+<li class="breadcrumb-item active" aria-current="page">{% if is_create %}New document{% else %}Edit {{ document.reference }}{% endif %}</li>
+{% endblock %}
 
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-        <div>
-            <h1 class="h3 fw-bold mb-1">{% if is_create %}New document{% else %}Edit {{ document.reference }}{% endif %}</h1>
-            <p class="text-muted mb-0">The client details are copied from the CRM profile when you save.</p>
-        </div>
-        <div class="d-flex gap-2">
-            <a href="{% url 'documents:admin_list' %}" class="btn btn-outline-secondary">Cancel</a>
-            {% if not is_create %}
-                <a href="{% url 'documents:admin_preview' document.pk %}" class="btn btn-outline-primary">Preview</a>
-            {% endif %}
-        </div>
-    </div>
+{% block page_title %}{% if is_create %}New document{% else %}Edit {{ document.reference }}{% endif %}{% endblock %}
+{% block page_subtitle %}The client details are copied from the CRM profile when you save.{% endblock %}
+
+{% block page_actions %}
+<div class="d-flex gap-2 flex-wrap justify-content-end">
+    <a href="{% url 'documents:admin_list' %}" class="btn btn-outline-secondary">Cancel</a>
+    {% if not is_create %}
+        <a href="{% url 'documents:admin_preview' document.pk %}" class="btn btn-outline-primary">Preview</a>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block dashboard_content %}
+    {% include 'documents/_messages.html' %}
 
     {% if not is_create and not can_edit %}
     <div class="alert alert-warning">
@@ -38,9 +41,9 @@
 
         <div class="row g-4">
             <div class="col-lg-8">
-                <div class="card border-0 shadow-sm mb-4">
-                    <div class="card-header bg-white py-3"><h6 class="fw-bold mb-0">Document</h6></div>
-                    <div class="card-body">
+                <div class="dash-card mb-4">
+                    <div class="dash-card-head"><h5 class="dash-card-title">Document</h5></div>
+                    <div class="p-4">
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <label class="form-label fw-semibold" for="{{ form.doc_type.id_for_label }}">Document type</label>
@@ -92,14 +95,14 @@
                     </div>
                 </div>
 
-                <div class="card border-0 shadow-sm mb-4">
-                    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-                        <h6 class="fw-bold mb-0">Line items</h6>
+                <div class="dash-card mb-4">
+                    <div class="dash-card-head">
+                        <h5 class="dash-card-title">Line items</h5>
                         <button type="button" class="btn btn-sm btn-outline-primary" id="add-item">
                             <i class="fas fa-plus me-1"></i>Add row
                         </button>
                     </div>
-                    <div class="card-body p-0">
+                    <div class="p-0">
                         {{ formset.management_form }}
                         {% if formset.non_form_errors %}
                         <div class="alert alert-danger m-3">{{ formset.non_form_errors }}</div>
@@ -135,9 +138,9 @@
                     </div>
                 </div>
 
-                <div class="card border-0 shadow-sm mb-4">
-                    <div class="card-header bg-white py-3"><h6 class="fw-bold mb-0">Notes &amp; terms</h6></div>
-                    <div class="card-body">
+                <div class="dash-card mb-4">
+                    <div class="dash-card-head"><h5 class="dash-card-title">Notes &amp; terms</h5></div>
+                    <div class="p-4">
                         <div class="mb-3">
                             <label class="form-label fw-semibold" for="{{ form.notes.id_for_label }}">Notes for the client</label>
                             {{ form.notes }}
@@ -153,9 +156,9 @@
             </div>
 
             <div class="col-lg-4">
-                <div class="card border-0 shadow-sm mb-4">
-                    <div class="card-header bg-white py-3"><h6 class="fw-bold mb-0">Totals</h6></div>
-                    <div class="card-body">
+                <div class="dash-card mb-4">
+                    <div class="dash-card-head"><h5 class="dash-card-title">Totals</h5></div>
+                    <div class="p-4">
                         <div class="mb-3">
                             <label class="form-label fw-semibold" for="{{ form.discount_amount.id_for_label }}">Discount amount</label>
                             {{ form.discount_amount }}
@@ -179,8 +182,8 @@
                     </div>
                 </div>
 
-                <div class="card border-0 shadow-sm">
-                    <div class="card-body">
+                <div class="dash-card">
+                    <div class="p-4">
                         <button type="submit" class="btn btn-primary w-100">
                             <i class="fas fa-save me-2"></i>
                             {% if is_create %}Create document{% else %}Save changes{% endif %}
@@ -195,7 +198,6 @@
             </div>
         </div>
     </form>
-</div>
 
 <template id="empty-item-row">
     <tr>

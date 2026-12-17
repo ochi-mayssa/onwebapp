@@ -1,508 +1,437 @@
 {% extends 'base.html' %}
+{% block body_class %} class="pg-registration-login-html"{% endblock %}
 {% load i18n static %}
-{% block title %}{% trans 'Sign In' %}{% endblock %}
+{% block title %}{% if active_panel == 'signup' %}{% trans 'Sign Up' %}{% else %}{% trans 'Sign In' %}{% endif %}{% endblock %}
 
 {% block navbar %}{% endblock %}
 {% block footer %}{% endblock %}
 
 {% block extra_css %}
 <style>
-/* ══ OnWebApp auth — page-scoped split-screen design ══════════════ */
-.lp-page {
-    --lp-navy: #0F172A;
-    --lp-cyan: #6366f1;
-    --lp-cyan-deep: #4f46e5;
-    --lp-cyan-soft: rgba(99, 102, 241, .14);
-    --lp-violet: #818cf8;
-    --lp-white: #FFFFFF;
-    --lp-off: #F8FAFC;
-    --lp-ink: #0F172A;
-    --lp-muted: #64748B;
-    --lp-border: #E2E8F0;
-    --lp-radius: 10px;
-    display: flex;
+/* ══ OnWebApp — unified auth page (Sign In / Sign Up) ══════════════
+   Lavender gradient stage, floating 3D shapes, frosted-glass card,
+   pill inputs on the left and a black pill action column on the right. */
+:where(body.pg-registration-login-html) .au-stage{
+    position: relative;
     min-height: 100vh;
-    background: var(--lp-off);
-    font-family: var(--font-body, 'Inter', sans-serif);
-    color: var(--lp-ink);
-}
-
-/* Signup view: mirror the split so the form sits on the left */
-.lp-page--flip { flex-direction: row-reverse; }
-
-/* ── Left: brand panel (~52%) ─────────────────────────────────── */
-.lp-brand {
-    flex: 0 0 52%;
-    background: var(--lp-navy);
-    color: #fff;
     display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 2.5rem 3.5rem;
-    position: relative;
+    align-items: center;
+    justify-content: center;
+    padding: 64px 24px;
     overflow: hidden;
-    border-right: 1px solid rgba(255, 255, 255, .06);
-}
-.lp-brand__top { position: relative; z-index: 2; }
-.lp-brand__logo { height: 34px; width: auto; filter: brightness(0) invert(1); display: block; }
-.lp-brand__caption {
-    position: relative;
-    z-index: 2;
-    margin: 2rem 0 0;
-    font-size: .78rem;
-    font-weight: 600;
-    letter-spacing: .04em;
-    color: rgba(255, 255, 255, .42);
+    font-family: 'Plus Jakarta Sans','Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+    background:
+        radial-gradient(120% 110% at 16% 6%, #cdcef9 0%, rgba(205,206,249,0) 55%),
+        linear-gradient(150deg, #b9baf4 0%, #a89bf0 46%, #9779e8 100%);
+    background-color: #a89bf0;
 }
 
-/* ── Hero (logo + welcome) ────────────────────────────────────── */
-.lp-hero {
-    position: relative;
-    z-index: 2;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 2rem 0;
+/* ── Decorative floating shapes ─────────────────────────────────── */
+:where(body.pg-registration-login-html) .au-shape{ position: absolute; pointer-events: none; }
+:where(body.pg-registration-login-html) .au-shape svg{ display: block; width: 100%; height: 100%; }
+:where(body.pg-registration-login-html) .s-blob{
+    z-index: 0; width: 560px; height: 560px; left: -150px; top: -160px; border-radius: 50%;
+    background: radial-gradient(circle at 42% 42%, rgba(255,255,255,.55), rgba(255,255,255,0) 70%);
+    filter: blur(12px);
 }
-.lp-hero__logo {
-    width: clamp(190px, 22vw, 280px);
-    height: auto;
-    display: block;
-    margin-bottom: 1.8rem;
+:where(body.pg-registration-login-html) .s-cube{ z-index: 3; width: 168px; height: 168px; right: 7%;  top: 22px; }
+:where(body.pg-registration-login-html) .s-spheres{ z-index: 3; width: 190px; height: 150px; right: 3%; top: 30px; }
+:where(body.pg-registration-login-html) .s-ring{ z-index: 3; width: 200px; height: 156px; left: 4%; bottom: 4px; transform: rotate(-8deg); }
+:where(body.pg-registration-login-html) .s-sphere-dark{ z-index: 1; width: 116px; height: 116px; right: 1%; top: 45%; }
+:where(body.pg-registration-login-html) .s-blur-cyl{
+    z-index: 1; width: 210px; height: 82px; right: 13%; bottom: 40px; border-radius: 42px;
+    background: linear-gradient(180deg, #23232f, #0b0b13);
+    filter: blur(12px); opacity: .5; transform: rotate(-20deg);
 }
-.lp-hero__title {
-    font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
-    font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+
+/* ── Frosted-glass card ─────────────────────────────────────────── */
+:where(body.pg-registration-login-html) .au-wrap{ position: relative; z-index: 2; width: 100%; max-width: 960px; }
+:where(body.pg-registration-login-html) .au-card{
+    border-radius: 30px;
+    padding: 54px 60px 58px;
+    background: linear-gradient(150deg, rgba(255,255,255,.55) 0%, rgba(232,230,251,.42) 100%);
+    border: 1px solid rgba(255,255,255,.65);
+    box-shadow: 0 44px 96px -36px rgba(46,32,110,.55), inset 0 1px 0 rgba(255,255,255,.7);
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
+    backdrop-filter: blur(22px) saturate(150%);
+}
+:where(body.pg-registration-login-html) .au-title{
+    margin: 0 0 34px;
+    font-size: clamp(2rem, 4vw, 2.7rem);
     font-weight: 800;
-    letter-spacing: -.03em;
-    line-height: 1.15;
-    margin: 0 0 .7rem;
-    color: #fff;
-}
-.lp-hero__sub {
-    color: rgba(255, 255, 255, .6);
-    font-size: 1rem;
-    line-height: 1.7;
-    max-width: 400px;
-    margin: 0;
+    letter-spacing: -.02em;
+    color: #14142b;
+    line-height: 1.05;
 }
 
-/* ── Right: auth panel (~48%) ─────────────────────────────────── */
-.lp-auth {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 2.5rem 2rem;
-    background: var(--lp-off);
+/* ── Alerts ─────────────────────────────────────────────────────── */
+:where(body.pg-registration-login-html) .au-alerts{ margin: 0 0 26px; display: flex; flex-direction: column; gap: 10px; }
+:where(body.pg-registration-login-html) .au-alert{
+    border-radius: 14px; padding: 12px 16px; font-size: 13.5px; font-weight: 500;
+    background: rgba(255,255,255,.68); color: #1f2937; border: 1px solid rgba(255,255,255,.8);
 }
-.lp-auth__inner {
-    width: 100%; max-width: 440px;
-    background: var(--lp-white);
-    border: 1px solid var(--lp-border);
-    border-radius: 16px;
-    padding: 2.4rem 2.4rem 1.9rem;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 12px 32px -12px rgba(15, 23, 42, .12);
-}
-.lp-auth__brand { display: none; align-items: center; gap: .6rem; margin-bottom: 1.5rem; }
-.lp-auth__brand img { height: 30px; width: auto; }
-.lp-auth__logo { height: 34px; width: auto; display: block; margin-bottom: 1.4rem; }
-.lp-auth__title {
-    font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
-    font-size: 1.6rem; font-weight: 800; letter-spacing: -.025em;
-    margin: 0 0 .4rem; color: var(--lp-ink);
-}
-.lp-auth__sub { color: var(--lp-muted); font-size: .93rem; margin: 0 0 1.7rem; }
+:where(body.pg-registration-login-html) .au-alert--error{ background: rgba(254,226,226,.85); color: #9b1c1c; border-color: rgba(248,113,113,.5); }
+:where(body.pg-registration-login-html) .au-alert--success{ background: rgba(220,252,231,.85); color: #166534; border-color: rgba(74,222,128,.5); }
 
-/* ── Form fields ──────────────────────────────────────────────── */
-.lp-field { margin-bottom: 1.1rem; }
-.lp-name-row { display: flex; gap: .75rem; }
-.lp-name-row .lp-field { flex: 1 1 0; min-width: 0; }
-.lp-field label {
-    display: block; font-size: .82rem; font-weight: 600;
-    color: var(--lp-ink); margin-bottom: .45rem; letter-spacing: -.01em;
+/* ── Two-column grid ────────────────────────────────────────────── */
+:where(body.pg-registration-login-html) .au-grid{ display: grid; grid-template-columns: 1.35fr 1fr; gap: 46px; align-items: start; }
+:where(body.pg-registration-login-html) .au-fields{ display: flex; flex-direction: column; gap: 15px; min-width: 0; }
+:where(body.pg-registration-login-html) .au-side{ display: flex; flex-direction: column; min-width: 0; }
+
+/* ── Inputs (white pills) ───────────────────────────────────────── */
+:where(body.pg-registration-login-html) .au-field{ position: relative; }
+:where(body.pg-registration-login-html) .au-sr{
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
-.lp-input-wrap { position: relative; display: flex; align-items: center; }
-.lp-input-wrap > svg, .lp-input-wrap > i {
-    position: absolute; left: 15px;
-    width: 17px; height: 17px;
-    color: #94A3B8; pointer-events: none;
-    transition: color .18s;
+:where(body.pg-registration-login-html) .au-input{
+    width: 100%; height: 54px; border: 0; border-radius: 27px;
+    background: #ffffff; color: #1e2438;
+    padding: 0 24px; font-size: 15px; font-family: inherit;
+    box-shadow: 0 4px 14px -6px rgba(60,50,140,.22);
+    transition: box-shadow .18s ease;
 }
-.lp-input {
-    width: 100%; height: 50px;
-    padding: 0 15px 0 44px;
-    border: 1px solid var(--lp-border);
-    border-radius: 12px;
-    background: var(--lp-white);
-    color: var(--lp-ink);
-    font-size: .93rem;
-    font-family: inherit;
-    transition: border-color .18s, box-shadow .18s, background .18s;
-}
-.lp-input::placeholder { color: #A0AEC0; }
-.lp-input:hover:not(:focus) { border-color: #CBD5E1; }
-.lp-input:focus {
+:where(body.pg-registration-login-html) .au-input::placeholder{ color: #9aa0b5; }
+:where(body.pg-registration-login-html) .au-input:focus{
     outline: none;
-    border-color: var(--lp-cyan-deep);
-    box-shadow: 0 0 0 4px var(--lp-cyan-soft);
+    box-shadow: 0 0 0 3px rgba(124,92,240,.38), 0 6px 18px -6px rgba(60,50,140,.3);
 }
-.lp-input-wrap:focus-within > svg, .lp-input-wrap:focus-within > i { color: var(--lp-cyan-deep); }
-.lp-input.is-invalid { border-color: #DC2626; background: #FFFBFB; }
-.lp-input.is-invalid:focus { box-shadow: 0 0 0 4px rgba(220, 38, 38, .1); }
-.lp-input:-webkit-autofill,
-.lp-input:-webkit-autofill:hover,
-.lp-input:-webkit-autofill:focus {
-    -webkit-box-shadow: 0 0 0 1000px var(--lp-white) inset;
-    -webkit-text-fill-color: var(--lp-ink);
-    caret-color: var(--lp-ink);
+:where(body.pg-registration-login-html) .au-input.is-invalid{ box-shadow: 0 0 0 2px rgba(239,68,68,.55); }
+:where(body.pg-registration-login-html) .au-input--pw{ padding-right: 52px; }
+:where(body.pg-registration-login-html) .au-eye{
+    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+    width: 38px; height: 38px; border: 0; border-radius: 50%; background: none; cursor: pointer;
+    color: #9aa0b5; font-size: 14px; display: inline-flex; align-items: center; justify-content: center;
+    transition: color .16s ease, background .16s ease;
 }
-.lp-pw-toggle {
-    position: absolute; right: 8px;
-    display: grid; place-items: center;
-    width: 34px; height: 34px;
-    border: none; background: none;
-    border-radius: 9px; cursor: pointer;
-    color: #94A3B8; transition: color .15s, background .15s;
-}
-.lp-pw-toggle:hover { color: var(--lp-ink); background: #F1F5F9; }
-.lp-pw-toggle:focus-visible { outline: 2px solid var(--lp-cyan-deep); outline-offset: 1px; }
-.lp-pw-toggle svg { width: 17px; height: 17px; }
-.lp-error {
-    display: flex; align-items: center; gap: .3rem;
-    margin-top: .4rem;
-    font-size: .78rem; font-weight: 500; color: #DC2626;
-}
+:where(body.pg-registration-login-html) .au-eye:hover{ color: #5b4bc4; background: rgba(124,92,240,.1); }
+:where(body.pg-registration-login-html) .au-error{ display: block; margin: 7px 0 0 20px; font-size: 12.5px; color: #c0392b; }
 
-/* ── Row: remember / forgot ───────────────────────────────────── */
-.lp-row {
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 1rem; margin: .1rem 0 1.4rem;
-}
-.lp-check { display: flex; align-items: center; gap: .55rem; cursor: pointer; user-select: none; }
-.lp-check input {
-    width: 17px; height: 17px; accent-color: var(--lp-cyan-deep);
-    cursor: pointer; border-radius: 5px;
-}
-.lp-check span { font-size: .85rem; color: var(--lp-muted); transition: color .15s; }
-.lp-check:hover span { color: var(--lp-ink); }
-.lp-link { font-size: .85rem; font-weight: 600; color: var(--lp-cyan-deep); text-decoration: none; transition: color .15s; }
-.lp-link:hover { color: #4338ca; text-decoration: underline; text-underline-offset: 2px; }
+/* ── Password strength ──────────────────────────────────────────── */
+:where(body.pg-registration-login-html) .au-strength{ display: flex; align-items: center; gap: 12px; margin: 10px 4px 0; }
+:where(body.pg-registration-login-html) .au-strength__track{ flex: 1; display: flex; gap: 6px; }
+:where(body.pg-registration-login-html) .au-strength__seg{ flex: 1; height: 4px; border-radius: 999px; background: rgba(20,20,45,.16); transition: background .2s ease; }
+:where(body.pg-registration-login-html) .au-strength__seg.is-on-1{ background: #ef4444; }
+:where(body.pg-registration-login-html) .au-strength__seg.is-on-2{ background: #f59e0b; }
+:where(body.pg-registration-login-html) .au-strength__seg.is-on-3{ background: #84cc16; }
+:where(body.pg-registration-login-html) .au-strength__seg.is-on-4{ background: #22c55e; }
+:where(body.pg-registration-login-html) .au-strength__label{ font-size: 11.5px; font-weight: 600; color: #4b4b6b; min-width: 44px; text-align: right; }
 
-/* ── Buttons ──────────────────────────────────────────────────── */
-.lp-btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
-    width: 100%; height: 50px;
-    border: none; border-radius: 12px;
-    font-size: .95rem; font-weight: 700; font-family: inherit;
-    letter-spacing: -.01em; cursor: pointer;
-    transition: background .18s, box-shadow .18s, transform .12s, border-color .18s, color .18s;
-}
-.lp-btn--primary {
-    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
-    color: #fff;
-    box-shadow: 0 1px 2px rgba(79, 70, 229, .35), inset 0 1px 0 rgba(255, 255, 255, .12);
-}
-.lp-btn--primary:hover { background: linear-gradient(135deg, #5b5ef0 0%, #4338ca 100%); box-shadow: 0 4px 14px -4px rgba(79, 70, 229, .5); }
-.lp-btn--primary:active { transform: translateY(1px); box-shadow: 0 1px 2px rgba(79, 70, 229, .3); }
-.lp-btn--primary:disabled { opacity: .65; cursor: not-allowed; transform: none; }
-.lp-btn--ghost {
-    background: var(--lp-white); color: var(--lp-ink);
-    border: 1px solid var(--lp-border);
-    box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
-}
-.lp-btn--ghost:hover { border-color: var(--lp-cyan-deep); color: var(--lp-cyan-deep); background: #FAFAFF; }
-.lp-btn--ghost:active { transform: translateY(1px); }
-.lp-btn .lp-spinner {
-    width: 15px; height: 15px;
-    border: 2px solid rgba(255, 255, 255, .4);
-    border-top-color: #fff; border-radius: 50%;
-    animation: lpSpin .7s linear infinite; display: none;
-}
-.lp-btn.is-loading .lp-spinner { display: inline-block; }
-@keyframes lpSpin { to { transform: rotate(360deg); } }
+/* ── Remember / forgot row (login) ──────────────────────────────── */
+:where(body.pg-registration-login-html) .au-row{ display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 2px 6px; }
+:where(body.pg-registration-login-html) .au-check{ display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: #33334d; cursor: pointer; user-select: none; }
+:where(body.pg-registration-login-html) .au-check input{ width: 16px; height: 16px; accent-color: #4f46e5; cursor: pointer; }
+:where(body.pg-registration-login-html) .au-link{ font-size: 13.5px; font-weight: 600; color: #3b34a8; text-decoration: none; }
+:where(body.pg-registration-login-html) .au-link:hover{ text-decoration: underline; }
 
-/* ── Divider + swap link ──────────────────────────────────────── */
-.lp-divider {
-    display: flex; align-items: center; gap: .9rem;
-    margin: 1.5rem 0 1rem;
-    font-size: .8rem; font-weight: 600; color: var(--lp-muted);
+/* ── Primary action (black pill) ────────────────────────────────── */
+:where(body.pg-registration-login-html) .au-btn-primary{
+    width: 100%; height: 54px; border: 0; border-radius: 27px;
+    background: #0e0e18; color: #fff; font-size: 15px; font-weight: 600; font-family: inherit;
+    cursor: pointer; letter-spacing: .01em;
+    box-shadow: 0 14px 30px -14px rgba(10,10,30,.7);
+    transition: transform .18s cubic-bezier(.22,1,.36,1), background .18s ease, box-shadow .18s ease;
 }
-.lp-divider::before, .lp-divider::after {
-    content: ''; flex: 1; height: 1px; background: var(--lp-border);
-}
-.lp-swap { margin: 0 0 .3rem; }
+:where(body.pg-registration-login-html) .au-btn-primary:hover{ background: #1b1b2c; transform: translateY(-1px); box-shadow: 0 18px 38px -16px rgba(10,10,30,.75); }
+:where(body.pg-registration-login-html) .au-btn-primary:disabled,
+:where(body.pg-registration-login-html) .au-btn-primary.is-loading{ opacity: .68; cursor: wait; transform: none; }
 
-/* ── Alerts ───────────────────────────────────────────────────── */
-.lp-alerts { margin-bottom: 1.1rem; }
-.lp-alert {
-    padding: .7rem .9rem; border-radius: 10px;
-    font-size: .84rem; font-weight: 500; margin-bottom: .5rem;
-    border: 1px solid;
-}
-.lp-alert:last-child { margin-bottom: 0; }
-.lp-alert--error { background: #FEF2F2; color: #B91C1C; border-color: #FECACA; }
-.lp-alert--success { background: #F0FDF4; color: #15803D; border-color: #BBF7D0; }
+:where(body.pg-registration-login-html) .au-alt{ margin: 16px 0 0; font-size: 13.5px; color: #2b2b45; text-align: center; }
+:where(body.pg-registration-login-html) .au-alt a{ color: #14142b; font-weight: 700; text-decoration: none; }
+:where(body.pg-registration-login-html) .au-alt a:hover{ text-decoration: underline; }
 
-/* ── Strength meter ───────────────────────────────────────────── */
-.lp-strength { margin-top: .55rem; }
-.lp-strength__track { display: flex; gap: 4px; }
-.lp-strength__seg { flex: 1; height: 4px; border-radius: 999px; background: var(--lp-border); transition: background .2s; }
-.lp-strength__seg.is-on-1 { background: #DC2626; }
-.lp-strength__seg.is-on-2 { background: #F59E0B; }
-.lp-strength__seg.is-on-3 { background: #84CC16; }
-.lp-strength__seg.is-on-4 { background: #16A34A; }
-.lp-strength__label { display: block; margin-top: .28rem; font-size: .72rem; font-weight: 600; color: var(--lp-muted); }
+:where(body.pg-registration-login-html) .au-or{ margin: 20px 0 18px; font-size: 13.5px; color: #3a3a5c; text-align: center; }
 
-/* ── Footer links ─────────────────────────────────────────────── */
-.lp-foot {
-    display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.1rem;
-    margin-top: 1.4rem; padding-top: 1.2rem;
-    border-top: 1px solid var(--lp-border);
-    font-size: .78rem; color: var(--lp-muted);
+/* ── Social buttons (outlined) ──────────────────────────────────── */
+:where(body.pg-registration-login-html) .au-social{
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    width: 100%; height: 50px; border-radius: 25px;
+    border: 1px solid rgba(20,20,45,.65);
+    background: rgba(255,255,255,.12); color: #14142b;
+    font-size: 14px; font-weight: 500; font-family: inherit; cursor: pointer; text-decoration: none;
+    transition: background .18s ease, transform .18s ease;
 }
-.lp-foot a { color: var(--lp-muted); text-decoration: none; font-weight: 500; transition: color .15s; }
-.lp-foot a:hover { color: var(--lp-cyan-deep); }
-.lp-terms { margin: 1rem 0 0; font-size: .74rem; color: var(--lp-muted); line-height: 1.55; }
-.lp-terms a { color: var(--lp-cyan-deep); text-decoration: none; }
-.lp-terms a:hover { text-decoration: underline; }
+:where(body.pg-registration-login-html) .au-social:hover{ background: rgba(255,255,255,.55); transform: translateY(-1px); }
+:where(body.pg-registration-login-html) .au-social + .au-social{ margin-top: 12px; }
+:where(body.pg-registration-login-html) .au-social svg{ flex: 0 0 auto; }
 
-/* ── Responsive ───────────────────────────────────────────────── */
-@media (max-width: 1100px) {
-    .lp-brand { flex-basis: 46%; padding: 2.25rem 2.25rem; }
+/* ── Terms + legal footer ───────────────────────────────────────── */
+:where(body.pg-registration-login-html) .au-terms{ margin: 26px 0 0; font-size: 12.5px; color: #3a3a5c; text-align: center; }
+:where(body.pg-registration-login-html) .au-terms a{ color: #3b34a8; font-weight: 600; text-decoration: none; }
+:where(body.pg-registration-login-html) .au-terms a:hover{ text-decoration: underline; }
+:where(body.pg-registration-login-html) .au-legal{ margin: 20px 0 0; text-align: center; font-size: 12.5px; color: rgba(40,34,90,.78); }
+:where(body.pg-registration-login-html) .au-legal a{ color: rgba(40,34,90,.9); text-decoration: none; margin: 0 7px; }
+:where(body.pg-registration-login-html) .au-legal a:hover{ text-decoration: underline; }
+
+/* ── Responsive ─────────────────────────────────────────────────── */
+@media (max-width: 900px){
+    :where(body.pg-registration-login-html) .au-grid{ grid-template-columns: 1fr; gap: 30px; }
+    :where(body.pg-registration-login-html) .au-card{ padding: 38px 26px 34px; border-radius: 24px; }
+    :where(body.pg-registration-login-html) .au-title{ margin-bottom: 26px; }
+    :where(body.pg-registration-login-html) .s-cube{ width: 118px; height: 118px; right: 5%; top: 14px; }
+    :where(body.pg-registration-login-html) .s-ring{ width: 140px; height: 110px; left: 3%; }
+    :where(body.pg-registration-login-html) .s-spheres,
+    :where(body.pg-registration-login-html) .s-blur-cyl{ display: none; }
 }
-@media (max-width: 820px) {
-    .lp-page { flex-direction: column; }
-    .lp-brand { display: none; }
-    .lp-auth { flex: 1; align-items: flex-start; padding: 2rem 1.5rem 2.5rem; }
-    .lp-auth__brand { display: flex; }
-    .lp-auth__logo { display: none; }
-}
-@media (max-width: 480px) {
-    .lp-auth { padding: 1.25rem 1rem 2rem; }
-    .lp-auth__inner { padding: 1.6rem 1.35rem 1.4rem; border-radius: 14px; }
-    .lp-auth__title { font-size: 1.4rem; }
-    .lp-row { flex-direction: column; align-items: flex-start; gap: .7rem; }
+@media (max-width: 560px){
+    :where(body.pg-registration-login-html) .au-stage{ padding: 32px 14px; }
+    :where(body.pg-registration-login-html) .au-shape{ display: none; }
 }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="lp-page{% if active_panel == 'signup' %} lp-page--flip{% endif %}">
+<div class="au-stage">
 
-    <!-- ══ LEFT: brand experience ══ -->
-    <aside class="lp-brand">
-        <div class="lp-brand__top">
-            <img class="lp-brand__logo" src="{% static 'img/logo.png' %}" alt="OnWebApp">
-        </div>
+    <!-- ══ Floating 3D shapes ══ -->
+    <span class="au-shape s-blob" aria-hidden="true"></span>
 
-        <div class="lp-hero">
-            <img class="lp-hero__logo" src="{% static 'img/logo.png' %}" alt="">
-            {% if active_panel == 'signup' %}
-                <h1 class="lp-hero__title">{% trans "Join OnWebApp today." %}</h1>
-                <p class="lp-hero__sub">{% trans "Create your account and start connecting your operations in minutes." %}</p>
-            {% else %}
-                <h1 class="lp-hero__title">{% trans "Welcome back to OnWebApp." %}</h1>
-                <p class="lp-hero__sub">{% trans "Sign in to continue to your connected workspace." %}</p>
-            {% endif %}
-        </div>
+    <span class="au-shape s-spheres" aria-hidden="true">
+        <svg viewBox="0 0 190 150">
+            <defs>
+                <radialGradient id="auSphW" cx="34%" cy="30%" r="72%">
+                    <stop offset="0" stop-color="#ffffff"/><stop offset="55%" stop-color="#dfe0f7"/><stop offset="100%" stop-color="#b7b7d8"/>
+                </radialGradient>
+            </defs>
+            <circle cx="118" cy="60" r="30" fill="url(#auSphW)" opacity=".95"/>
+            <circle cx="92" cy="92" r="20" fill="url(#auSphW)" opacity=".9"/>
+            <circle cx="140" cy="98" r="16" fill="url(#auSphW)" opacity=".85"/>
+            <circle cx="150" cy="46" r="12" fill="url(#auSphW)" opacity=".8"/>
+        </svg>
+    </span>
 
-        <p class="lp-brand__caption">{% trans "AI Automation  ·  System Integration  ·  Business Intelligence" %}</p>
-    </aside>
+    <span class="au-shape s-cube" aria-hidden="true">
+        <svg viewBox="0 0 200 200">
+            <defs>
+                <linearGradient id="auCubeTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8aa3ff"/><stop offset="1" stop-color="#4a63ff"/></linearGradient>
+                <linearGradient id="auCubeL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4257f5"/><stop offset="1" stop-color="#2a37c8"/></linearGradient>
+                <linearGradient id="auCubeR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3648e2"/><stop offset="1" stop-color="#1d28a6"/></linearGradient>
+            </defs>
+            <polygon points="100,18 178,60 100,102 22,60" fill="url(#auCubeTop)"/>
+            <polygon points="22,60 100,102 100,182 22,140" fill="url(#auCubeL)"/>
+            <polygon points="178,60 100,102 100,182 178,140" fill="url(#auCubeR)"/>
+        </svg>
+    </span>
 
-    <!-- ══ RIGHT: authentication ══ -->
-    <main class="lp-auth">
-        <div class="lp-auth__inner">
+    <span class="au-shape s-ring" aria-hidden="true">
+        <svg viewBox="0 0 200 156">
+            <defs>
+                <linearGradient id="auRing" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#7990ff"/><stop offset=".5" stop-color="#4157f2"/><stop offset="1" stop-color="#2431b2"/>
+                </linearGradient>
+            </defs>
+            <ellipse cx="100" cy="78" rx="62" ry="40" fill="none" stroke="url(#auRing)" stroke-width="34"/>
+        </svg>
+    </span>
 
-            <div class="lp-auth__brand">
-                <img src="{% static 'img/logo.png' %}" alt="OnWebApp">
-            </div>
+    <span class="au-shape s-sphere-dark" aria-hidden="true">
+        <svg viewBox="0 0 100 100">
+            <defs>
+                <radialGradient id="auSphD" cx="34%" cy="28%" r="78%">
+                    <stop offset="0" stop-color="#6d6d8c"/><stop offset="45%" stop-color="#2a2a3d"/><stop offset="100%" stop-color="#0e0e18"/>
+                </radialGradient>
+            </defs>
+            <circle cx="50" cy="50" r="48" fill="url(#auSphD)"/>
+        </svg>
+    </span>
 
-            {% if active_panel == 'signup' %}
-                <img class="lp-auth__logo" src="{% static 'img/logo.png' %}" alt="OnWebApp">
-                <h2 class="lp-auth__title">{% trans "Create your account" %}</h2>
-                <p class="lp-auth__sub">{% trans "Start building connected operations in minutes." %}</p>
-            {% else %}
-                <img class="lp-auth__logo" src="{% static 'img/logo.png' %}" alt="OnWebApp">
-                <h2 class="lp-auth__title">{% trans "Welcome back" %}</h2>
-                <p class="lp-auth__sub">{% trans "Sign in to your OnWebApp account." %}</p>
-            {% endif %}
+    <span class="au-shape s-blur-cyl" aria-hidden="true"></span>
+
+    <!-- ══ Frosted-glass auth card ══ -->
+    <div class="au-wrap">
+        <div class="au-card">
+
+            <h1 class="au-title">{% if active_panel == 'signup' %}{% trans "Sign Up" %}{% else %}{% trans "Sign In" %}{% endif %}</h1>
 
             {% if messages %}
-                <div class="lp-alerts" role="status" aria-live="polite">
+                <div class="au-alerts" role="status" aria-live="polite">
                     {% for message in messages %}
-                        <div class="lp-alert {% if message.tags == 'success' %}lp-alert--success{% else %}lp-alert--error{% endif %}">{{ message }}</div>
+                        <div class="au-alert {% if message.tags == 'success' %}au-alert--success{% else %}au-alert--error{% endif %}">{{ message }}</div>
                     {% endfor %}
                 </div>
             {% endif %}
 
             {% if active_panel == 'signup' %}
-            <!-- ══ SIGNUP FORM ══ -->
+            <!-- ══ SIGN UP ══ -->
             <form method="post" action="{% url 'users:signup' %}" novalidate>
                 {% csrf_token %}
+                <div class="au-grid">
 
-                <div class="lp-name-row">
-                    <div class="lp-field">
-                        <label for="signup-first-name">{% trans "First name" %}</label>
-                        <div class="lp-input-wrap">
-                            <i data-lucide="user"></i>
-                            <input type="text" id="signup-first-name" name="first_name" class="lp-input {% if signup_form.first_name.errors %}is-invalid{% endif %}"
+                    <!-- Left: fields -->
+                    <div class="au-fields">
+                        <div class="au-field">
+                            <label class="au-sr" for="signup-first-name">{% trans "First name" %}</label>
+                            <input type="text" id="signup-first-name" name="first_name" class="au-input {% if signup_form.first_name.errors %}is-invalid{% endif %}"
                                    placeholder="{% trans 'First name' %}" autocomplete="given-name"
                                    value="{% if signup_form.first_name.value %}{{ signup_form.first_name.value }}{% endif %}">
+                            {% for error in signup_form.first_name.errors %}<span class="au-error">{{ error }}</span>{% endfor %}
                         </div>
-                        {% for error in signup_form.first_name.errors %}<span class="lp-error">{{ error }}</span>{% endfor %}
-                    </div>
 
-                    <div class="lp-field">
-                        <label for="signup-last-name">{% trans "Last name" %}</label>
-                        <div class="lp-input-wrap">
-                            <i data-lucide="user"></i>
-                            <input type="text" id="signup-last-name" name="last_name" class="lp-input {% if signup_form.last_name.errors %}is-invalid{% endif %}"
+                        <div class="au-field">
+                            <label class="au-sr" for="signup-last-name">{% trans "Last name" %}</label>
+                            <input type="text" id="signup-last-name" name="last_name" class="au-input {% if signup_form.last_name.errors %}is-invalid{% endif %}"
                                    placeholder="{% trans 'Last name' %}" autocomplete="family-name"
                                    value="{% if signup_form.last_name.value %}{{ signup_form.last_name.value }}{% endif %}">
+                            {% for error in signup_form.last_name.errors %}<span class="au-error">{{ error }}</span>{% endfor %}
                         </div>
-                        {% for error in signup_form.last_name.errors %}<span class="lp-error">{{ error }}</span>{% endfor %}
-                    </div>
-                </div>
 
-                <div class="lp-field">
-                    <label for="signup-username">{% trans "Username" %}</label>
-                    <div class="lp-input-wrap">
-                        <i data-lucide="user"></i>
-                        <input type="text" id="signup-username" name="username" class="lp-input {% if signup_form.username.errors %}is-invalid{% endif %}"
-                               placeholder="{% trans 'Choose a username' %}" required autocomplete="username"
-                               value="{% if signup_form.username.value %}{{ signup_form.username.value }}{% endif %}">
-                    </div>
-                    {% for error in signup_form.username.errors %}<span class="lp-error">{{ error }}</span>{% endfor %}
-                </div>
+                        <div class="au-field">
+                            <label class="au-sr" for="signup-username">{% trans "Username" %}</label>
+                            <input type="text" id="signup-username" name="username" class="au-input {% if signup_form.username.errors %}is-invalid{% endif %}"
+                                   placeholder="{% trans 'Username' %}" required autocomplete="username"
+                                   value="{% if signup_form.username.value %}{{ signup_form.username.value }}{% endif %}">
+                            {% for error in signup_form.username.errors %}<span class="au-error">{{ error }}</span>{% endfor %}
+                        </div>
 
-                <div class="lp-field">
-                    <label for="signup-email">{% trans "Email address" %}</label>
-                    <div class="lp-input-wrap">
-                        <i data-lucide="mail"></i>
-                        <input type="email" id="signup-email" name="email" class="lp-input {% if signup_form.email.errors %}is-invalid{% endif %}"
-                               placeholder="{% trans 'you@company.com' %}" required autocomplete="email"
-                               value="{% if signup_form.email.value %}{{ signup_form.email.value }}{% endif %}">
-                    </div>
-                    {% for error in signup_form.email.errors %}<span class="lp-error">{{ error }}</span>{% endfor %}
-                </div>
+                        <div class="au-field">
+                            <label class="au-sr" for="signup-email">{% trans "Email address" %}</label>
+                            <input type="email" id="signup-email" name="email" class="au-input {% if signup_form.email.errors %}is-invalid{% endif %}"
+                                   placeholder="{% trans 'Email Address' %}" required autocomplete="email"
+                                   value="{% if signup_form.email.value %}{{ signup_form.email.value }}{% endif %}">
+                            {% for error in signup_form.email.errors %}<span class="au-error">{{ error }}</span>{% endfor %}
+                        </div>
 
-                <div class="lp-field">
-                    <label for="signup-password1">{% trans "Password" %}</label>
-                    <div class="lp-input-wrap">
-                        <i data-lucide="lock"></i>
-                        <input type="password" id="signup-password1" name="password1"
-                               class="lp-input {% if signup_form.password1.errors %}is-invalid{% endif %}"
-                               placeholder="{% trans 'Create a password' %}" required autocomplete="new-password"
-                               aria-describedby="signup-strength-label">
-                        <button type="button" class="lp-pw-toggle" onclick="togglePw('signup-password1', this)" aria-label="{% trans 'Show password' %}">
-                            <i data-lucide="eye" class="lp-eye-open"></i>
-                            <i data-lucide="eye-off" class="lp-eye-closed" style="display:none"></i>
+                        <div class="au-field">
+                            <label class="au-sr" for="signup-password1">{% trans "Password" %}</label>
+                            <input type="password" id="signup-password1" name="password1"
+                                   class="au-input au-input--pw {% if signup_form.password1.errors %}is-invalid{% endif %}"
+                                   placeholder="{% trans 'Password' %}" required autocomplete="new-password"
+                                   aria-describedby="signup-strength-label">
+                            <button type="button" class="au-eye" onclick="togglePw('signup-password1', this)" aria-label="{% trans 'Show password' %}">
+                                <i class="fas fa-eye au-eye-open"></i>
+                                <i class="fas fa-eye-slash au-eye-closed" style="display:none"></i>
+                            </button>
+                            {% for error in signup_form.password1.errors %}<span class="au-error">{{ error }}</span>{% endfor %}
+                            <div class="au-strength" id="signup-strength" aria-hidden="true">
+                                <div class="au-strength__track">
+                                    <span class="au-strength__seg"></span>
+                                    <span class="au-strength__seg"></span>
+                                    <span class="au-strength__seg"></span>
+                                    <span class="au-strength__seg"></span>
+                                </div>
+                                <span class="au-strength__label" id="signup-strength-label"></span>
+                            </div>
+                        </div>
+
+                        <div class="au-field">
+                            <label class="au-sr" for="signup-password2">{% trans "Confirm password" %}</label>
+                            <input type="password" id="signup-password2" name="password2"
+                                   class="au-input au-input--pw {% if signup_form.password2.errors %}is-invalid{% endif %}"
+                                   placeholder="{% trans 'Confirm Password' %}" required autocomplete="new-password">
+                            <button type="button" class="au-eye" onclick="togglePw('signup-password2', this)" aria-label="{% trans 'Show password' %}">
+                                <i class="fas fa-eye au-eye-open"></i>
+                                <i class="fas fa-eye-slash au-eye-closed" style="display:none"></i>
+                            </button>
+                            {% for error in signup_form.password2.errors %}<span class="au-error">{{ error }}</span>{% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Right: actions -->
+                    <div class="au-side">
+                        <button type="submit" class="au-btn-primary">{% trans "Sign Up" %}</button>
+
+                        <p class="au-alt">{% trans "Already have an account?" %} <a href="{% url 'users:login_view' %}">{% trans "Sign In" %}</a></p>
+
+                        <p class="au-or">{% trans "Or" %}</p>
+
+                        <button type="button" class="au-social" aria-label="{% trans 'Sign up with Google' %}">
+                            <svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true">
+                                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                                <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.97-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.97 6.19C6.51 42.62 14.62 48 24 48z"/>
+                            </svg>
+                            {% trans "Sign up with Google" %}
+                        </button>
+
+                        <button type="button" class="au-social" aria-label="{% trans 'Sign up with Facebook' %}">
+                            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                                <path fill="#1877F2" d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.89v2.25h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z"/>
+                            </svg>
+                            {% trans "Sign up with Facebook" %}
                         </button>
                     </div>
-                    {% for error in signup_form.password1.errors %}<span class="lp-error">{{ error }}</span>{% endfor %}
-                    <div class="lp-strength" id="signup-strength" aria-hidden="true">
-                        <div class="lp-strength__track">
-                            <span class="lp-strength__seg"></span>
-                            <span class="lp-strength__seg"></span>
-                            <span class="lp-strength__seg"></span>
-                            <span class="lp-strength__seg"></span>
-                        </div>
-                        <span class="lp-strength__label" id="signup-strength-label"></span>
-                    </div>
                 </div>
 
-                <div class="lp-field">
-                    <label for="signup-password2">{% trans "Confirm password" %}</label>
-                    <div class="lp-input-wrap">
-                        <i data-lucide="lock"></i>
-                        <input type="password" id="signup-password2" name="password2"
-                               class="lp-input {% if signup_form.password2.errors %}is-invalid{% endif %}"
-                               placeholder="{% trans 'Confirm your password' %}" required autocomplete="new-password">
-                        <button type="button" class="lp-pw-toggle" onclick="togglePw('signup-password2', this)" aria-label="{% trans 'Show password' %}">
-                            <i data-lucide="eye" class="lp-eye-open"></i>
-                            <i data-lucide="eye-off" class="lp-eye-closed" style="display:none"></i>
-                        </button>
-                    </div>
-                    {% for error in signup_form.password2.errors %}<span class="lp-error">{{ error }}</span>{% endfor %}
-                </div>
-
-                <button type="submit" class="lp-btn lp-btn--primary">
-                    <span class="lp-spinner" aria-hidden="true"></span>{% trans "Create account" %}
-                </button>
-
-                <p class="lp-terms">
+                <p class="au-terms">
                     {% trans "By creating an account you agree to our" %}
                     <a href="{% url 'home:terms' %}">{% trans "Terms" %}</a> {% trans "and" %}
                     <a href="{% url 'home:privacy' %}">{% trans "Privacy Policy" %}</a>.
                 </p>
             </form>
 
-            <p class="lp-divider">{% trans "Already have an account?" %}</p>
-            <div class="lp-swap">
-                <a href="{% url 'users:login_view' %}" class="lp-btn lp-btn--ghost">{% trans "Sign in" %}</a>
-            </div>
-
             {% else %}
-            <!-- ══ LOGIN FORM ══ -->
+            <!-- ══ SIGN IN ══ -->
             <form method="post" action="{% url 'users:login_view' %}" novalidate>
                 {% csrf_token %}
                 <input type="hidden" name="next" value="{{ request.GET.next|default:'' }}">
+                <div class="au-grid">
 
-                <div class="lp-field">
-                    <label for="login-email">{% trans "Email address" %}</label>
-                    <div class="lp-input-wrap">
-                        <i data-lucide="mail"></i>
-                        <input type="email" id="login-email" name="email" class="lp-input"
-                               placeholder="{% trans 'you@company.com' %}" required autocomplete="email">
+                    <!-- Left: fields -->
+                    <div class="au-fields">
+                        <div class="au-field">
+                            <label class="au-sr" for="login-email">{% trans "Email address" %}</label>
+                            <input type="email" id="login-email" name="email" class="au-input"
+                                   placeholder="{% trans 'Email Address' %}" required autocomplete="email">
+                        </div>
+
+                        <div class="au-field">
+                            <label class="au-sr" for="login-password">{% trans "Password" %}</label>
+                            <input type="password" id="login-password" name="password" class="au-input au-input--pw"
+                                   placeholder="{% trans 'Password' %}" required autocomplete="current-password">
+                            <button type="button" class="au-eye" onclick="togglePw('login-password', this)" aria-label="{% trans 'Show password' %}">
+                                <i class="fas fa-eye au-eye-open"></i>
+                                <i class="fas fa-eye-slash au-eye-closed" style="display:none"></i>
+                            </button>
+                        </div>
+
+                        <div class="au-row">
+                            <label class="au-check">
+                                <input type="checkbox" name="remember">
+                                <span>{% trans "Remember me" %}</span>
+                            </label>
+                            <a class="au-link" href="{% url 'users:password_reset' %}">{% trans "Forgot password?" %}</a>
+                        </div>
                     </div>
-                </div>
 
-                <div class="lp-field">
-                    <label for="login-password">{% trans "Password" %}</label>
-                    <div class="lp-input-wrap">
-                        <i data-lucide="lock"></i>
-                        <input type="password" id="login-password" name="password" class="lp-input"
-                               placeholder="{% trans 'Enter your password' %}" required autocomplete="current-password">
-                        <button type="button" class="lp-pw-toggle" onclick="togglePw('login-password', this)" aria-label="{% trans 'Show password' %}">
-                            <i data-lucide="eye" class="lp-eye-open"></i>
-                            <i data-lucide="eye-off" class="lp-eye-closed" style="display:none"></i>
+                    <!-- Right: actions -->
+                    <div class="au-side">
+                        <button type="submit" class="au-btn-primary">{% trans "Sign In" %}</button>
+
+                        <p class="au-alt">{% trans "New to OnWebApp?" %} <a href="{% url 'users:signup' %}">{% trans "Sign up" %}</a></p>
+
+                        <p class="au-or">{% trans "Or" %}</p>
+
+                        <button type="button" class="au-social" aria-label="{% trans 'Sign in with Google' %}">
+                            <svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true">
+                                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                                <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.97-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.97 6.19C6.51 42.62 14.62 48 24 48z"/>
+                            </svg>
+                            {% trans "Sign in with Google" %}
+                        </button>
+
+                        <button type="button" class="au-social" aria-label="{% trans 'Sign in with Facebook' %}">
+                            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                                <path fill="#1877F2" d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.89v2.25h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z"/>
+                            </svg>
+                            {% trans "Sign in with Facebook" %}
                         </button>
                     </div>
                 </div>
-
-                <div class="lp-row">
-                    <label class="lp-check">
-                        <input type="checkbox" name="remember">
-                        <span>{% trans "Remember me" %}</span>
-                    </label>
-                    <a class="lp-link" href="{% url 'users:password_reset' %}">{% trans "Forgot password?" %}</a>
-                </div>
-
-                <button type="submit" class="lp-btn lp-btn--primary">
-                    <span class="lp-spinner" aria-hidden="true"></span>{% trans "Sign in" %}
-                </button>
             </form>
-
-            <p class="lp-divider">{% trans "New to OnWebApp?" %}</p>
-            <div class="lp-swap">
-                <a href="{% url 'users:signup' %}" class="lp-btn lp-btn--ghost">{% trans "Create an account" %}</a>
-            </div>
-
             {% endif %}
 
-            <div class="lp-foot">
-                <span>{% trans "© OnWebApp" %}</span>
-                <a href="{% url 'home:privacy' %}">{% trans "Privacy Policy" %}</a>
-                <a href="{% url 'home:terms' %}">{% trans "Terms" %}</a>
-                <a href="{% url 'contact:contact' %}">{% trans "Support" %}</a>
-            </div>
-
         </div>
-    </main>
+
+        <p class="au-legal">
+            <span>{% trans "© OnWebApp" %}</span>
+            <a href="{% url 'home:privacy' %}">{% trans "Privacy Policy" %}</a>
+            <a href="{% url 'home:terms' %}">{% trans "Terms" %}</a>
+            <a href="{% url 'contact:contact' %}">{% trans "Support" %}</a>
+        </p>
+    </div>
 
 </div>
 {% endblock %}
@@ -512,8 +441,8 @@
 <script>
 function togglePw(inputId, btn) {
     var input = document.getElementById(inputId);
-    var open = btn.querySelector('.lp-eye-open');
-    var closed = btn.querySelector('.lp-eye-closed');
+    var open = btn.querySelector('.au-eye-open');
+    var closed = btn.querySelector('.au-eye-closed');
     var showing = input.type === 'text';
     input.type = showing ? 'password' : 'text';
     if (open && closed) {
@@ -534,23 +463,23 @@ function scorePassword(pw) {
 }
 
 function updateStrength(pw) {
-    var segs = document.querySelectorAll('#signup-strength .lp-strength__seg');
+    var segs = document.querySelectorAll('#signup-strength .au-strength__seg');
     var label = document.getElementById('signup-strength-label');
     if (!segs.length || !label) return;
     var score = scorePassword(pw);
     var labels = ['', '{% filter escapejs %}{% trans "Weak" %}{% endfilter %}', '{% filter escapejs %}{% trans "Fair" %}{% endfilter %}', '{% filter escapejs %}{% trans "Good" %}{% endfilter %}', '{% filter escapejs %}{% trans "Strong" %}{% endfilter %}'];
     segs.forEach(function(seg, i) {
-        seg.className = 'lp-strength__seg';
+        seg.className = 'au-strength__seg';
         if (pw && i < score) seg.classList.add('is-on-' + score);
     });
     label.textContent = pw ? labels[score] : '';
 }
 
 document.addEventListener('DOMContentLoaded', function() {
-    /* Disable submit + show spinner while posting (prevents double-submit) */
+    /* Disable submit + show loading state while posting (prevents double-submit) */
     document.querySelectorAll('form').forEach(function(form) {
         form.addEventListener('submit', function() {
-            var btn = form.querySelector('.lp-btn--primary');
+            var btn = form.querySelector('.au-btn-primary');
             if (!btn || btn.dataset.busy) return;
             btn.dataset.busy = '1';
             btn.disabled = true;

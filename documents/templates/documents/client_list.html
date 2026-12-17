@@ -5,19 +5,24 @@
 
 {% block meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 
-{% block content %}
-<div class="container-fluid px-4 py-4">
-    {% include 'documents/_messages.html' %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'crm:client_tracking_portal' %}">Dashboard</a></li>
+<li class="breadcrumb-item active" aria-current="page">Your Documents</li>
+{% endblock %}
 
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-        <div>
-            <h1 class="h3 fw-bold mb-1">Your Documents</h1>
-            <p class="text-muted mb-0">Invoices, quotations, contracts and receipts shared with you.</p>
-        </div>
-        <a href="{% url 'crm:client_tracking_portal' %}" class="btn btn-outline-secondary">
-            <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
-        </a>
-    </div>
+{% block page_title %}Your Documents{% endblock %}
+{% block page_subtitle %}Invoices, quotations, contracts and receipts shared with you.{% endblock %}
+
+{% block page_actions %}
+<div class="d-flex gap-2 flex-wrap justify-content-end">
+    <a href="{% url 'crm:client_tracking_portal' %}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+    </a>
+</div>
+{% endblock %}
+
+{% block dashboard_content %}
+    {% include 'documents/_messages.html' %}
 
     <div class="row g-3 mb-4">
         <div class="col-md-4">
@@ -113,5 +118,4 @@
             </table>
         </div>
     </div>
-</div>
 {% endblock %}

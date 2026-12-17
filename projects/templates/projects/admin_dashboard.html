@@ -1,72 +1,69 @@
 {% extends 'base.html' %}
+{% load workload_tags %}
 
 {% block title %}Project Operations Dashboard{% endblock %}
 
-{% block content %}
-<div class="container py-5">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h1 class="display-5 fw-bold mb-1">Project Operations Dashboard</h1>
-            <p class="text-muted mb-0">Monitor projects, client approvals, and requests in one place.</p>
-        </div>
-        <div class="d-flex gap-2">
-            <a href="{% url 'documents:admin_list' %}" class="btn btn-primary">
-                <i class="bi bi-file-earmark-text me-2"></i>Documents
-            </a>
-            <a href="{% url 'projects:platform_dashboard' %}" class="btn btn-outline-primary">
-                <i class="bi bi-graph-up-arrow me-2"></i>Platform KPIs
-            </a>
-            <a href="{% url 'projects:admin_team_management' %}" class="btn btn-outline-secondary">
-                <i class="bi bi-people-fill me-2"></i>Team Management
-            </a>
-        </div>
-    </div>
+{% block page_title %}Project Operations Dashboard{% endblock %}
+{% block page_subtitle %}Monitor projects, client approvals, and requests in one place.{% endblock %}
+
+{% block page_actions %}
+<div class="d-flex gap-2 flex-wrap justify-content-end">
+    {% if user|is_global_manager %}
+    <a href="{% url 'rpa_dashboard:rpa_dashboard' %}" class="btn btn-light border rounded-pill px-3 fw-700">
+        <i class="bi bi-robot me-2"></i>RPA Dashboard
+    </a>
+    {% endif %}
+    <a href="{% url 'documents:admin_list' %}" class="btn btn-primary rounded-pill px-4 fw-700">
+        <i class="bi bi-file-earmark-text me-2"></i>Documents
+    </a>
+    <a href="{% url 'projects:platform_dashboard' %}" class="btn btn-light border rounded-pill px-3 fw-700">
+        <i class="bi bi-graph-up-arrow me-2"></i>Platform KPIs
+    </a>
+    <a href="{% url 'projects:admin_team_management' %}" class="btn btn-light border rounded-pill px-3 fw-700">
+        <i class="bi bi-people-fill me-2"></i>Team Management
+    </a>
+</div>
+{% endblock %}
+
+{% block dashboard_content %}
 
     <!-- Summary Metrics -->
     <div class="row g-3 mb-4">
         <div class="col-md-3">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="text-muted small">Total Projects</span>
-                        <i class="bi bi-folder2-open text-primary fs-4"></i>
-                    </div>
-                    <h3 class="fw-bold mb-0">{{ total_projects }}</h3>
+            <div class="dash-stat">
+                <div class="dash-stat-top">
+                    <span class="dash-stat-label">Total Projects</span>
+                    <span class="dash-stat-icon bg-primary-soft text-primary"><i class="bi bi-folder2-open"></i></span>
                 </div>
+                <div class="dash-stat-value">{{ total_projects }}</div>
             </div>
         </div>
         <div class="col-md-3">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="text-muted small">Delayed Projects</span>
-                        <i class="bi bi-exclamation-triangle-fill text-danger fs-4"></i>
-                    </div>
-                    <h3 class="fw-bold mb-0">{{ delayed_projects }}</h3>
+            <div class="dash-stat">
+                <div class="dash-stat-top">
+                    <span class="dash-stat-label">Delayed Projects</span>
+                    <span class="dash-stat-icon bg-danger-soft text-danger"><i class="bi bi-exclamation-triangle-fill"></i></span>
                 </div>
+                <div class="dash-stat-value">{{ delayed_projects }}</div>
             </div>
         </div>
         <div class="col-md-3">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="text-muted small">Pending Client Approvals</span>
-                        <i class="bi bi-check2-square text-warning fs-4"></i>
-                    </div>
-                    <h3 class="fw-bold mb-0">{{ pending_approvals }}</h3>
+            <div class="dash-stat">
+                <div class="dash-stat-top">
+                    <span class="dash-stat-label">Pending Client Approvals</span>
+                    <span class="dash-stat-icon bg-warning-soft text-warning"><i class="bi bi-check2-square"></i></span>
                 </div>
+                <div class="dash-stat-value">{{ pending_approvals }}</div>
             </div>
         </div>
         <div class="col-md-3">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="text-muted small">Open CRM Requests</span>
-                        <i class="bi bi-life-preserver text-info fs-4"></i>
-                    </div>
-                    <h3 class="fw-bold mb-0">{{ open_requests }}</h3>
-                    <small class="text-muted">{{ total_customers }} customers</small>
+            <div class="dash-stat">
+                <div class="dash-stat-top">
+                    <span class="dash-stat-label">Open CRM Requests</span>
+                    <span class="dash-stat-icon bg-info-soft text-info"><i class="bi bi-life-preserver"></i></span>
                 </div>
+                <div class="dash-stat-value">{{ open_requests }}</div>
+                <small class="text-secondary fw-600">{{ total_customers }} customers</small>
             </div>
         </div>
     </div>
@@ -75,71 +72,74 @@
         <!-- Left: Projects & Website Requests -->
         <div class="col-lg-8">
             <!-- Status Filters -->
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="mb-0">Projects</h5>
-                <div class="btn-group btn-group-sm" role="group" aria-label="Status filter">
-                    <a href="{% url 'projects:admin_dashboard' %}" class="btn btn-outline-secondary {% if not request.GET.status %}active{% endif %}">All</a>
-                    <a href="?status=PLANNING" class="btn btn-outline-secondary {% if request.GET.status == 'PLANNING' %}active{% endif %}">Planning</a>
-                    <a href="?status=DESIGN" class="btn btn-outline-secondary {% if request.GET.status == 'DESIGN' %}active{% endif %}">Design</a>
-                    <a href="?status=DEVELOPMENT" class="btn btn-outline-secondary {% if request.GET.status == 'DEVELOPMENT' %}active{% endif %}">Development</a>
-                    <a href="?status=DELIVERY" class="btn btn-outline-secondary {% if request.GET.status == 'DELIVERY' %}active{% endif %}">Delivery</a>
-                    <a href="?status=DELAYED" class="btn btn-outline-danger {% if request.GET.status == 'DELAYED' %}active{% endif %}">Delayed</a>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+                <h5 class="fw-800 mb-0">Projects</h5>
+                <div class="dash-pills" role="group" aria-label="Status filter">
+                    <a href="{% url 'projects:admin_dashboard' %}" class="dash-pill {% if not request.GET.status %}active{% endif %}">All</a>
+                    <a href="?status=PLANNING" class="dash-pill {% if request.GET.status == 'PLANNING' %}active{% endif %}">Planning</a>
+                    <a href="?status=DESIGN" class="dash-pill {% if request.GET.status == 'DESIGN' %}active{% endif %}">Design</a>
+                    <a href="?status=DEVELOPMENT" class="dash-pill {% if request.GET.status == 'DEVELOPMENT' %}active{% endif %}">Development</a>
+                    <a href="?status=DELIVERY" class="dash-pill {% if request.GET.status == 'DELIVERY' %}active{% endif %}">Delivery</a>
+                    <a href="?status=DELAYED" class="dash-pill {% if request.GET.status == 'DELAYED' %}active{% endif %}">Delayed</a>
                 </div>
             </div>
 
-            <div class="card border-0 shadow-sm mb-4">
-                <div class="card-body">
+            <div class="dash-card mb-4">
+                <div class="p-0">
                     <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0">
-                            <thead class="table-light">
+                        <table class="table align-middle mb-0">
+                            <thead>
                                 <tr>
-                                    <th>Project</th>
-                                    <th>Client</th>
-                                    <th>Status</th>
-                                    <th>Agile</th>
-                                    <th class="text-end">Actions</th>
+                                    <th class="px-4 py-3">Project</th>
+                                    <th class="px-4 py-3">Client</th>
+                                    <th class="px-4 py-3">Status</th>
+                                    <th class="px-4 py-3">Agile</th>
+                                    <th class="px-4 py-3 text-end">Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {% for project in projects %}
                                 <tr>
-                                    <td>
-                                        <div class="fw-bold">{{ project.title }}</div>
-                                        <small class="text-muted">{{ project.get_project_type_display }}</small>
+                                    <td class="px-4 py-3">
+                                        <div class="fw-700">{{ project.title }}</div>
+                                        <small class="text-secondary">{{ project.get_project_type_display }}</small>
                                     </td>
                                     <td>{{ project.client.username }}</td>
                                     <td>
-                                        <span class="badge
-                                            {% if project.current_status == 'DELAYED' %} bg-danger
-                                            {% elif project.current_status == 'ON_HOLD' %} bg-warning text-dark
-                                            {% elif project.current_status == 'COMPLETED' %} bg-success
-                                            {% else %} bg-secondary
+                                        <span class="badge rounded-pill px-3 py-2 fw-800
+                                            {% if project.current_status == 'DELAYED' %} bg-danger-soft text-danger
+                                            {% elif project.current_status == 'ON_HOLD' %} bg-warning-soft text-warning
+                                            {% elif project.current_status == 'COMPLETED' %} bg-success-soft text-success
+                                            {% else %} bg-surface-secondary text-secondary
                                             {% endif %}">
                                             {{ project.get_current_status_display }}
                                         </span>
                                     </td>
                                     <td>
-                                        <span class="badge
-                                            {% if project.agile_status == 'APPROVED' %} bg-success
-                                            {% elif project.agile_status == 'AWAITING_APPROVAL' %} bg-warning text-dark
-                                            {% elif project.agile_status == 'CHANGES_REQUESTED' %} bg-danger
-                                            {% else %} bg-secondary
+                                        <span class="badge rounded-pill px-3 py-2 fw-800
+                                            {% if project.agile_status == 'APPROVED' %} bg-success-soft text-success
+                                            {% elif project.agile_status == 'AWAITING_APPROVAL' %} bg-warning-soft text-warning
+                                            {% elif project.agile_status == 'CHANGES_REQUESTED' %} bg-danger-soft text-danger
+                                            {% else %} bg-surface-secondary text-secondary
                                             {% endif %}">
                                             {{ project.get_agile_status_display }}
                                         </span>
                                         {% if project.needs_client_action %}
-                                            <span class="badge bg-info text-dark ms-1">Needs Client Action</span>
+                                            <span class="badge bg-info-soft text-info rounded-pill px-3 py-2 fw-800 ms-1">Needs Client Action</span>
                                         {% endif %}
                                     </td>
                                     <td class="text-end">
-                                        <a href="{% url 'projects:admin_project_detail' project.id %}" class="btn btn-sm btn-outline-primary">View</a>
-                                        <a href="{% url 'projects:admin_kanban' %}" class="btn btn-sm btn-outline-secondary">Kanban</a>
+                                        <a href="{% url 'projects:admin_project_detail' project.id %}" class="btn btn-outline-primary btn-sm rounded-pill">View</a>
+                                        <a href="{% url 'projects:admin_kanban' %}" class="btn btn-outline-secondary btn-sm rounded-pill">Kanban</a>
                                     </td>
                                 </tr>
                                 {% empty %}
                                 <tr>
-                                    <td colspan="5" class="text-center text-muted py-4">
-                                        No projects found for this filter.
+                                    <td colspan="5" class="text-center py-5">
+                                        <div class="dash-empty">
+                                            <i data-lucide="inbox" style="width:40px;"></i>
+                                            <p class="mt-2 mb-0">No projects found for this filter.</p>
+                                        </div>
                                     </td>
                                 </tr>
                                 {% endfor %}
@@ -150,29 +150,32 @@
             </div>
 
             <!-- Website Build Requests -->
-            <div class="card border-0 shadow-sm">
-                <div class="card-header bg-white border-bottom-0 pt-4 pb-2 d-flex justify-content-between align-items-center">
-                    <h5 class="card-title fw-bold mb-0">Website Build Requests</h5>
-                    <span class="badge bg-primary rounded-pill">{{ website_requests|length }} pending</span>
+            <div class="dash-card">
+                <div class="dash-card-head">
+                    <h5 class="dash-card-title">Website Build Requests</h5>
+                    <span class="badge bg-primary-soft text-primary rounded-pill px-3 py-2 fw-800">{{ website_requests|length }} pending</span>
                 </div>
-                <div class="card-body">
+                <div class="p-4">
                     {% if website_requests %}
                     <div class="list-group list-group-flush">
                         {% for req in website_requests %}
                         <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
                             <div>
-                                <div class="fw-bold">{{ req.business_name }}</div>
-                                <small class="text-muted">{{ req.email }}</small>
+                                <div class="fw-700">{{ req.business_name }}</div>
+                                <small class="text-secondary">{{ req.email }}</small>
                             </div>
                             <div class="d-flex gap-2">
-                                <a href="{% url 'projects:accept_website_request' req.id %}" class="btn btn-sm btn-success">Accept</a>
-                                <a href="{% url 'projects:reject_website_request' req.id %}" class="btn btn-sm btn-outline-danger">Reject</a>
+                                <a href="{% url 'projects:accept_website_request' req.id %}" class="btn btn-success btn-sm rounded-pill px-3 fw-700">Accept</a>
+                                <a href="{% url 'projects:reject_website_request' req.id %}" class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-700">Reject</a>
                             </div>
                         </div>
                         {% endfor %}
                     </div>
                     {% else %}
-                    <p class="text-muted mb-0">No pending website build requests.</p>
+                    <div class="dash-empty">
+                        <i data-lucide="inbox" style="width:40px;"></i>
+                        <p class="mt-2 mb-0">No pending website build requests.</p>
+                    </div>
                     {% endif %}
                 </div>
             </div>
@@ -181,42 +184,45 @@
         <!-- Right: Alerts & Shortcuts -->
         <div class="col-lg-4">
             <!-- Alerts from workflow/finance/projects -->
-            <div class="card border-0 shadow-sm mb-4">
-                <div class="card-header bg-white border-bottom-0 pt-4 pb-2 d-flex justify-content-between align-items-center">
-                    <h5 class="card-title fw-bold mb-0">Alerts</h5>
-                    <small class="text-muted">Last 8</small>
+            <div class="dash-card mb-4">
+                <div class="dash-card-head">
+                    <h5 class="dash-card-title">Alerts</h5>
+                    <small class="text-secondary">Last 8</small>
                 </div>
-                <div class="card-body">
+                <div class="p-4">
                     {% if alerts %}
                     <div class="list-group list-group-flush">
                         {% for alert in alerts %}
                         <div class="list-group-item px-0 py-2">
                             <div class="d-flex justify-content-between align-items-center">
-                                <span class="badge 
-                                    {% if alert.severity == 'CRITICAL' %}bg-danger
-                                    {% elif alert.severity == 'HIGH' %}bg-warning text-dark
-                                    {% else %}bg-secondary
+                                <span class="badge rounded-pill px-3 py-2 fw-800
+                                    {% if alert.severity == 'CRITICAL' %}bg-danger-soft text-danger
+                                    {% elif alert.severity == 'HIGH' %}bg-warning-soft text-warning
+                                    {% else %}bg-surface-secondary text-secondary
                                     {% endif %}">
                                     {{ alert.severity|title }}
                                 </span>
-                                <small class="text-muted">{{ alert.time|timesince }} ago</small>
+                                <small class="text-secondary">{{ alert.time|timesince }} ago</small>
                             </div>
                             <div class="mt-1 small">{{ alert.message }}</div>
                         </div>
                         {% endfor %}
                     </div>
                     {% else %}
-                    <p class="text-muted mb-0">No active alerts.</p>
+                    <div class="dash-empty">
+                        <i data-lucide="inbox" style="width:40px;"></i>
+                        <p class="mt-2 mb-0">No active alerts.</p>
+                    </div>
                     {% endif %}
                 </div>
             </div>
 
             <!-- Quick Links -->
-            <div class="card border-0 shadow-sm">
-                <div class="card-header bg-white border-bottom-0 pt-4 pb-2">
-                    <h5 class="card-title fw-bold mb-0">Quick Actions</h5>
+            <div class="dash-card">
+                <div class="dash-card-head">
+                    <h5 class="dash-card-title">Quick Actions</h5>
                 </div>
-                <div class="card-body">
+                <div class="p-4">
                     <div class="list-group list-group-flush">
                         <a href="{% url 'projects:admin_team_management' %}" class="list-group-item list-group-item-action px-0">
                             <i class="bi bi-people-fill me-2 text-primary"></i>Manage team assignments
@@ -235,5 +241,4 @@
             </div>
         </div>
     </div>
-</div>
 {% endblock %}

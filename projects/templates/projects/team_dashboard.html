@@ -2,91 +2,86 @@
 
 {% block title %}Team Dashboard: {{ profile_user.username }}{% endblock %}
 
-{% block content %}
-<div class="container py-5">
-    <div class="d-flex justify-content-between align-items-center mb-5">
-        <div>
-            <h1 class="display-5 fw-bold">Team Dashboard</h1>
-            <p class="lead text-muted">Welcome back, {{ profile_user.first_name|default:profile_user.username }}</p>
-        </div>
-        <div>
-            <span class="badge bg-primary fs-6">{{ assignments.count }} Active Assignments</span>
+{% block page_title %}Team Dashboard{% endblock %}
+{% block page_subtitle %}Welcome back, {{ profile_user.first_name|default:profile_user.username }}{% endblock %}
+
+{% block page_actions %}
+<span class="badge bg-primary-soft text-primary rounded-pill px-3 py-2 fw-700 fs-6">{{ assignments.count }} Active Assignments</span>
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="row g-4">
+    <!-- My Tasks Section -->
+    <div class="col-lg-8">
+        <div class="dash-card h-100">
+            <div class="dash-card-head">
+                <h2 class="dash-card-title"><i class="bi bi-check2-square me-2 text-primary"></i>My Active Tasks</h2>
+            </div>
+            <div class="card-body">
+                {% if my_tasks %}
+                    <div class="list-group list-group-flush">
+                    {% for task in my_tasks %}
+                        <div class="list-group-item px-0 py-3 border-bottom">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="form-check">
+                                    <form action="{% url 'projects:update_task_status' task.id %}" method="post" id="task-form-{{ task.id }}">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="status" value="COMPLETED">
+                                        <input class="form-check-input fs-5" type="checkbox" onchange="this.form.submit()" id="task-{{ task.id }}">
+                                        <label class="form-check-label ms-2" for="task-{{ task.id }}">
+                                            <span class="fw-800">{{ task.name }}</span>
+                                            <small class="d-block text-secondary">{{ task.phase.project.title }} - {{ task.phase.get_phase_type_display }}</small>
+                                        </label>
+                                    </form>
+                                </div>
+                                <div class="text-end">
+                                    {% if task.due_date %}
+                                    <span class="badge {% if task.is_overdue %}bg-danger-soft text-danger{% else %}bg-surface-secondary text-secondary{% endif %} rounded-pill">
+                                        Due: {{ task.due_date }}
+                                    </span>
+                                    {% endif %}
+                                    <span class="badge bg-secondary-soft text-secondary rounded-pill ms-1">{{ task.get_status_display }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="dash-empty">
+                        <i class="bi bi-clipboard-check fs-1 d-block mb-3 opacity-50"></i>
+                        <p class="mb-0">No active tasks assigned to you.</p>
+                    </div>
+                {% endif %}
+            </div>
         </div>
     </div>
 
-    <div class="row g-4">
-        <!-- My Tasks Section -->
-        <div class="col-lg-8">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-header bg-white border-bottom-0 pt-4 pb-2">
-                    <h4 class="card-title fw-bold mb-0"><i class="bi bi-check2-square me-2 text-primary"></i>My Active Tasks</h4>
-                </div>
-                <div class="card-body">
-                    {% if my_tasks %}
-                        <div class="list-group list-group-flush">
-                        {% for task in my_tasks %}
-                            <div class="list-group-item px-0 py-3 border-bottom">
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <div class="form-check">
-                                        <form action="{% url 'projects:update_task_status' task.id %}" method="post" id="task-form-{{ task.id }}">
-                                            {% csrf_token %}
-                                            <input type="hidden" name="status" value="COMPLETED">
-                                            <input class="form-check-input fs-5" type="checkbox" onchange="this.form.submit()" id="task-{{ task.id }}">
-                                            <label class="form-check-label ms-2" for="task-{{ task.id }}">
-                                                <span class="fw-bold">{{ task.name }}</span>
-                                                <small class="d-block text-muted">{{ task.phase.project.title }} - {{ task.phase.get_phase_type_display }}</small>
-                                            </label>
-                                        </form>
-                                    </div>
-                                    <div class="text-end">
-                                        {% if task.due_date %}
-                                        <span class="badge {% if task.is_overdue %}bg-danger{% else %}bg-light text-dark{% endif %}">
-                                            Due: {{ task.due_date }}
-                                        </span>
-                                        {% endif %}
-                                        <span class="badge bg-secondary ms-1">{{ task.get_status_display }}</span>
-                                    </div>
-                                </div>
-                            </div>
-                        {% endfor %}
-                        </div>
-                    {% else %}
-                        <div class="text-center py-5">
-                            <i class="bi bi-clipboard-check fs-1 text-muted opacity-50"></i>
-                            <p class="mt-3 text-muted">No active tasks assigned to you.</p>
-                        </div>
-                    {% endif %}
-                </div>
+    <!-- My Projects Section -->
+    <div class="col-lg-4">
+        <div class="dash-card h-100">
+            <div class="dash-card-head">
+                <h2 class="dash-card-title"><i class="bi bi-briefcase me-2 text-primary"></i>My Projects</h2>
             </div>
-        </div>
-
-        <!-- My Projects Section -->
-        <div class="col-lg-4">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-header bg-white border-bottom-0 pt-4 pb-2">
-                    <h4 class="card-title fw-bold mb-0"><i class="bi bi-briefcase me-2 text-primary"></i>My Projects</h4>
-                </div>
-                <div class="card-body">
-                    {% if assignments %}
-                        <div class="list-group list-group-flush">
-                        {% for assign in assignments %}
-                            <a href="{% url 'projects:admin_project_detail' assign.phase.project.id %}" class="list-group-item list-group-item-action px-0 py-3 border-bottom">
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <div>
-                                        <h6 class="mb-1 fw-bold">{{ assign.phase.project.title }}</h6>
-                                        <small class="text-muted">{{ assign.phase.get_phase_type_display }} Phase</small>
-                                    </div>
-                                    <span class="badge bg-info text-dark">{{ assign.role }}</span>
+            <div class="card-body">
+                {% if assignments %}
+                    <div class="list-group list-group-flush">
+                    {% for assign in assignments %}
+                        <a href="{% url 'projects:admin_project_detail' assign.phase.project.id %}" class="list-group-item list-group-item-action px-0 py-3 border-bottom">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h3 class="h6 mb-1 fw-800">{{ assign.phase.project.title }}</h3>
+                                    <small class="text-secondary">{{ assign.phase.get_phase_type_display }} Phase</small>
                                 </div>
-                            </a>
-                        {% endfor %}
-                        </div>
-                    {% else %}
-                        <div class="text-center py-5">
-                            <p class="text-muted">You are not assigned to any projects.</p>
-                        </div>
-                    {% endif %}
-                </div>
+                                <span class="badge bg-info-soft text-info rounded-pill">{{ assign.role }}</span>
+                            </div>
+                        </a>
+                    {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="dash-empty">
+                        <p class="mb-0">You are not assigned to any projects.</p>
+                    </div>
+                {% endif %}
             </div>
         </div>
     </div>

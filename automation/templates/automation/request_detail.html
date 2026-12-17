@@ -2,13 +2,17 @@
 
 {% block title %}Automation request status{% endblock %}
 
-{% block content %}
-<div class="container py-5">
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'automation:overview' %}">Automation</a></li>
+<li class="breadcrumb-item active" aria-current="page">Request detail</li>
+{% endblock %}
+
+{% block page_title %}{{ request.title }}{% endblock %}
+{% block page_subtitle %}Status: {{ request.get_status_display }}{% endblock %}
+
+{% block dashboard_content %}
   <div class="card shadow-sm border-0 rounded-4 p-4">
-    <h1>{{ request.title }}</h1>
-    <p class="text-muted">Status: {{ request.get_status_display }}</p>
     <p>{{ request.description }}</p>
     {% if request.requirement_notes %}<p><strong>Notes:</strong> {{ request.requirement_notes }}</p>{% endif %}
   </div>
-</div>
 {% endblock %}

@@ -27,6 +27,7 @@ from automation.testing import (
     make_user,
     make_workflow,
 )
+from automation.access import GROUP_OPERATORS
 from workload.permissions import GROUP_ADMINISTRATORS, GROUP_MANAGERS
 
 from .models import RPAWorkflow, WorkflowRun
@@ -60,6 +61,8 @@ class Phase4OperationsTests(TestCase):
         self.staff = make_user('p4-staff')
         self.staff.is_staff = True
         self.staff.save(update_fields=['is_staff'])
+        operator_group, _ = Group.objects.get_or_create(name=GROUP_OPERATORS)
+        self.staff.groups.add(operator_group)
 
         self.owner = make_user('p4-owner')
         self.customer = make_customer(self.owner, name='Acme Operations')
@@ -178,25 +181,45 @@ class Phase4OperationsTests(TestCase):
             reverse('rpa_dashboard:internal_execution_retry', args=[execution.pk]),
         ]
 
-        self.client.force_login(self.owner)
+        # Anonymous users are redirected to login.
         for url in urls:
             with self.subTest(url=url):
                 self.assertEqual(self.client.get(url).status_code, 302)
+
+        # Authenticated customers get a hard 403, not a marketing redirect.
+        self.client.force_login(self.owner)
+        for url in urls:
+            with self.subTest(url=url):
+                self.assertEqual(self.client.get(url).status_code, 403)
         for url in post_urls:
             with self.subTest(url=url):
-                self.assertEqual(self.client.post(url).status_code, 302)
+                self.assertEqual(self.client.post(url).status_code, 403)
 
+        # Django staff / workload roles confer no RPA authority by themselves.
         manager_group, _ = Group.objects.get_or_create(name=GROUP_MANAGERS)
         workspace_manager = make_user('p4-workspace-manager')
+        workspace_manager.is_staff = True
+        workspace_manager.save(update_fields=['is_staff'])
         workspace_manager.groups.add(manager_group)
         self.client.force_login(workspace_manager)
         for url in urls:
             with self.subTest(url=url):
-                self.assertEqual(self.client.get(url).status_code, 302)
+                self.assertEqual(self.client.get(url).status_code, 403)
 
         admin_group, _ = Group.objects.get_or_create(name=GROUP_ADMINISTRATORS)
-        operator = make_user('p4-admin-group')
-        operator.groups.add(admin_group)
+        staff_without_rpa = make_user('p4-admin-group')
+        staff_without_rpa.is_staff = True
+        staff_without_rpa.save(update_fields=['is_staff'])
+        staff_without_rpa.groups.add(admin_group)
+        self.client.force_login(staff_without_rpa)
+        for url in urls:
+            with self.subTest(url=url):
+                self.assertEqual(self.client.get(url).status_code, 403)
+
+        # An explicit RPA role grants read access.
+        operator_group, _ = Group.objects.get_or_create(name=GROUP_OPERATORS)
+        operator = make_user('p4-rpa-operator')
+        operator.groups.add(operator_group)
         self.client.force_login(operator)
         for url in urls:
             with self.subTest(url=url):
@@ -248,7 +271,7 @@ class Phase4OperationsTests(TestCase):
         )
 
         self.client.force_login(self.owner)
-        self.assertEqual(self.client.get(detail_url).status_code, 302)
+        self.assertEqual(self.client.get(detail_url).status_code, 403)
 
     def test_secret_storage_key_and_stack_trace_are_redacted(self):
         execution = self._execution(
@@ -488,7 +511,7 @@ class Phase4OperationsTests(TestCase):
             self.client.get(
                 reverse('rpa_dashboard:workflow_detail', args=[legacy_workflow.wf_id])
             ).status_code,
-            302,
+            403,
         )
 
     def test_export_is_staff_only_and_redacts_failure_reason(self):
@@ -502,7 +525,7 @@ class Phase4OperationsTests(TestCase):
         export_url = reverse('rpa_dashboard:export_executions_csv')
 
         self.client.force_login(self.owner)
-        self.assertEqual(self.client.get(export_url).status_code, 302)
+        self.assertEqual(self.client.get(export_url).status_code, 403)
 
         self.client.force_login(self.staff)
         response = self.client.get(export_url)

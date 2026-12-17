@@ -7,10 +7,12 @@ because they appear in deployment commands and monitoring dashboards.
 from __future__ import annotations
 
 import logging
+from io import StringIO
 
 from celery import shared_task
 
 from .execution.engine import run_execution, write_execution_log
+from .management.commands.requeue_stale_executions import run_recovery
 from .models import AutomationExecution
 
 logger = logging.getLogger('automation')
@@ -47,3 +49,30 @@ def record_execution_log_task(execution_id: int, level: str, message: str, paylo
         level = 'info'
     write_execution_log(execution, level, message, payload or {})
     return True
+
+
+@shared_task(name='automation.recover_stale_executions', max_retries=0)
+def recover_stale_executions_task(limit: int = 100) -> dict:
+    """Run stale-execution recovery on the Celery Beat schedule.
+
+    The recovery command implementation owns all ownership/CAS safeguards,
+    dry-run support, and ambiguous-action escalation. This task only captures
+    its output so the periodic run is visible in worker logs and Celery task
+    results. Exceptions are logged and re-raised so a broken recovery run is not
+    silently reported as successful.
+    """
+    output = StringIO()
+    logger.info('Scheduled stale execution recovery started (limit=%s).', limit)
+    try:
+        summary = run_recovery(limit=limit, stdout=output)
+    except Exception:
+        logger.exception('Scheduled stale execution recovery failed.')
+        raise
+    message = output.getvalue().strip()
+    if message:
+        logger.info(
+            'Scheduled stale execution recovery output: %s',
+            message.replace('\n', ' | '),
+        )
+    logger.info('Scheduled stale execution recovery completed: %s', summary)
+    return summary or {}

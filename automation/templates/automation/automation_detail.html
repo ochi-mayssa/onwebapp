@@ -2,21 +2,27 @@
 
 {% block title %}Automation detail{% endblock %}
 
-{% block content %}
-<div class="container py-5">
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'automation:overview' %}">Automation</a></li>
+<li class="breadcrumb-item active" aria-current="page">Automation detail</li>
+{% endblock %}
+
+{% block page_title %}{{ workflow.title }}{% endblock %}
+{% block page_subtitle %}{{ workflow.get_status_display }} &middot; Trigger: {{ workflow.trigger }}{% endblock %}
+
+{% block page_actions %}
+<div class="d-flex gap-2 flex-wrap justify-content-end">
+  {% if workflow.status == 'active' %}
+    <form method="post" action="{% url 'automation:workflow_trigger' workflow.pk %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-primary">Run now</button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block dashboard_content %}
   <div class="card shadow-sm border-0 rounded-4 p-4 mb-4">
-    <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
-      <div>
-        <h1 class="mb-2">{{ workflow.title }}</h1>
-        <p class="text-muted mb-0">{{ workflow.get_status_display }} &middot; Trigger: {{ workflow.trigger }}</p>
-      </div>
-      {% if workflow.status == 'active' %}
-        <form method="post" action="{% url 'automation:workflow_trigger' workflow.pk %}">
-          {% csrf_token %}
-          <button type="submit" class="btn btn-primary">Run now</button>
-        </form>
-      {% endif %}
-    </div>
     {% if subscription %}
       <p class="small text-muted mt-3 mb-0">
         Subscription: {{ subscription.get_status_display }}
@@ -41,8 +47,8 @@
             &middot; attempts: {{ execution.attempt_count }}
             {% if execution.failure_code %}&middot; code: {{ execution.failure_code }}{% endif %}
           </div>
-          {% if execution.error_message %}
-            <div class="small text-danger">{{ execution.error_message }}</div>
+          {% if execution.customer_error %}
+            <div class="small text-danger">{{ execution.customer_error }}</div>
           {% endif %}
           <a class="small" href="{% url 'automation:execution_status' execution.pk %}">View status JSON</a>
         </div>
@@ -51,5 +57,4 @@
   {% else %}
     <p class="text-muted">No execution history available yet.</p>
   {% endif %}
-</div>
 {% endblock %}

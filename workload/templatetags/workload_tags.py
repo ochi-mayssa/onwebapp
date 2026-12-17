@@ -37,3 +37,15 @@ def get_item(mapping, key):
     if hasattr(mapping, 'get'):
         return mapping.get(key)
     return None
+
+
+@register.filter
+def is_global_manager(user):
+    """Return whether the user may access global operator tools (e.g. RPA).
+
+    Kept as a template filter so shared templates such as the admin base can
+    gate operator-only links using the same rule the RPA views enforce.
+    """
+    from workload.permissions import is_global_manager as _is_global_manager
+
+    return _is_global_manager(user)

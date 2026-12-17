@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% block body_class %} class="pg-crm-dashboard-html"{% endblock %}
 {% load static i18n humanize %}
 
 {% block title %}{% trans "CRM Intelligence" %} | OnWebApp{% endblock %}
@@ -25,44 +26,14 @@
 {% endblock %}
 
 {% block dashboard_content %}
-<style>
-    .crm-dashboard-shell {
-        position: relative;
-        padding: 14px;
-        border-radius: 30px;
-        background: linear-gradient(180deg, rgba(248,250,252,0.96) 0%, rgba(255,255,255,0.92) 100%);
-        border: 1px solid rgba(148, 163, 184, 0.18);
-        box-shadow: 0 22px 50px rgba(15, 23, 42, 0.06);
-    }
-
-    .crm-dashboard-shell .card {
-        border-radius: 22px !important;
-    }
-
-    .crm-dashboard-shell .table > :not(caption) > * > * {
-        border-color: rgba(148, 163, 184, 0.12);
-    }
-
-    .crm-dashboard-shell .text-slate-900 { color: #0f172a !important; }
-    .crm-dashboard-shell .text-slate-700 { color: #334155 !important; }
-    .crm-dashboard-shell .text-slate-600 { color: #475569 !important; }
-    .crm-dashboard-shell .text-secondary { color: #64748b !important; }
-
-    @media (max-width: 768px) {
-        .crm-dashboard-shell {
-            padding: 8px;
-            border-radius: 22px;
-        }
-    }
-</style>
 
 <div class="crm-dashboard-shell">
     {% if insights %}
     <div class="row g-4 mb-5">
         {% for insight in insights|slice:":3" %}
         <div class="col-md-4">
-            <div class="card border-0 shadow-sm h-100" style="background: linear-gradient(135deg, {% if insight.type == 'danger' %}#fff1f2 0%, #fef2f2 100%{% elif insight.type == 'success' %}#f0fdf4 0%, #ecfdf5 100%{% else %}#eff6ff 0%, #f8fbff 100%{% endif %}; border-radius: 20px; border: 1px solid rgba(148, 163, 184, 0.18);">
-                <div class="card-body p-4">
+            <div class="dash-card h-100" style="background: linear-gradient(135deg, {% if insight.type == 'danger' %}#fff1f2 0%, #fef2f2 100%{% elif insight.type == 'success' %}#f0fdf4 0%, #ecfdf5 100%{% else %}#eff6ff 0%, #f8fbff 100%{% endif %}; border-radius: 20px; border: 1px solid rgba(148, 163, 184, 0.18);">
+                <div class="p-4">
                     <div class="d-flex align-items-start gap-3">
                         <div class="rounded-4 d-flex align-items-center justify-content-center" style="background: rgba(255,255,255,0.9); color: {% if insight.type == 'danger' %}#DC2626{% elif insight.type == 'success' %}#16A34A{% else %}#0284C7{% endif %}; width: 46px; height: 46px; box-shadow: 0 12px 22px rgba(15, 23, 42, 0.08);">
                             <i data-lucide="{% if insight.icon == 'exclamation-triangle' %}alert-triangle{% elif insight.icon == 'chart-line' %}trending-up{% else %}lightbulb{% endif %}" style="width: 20px;"></i>
@@ -84,76 +55,76 @@
 
     <div class="row g-4 mb-5">
         <div class="col-md-4 col-lg-2">
-            <div class="card kpi-card border-0 h-100" style="background: linear-gradient(135deg, rgba(99,102,241,0.08), rgba(255,255,255,0.95));">
-                <div class="d-flex align-items-center justify-content-between mb-3">
-                    <span class="kpi-label">Total Clients</span>
-                    <div class="rounded-3 p-2" style="background: rgba(99,102,241,0.12); color: #4F46E5;"><i data-lucide="users" style="width: 18px;"></i></div>
+            <div class="dash-stat">
+                <div class="dash-stat-top">
+                    <span class="dash-stat-label">Total Clients</span>
+                    <span class="dash-stat-icon bg-primary-soft text-primary"><i data-lucide="users" style="width:20px;"></i></span>
                 </div>
-                <div class="kpi-value">{{ total_clients }}</div>
+                <div class="dash-stat-value">{{ total_clients }}</div>
             </div>
         </div>
         <div class="col-md-4 col-lg-2">
-            <div class="card kpi-card border-0 h-100" style="background: linear-gradient(135deg, rgba(16,185,129,0.08), rgba(255,255,255,0.95));">
-                <div class="d-flex align-items-center justify-content-between mb-3">
-                    <span class="kpi-label">Active</span>
-                    <div class="rounded-3 p-2" style="background: rgba(16,185,129,0.12); color: #16A34A;"><i data-lucide="activity" style="width: 18px;"></i></div>
+            <div class="dash-stat">
+                <div class="dash-stat-top">
+                    <span class="dash-stat-label">Active</span>
+                    <span class="dash-stat-icon bg-success-soft text-success"><i data-lucide="activity" style="width:20px;"></i></span>
                 </div>
-                <div class="kpi-value text-success">{{ active_clients }}</div>
+                <div class="dash-stat-value text-success">{{ active_clients }}</div>
             </div>
         </div>
         <div class="col-md-4 col-lg-2">
-            <div class="card kpi-card border-0 h-100" style="background: linear-gradient(135deg, rgba(59,130,246,0.08), rgba(255,255,255,0.95));">
-                <div class="d-flex align-items-center justify-content-between mb-3">
-                    <span class="kpi-label">New Leads</span>
-                    <div class="rounded-3 p-2" style="background: rgba(59,130,246,0.12); color: #2563EB;"><i data-lucide="sparkles" style="width: 18px;"></i></div>
+            <div class="dash-stat">
+                <div class="dash-stat-top">
+                    <span class="dash-stat-label">New Leads</span>
+                    <span class="dash-stat-icon bg-info-soft text-info"><i data-lucide="sparkles" style="width:20px;"></i></span>
                 </div>
-                <div class="kpi-value text-primary">{{ new_leads_30d }}</div>
+                <div class="dash-stat-value text-primary">{{ new_leads_30d }}</div>
             </div>
         </div>
         <div class="col-md-4 col-lg-2">
-            <div class="card kpi-card border-0 h-100" style="background: linear-gradient(135deg, rgba(239,68,68,0.08), rgba(255,255,255,0.95));">
-                <div class="d-flex align-items-center justify-content-between mb-3">
-                    <span class="kpi-label">At Risk</span>
-                    <div class="rounded-3 p-2" style="background: rgba(239,68,68,0.12); color: #DC2626;"><i data-lucide="shield-alert" style="width: 18px;"></i></div>
+            <div class="dash-stat">
+                <div class="dash-stat-top">
+                    <span class="dash-stat-label">At Risk</span>
+                    <span class="dash-stat-icon bg-danger-soft text-danger"><i data-lucide="shield-alert" style="width:20px;"></i></span>
                 </div>
-                <div class="kpi-value text-danger">{{ clients_at_risk }}</div>
+                <div class="dash-stat-value text-danger">{{ clients_at_risk }}</div>
             </div>
         </div>
         <div class="col-md-4 col-lg-2">
-            <div class="card kpi-card border-0 h-100" style="background: linear-gradient(135deg, rgba(168,85,247,0.08), rgba(255,255,255,0.95));">
-                <div class="d-flex align-items-center justify-content-between mb-3">
-                    <span class="kpi-label">Revenue (30d)</span>
-                    <div class="rounded-3 p-2" style="background: rgba(168,85,247,0.12); color: #7C3AED;"><i data-lucide="wallet" style="width: 18px;"></i></div>
+            <div class="dash-stat">
+                <div class="dash-stat-top">
+                    <span class="dash-stat-label">Revenue (30d)</span>
+                    <span class="dash-stat-icon bg-purple-soft text-purple"><i data-lucide="wallet" style="width:20px;"></i></span>
                 </div>
-                <div class="kpi-value">${{ mrr|floatformat:0|intcomma }}</div>
+                <div class="dash-stat-value">${{ mrr|floatformat:0|intcomma }}</div>
             </div>
         </div>
         <div class="col-md-4 col-lg-2">
-            <div class="card kpi-card border-0 h-100" style="background: linear-gradient(135deg, rgba(148,163,184,0.08), rgba(255,255,255,0.95));">
-                <div class="d-flex align-items-center justify-content-between mb-3">
-                    <span class="kpi-label">Churn Rate</span>
-                    <div class="rounded-3 p-2" style="background: rgba(148,163,184,0.12); color: #475569;"><i data-lucide="percent" style="width: 18px;"></i></div>
+            <div class="dash-stat">
+                <div class="dash-stat-top">
+                    <span class="dash-stat-label">Churn Rate</span>
+                    <span class="dash-stat-icon bg-secondary-soft text-secondary"><i data-lucide="percent" style="width:20px;"></i></span>
                 </div>
-                <div class="kpi-value text-muted">{{ churn_rate }}%</div>
+                <div class="dash-stat-value text-muted">{{ churn_rate }}%</div>
             </div>
         </div>
     </div>
 
     <div class="row g-5">
         <div class="col-lg-8">
-            <div class="card border-0 shadow-sm mb-5" style="border-radius: 22px; overflow: hidden; background: rgba(255,255,255,0.65); backdrop-filter: blur(8px);">
-                <div class="card-header bg-transparent border-bottom p-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div class="dash-card mb-5" style="border-radius: 22px; overflow: hidden; background: rgba(255,255,255,0.65); backdrop-filter: blur(8px);">
+                <div class="dash-card-head flex-wrap">
                     <div>
-                        <h5 class="mb-1 fw-800 text-slate-900">Client Health Matrix</h5>
-                        <p class="small text-secondary mb-0">Portfolio coverage and engagement quality</p>
+                        <h5 class="dash-card-title mb-1">Client Health Matrix</h5>
+                        <p class="small text-slate-500 mb-0">Portfolio coverage and engagement quality</p>
                     </div>
                     <div class="d-flex flex-wrap gap-2">
-                        <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2">{{ health_stats.healthy }} Healthy</span>
-                        <span class="badge bg-warning-subtle text-warning rounded-pill px-3 py-2">{{ health_stats.attention }} Attention</span>
-                        <span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-2">{{ health_stats.risk }} Risk</span>
+                        <span class="badge bg-success-soft text-success rounded-pill px-3 py-2">{{ health_stats.healthy }} Healthy</span>
+                        <span class="badge bg-warning-soft text-warning rounded-pill px-3 py-2">{{ health_stats.attention }} Attention</span>
+                        <span class="badge bg-danger-soft text-danger rounded-pill px-3 py-2">{{ health_stats.risk }} Risk</span>
                     </div>
                 </div>
-                <div class="card-body p-0">
+                <div class="p-0">
                     <div class="table-responsive">
                         <table class="table table-hover align-middle mb-0">
                             <thead>
@@ -192,7 +163,7 @@
                                         </div>
                                     </td>
                                     <td class="px-4 py-3">
-                                        <span class="badge {% if item.score < 50 %}bg-danger-subtle text-danger{% elif item.score < 75 %}bg-warning-subtle text-warning{% else %}bg-success-subtle text-success{% endif %} rounded-pill px-3 py-2">
+                                        <span class="badge {% if item.score < 50 %}bg-danger-soft text-danger{% elif item.score < 75 %}bg-warning-soft text-warning{% else %}bg-success-soft text-success{% endif %} rounded-pill px-3 py-2">
                                             {{ item.status }}
                                         </span>
                                     </td>
@@ -211,7 +182,12 @@
                                     </td>
                                 </tr>
                                 {% empty %}
-                                <tr><td colspan="4" class="text-center py-5 text-muted">No client data available.</td></tr>
+                                <tr><td colspan="4">
+                                    <div class="dash-empty">
+                                        <i data-lucide="inbox" style="width:40px;"></i>
+                                        <p class="mt-2 mb-0">No client data available.</p>
+                                    </div>
+                                </td></tr>
                                 {% endfor %}
                             </tbody>
                         </table>
@@ -219,11 +195,11 @@
                 </div>
             </div>
 
-            <div class="card border-0 shadow-sm" style="border-radius: 22px; overflow: hidden; background: rgba(255,255,255,0.65); backdrop-filter: blur(8px);">
-                <div class="card-header bg-transparent border-bottom p-4">
-                    <h5 class="mb-0 fw-800 text-slate-900">Live Engagement Feed</h5>
+            <div class="dash-card" style="border-radius: 22px; overflow: hidden; background: rgba(255,255,255,0.65); backdrop-filter: blur(8px);">
+                <div class="dash-card-head">
+                    <h5 class="dash-card-title">Live Engagement Feed</h5>
                 </div>
-                <div class="card-body p-0">
+                <div class="p-0">
                     {% for event in timeline %}
                     <div class="p-4 border-bottom d-flex gap-4 align-items-start">
                         <div class="d-flex align-items-center justify-content-center rounded-4" style="width: 42px; height: 42px; background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%); color: #475569; flex-shrink: 0;">
@@ -238,8 +214,9 @@
                         </div>
                     </div>
                     {% empty %}
-                    <div class="p-5 text-center text-muted">
-                        <p class="small mb-0">No recent activity found.</p>
+                    <div class="dash-empty">
+                        <i data-lucide="inbox" style="width:40px;"></i>
+                        <p class="mt-2 mb-0">No recent activity found.</p>
                     </div>
                     {% endfor %}
                 </div>
@@ -247,11 +224,11 @@
         </div>
 
         <div class="col-lg-4">
-            <div class="card border-0 shadow-sm mb-5" style="border-radius: 22px; overflow: hidden; background: rgba(255,255,255,0.7); backdrop-filter: blur(8px);">
-                <div class="card-header bg-transparent border-bottom p-4">
-                    <h5 class="mb-0 fw-800 text-slate-900">Sales Pipeline</h5>
+            <div class="dash-card mb-5" style="border-radius: 22px; overflow: hidden; background: rgba(255,255,255,0.7); backdrop-filter: blur(8px);">
+                <div class="dash-card-head">
+                    <h5 class="dash-card-title">Sales Pipeline</h5>
                 </div>
-                <div class="card-body p-4">
+                <div class="p-4">
                     <div class="mb-4">
                         <div class="d-flex justify-content-between mb-2">
                             <span class="small fw-700 text-slate-600">Leads</span>
@@ -294,11 +271,11 @@
                 </div>
             </div>
 
-            <div class="card border-0 shadow-sm" style="border-radius: 22px; overflow: hidden; background: rgba(255,255,255,0.7); backdrop-filter: blur(8px);">
-                <div class="card-header bg-transparent border-bottom p-4">
-                    <h5 class="mb-0 fw-800 text-slate-900">Operational Pulse</h5>
+            <div class="dash-card" style="border-radius: 22px; overflow: hidden; background: rgba(255,255,255,0.7); backdrop-filter: blur(8px);">
+                <div class="dash-card-head">
+                    <h5 class="dash-card-title">Operational Pulse</h5>
                 </div>
-                <div class="card-body p-0">
+                <div class="p-0">
                     <div class="p-4 border-bottom d-flex justify-content-between align-items-center">
                         <div class="d-flex align-items-center gap-3">
                             <div class="p-2 rounded-3 bg-slate-50 text-slate-500">
@@ -310,21 +287,21 @@
                     </div>
                     <div class="p-4 border-bottom d-flex justify-content-between align-items-center">
                         <div class="d-flex align-items-center gap-3">
-                            <div class="p-2 rounded-3 bg-warning-subtle text-warning">
+                            <div class="p-2 rounded-3 bg-warning-soft text-warning">
                                 <i data-lucide="clock" style="width: 18px;"></i>
                             </div>
                             <span class="small fw-700 text-slate-700">Delayed</span>
                         </div>
-                        <span class="badge bg-warning-subtle text-warning rounded-pill px-2 py-2">{{ projects_delayed }}</span>
+                        <span class="badge bg-warning-soft text-warning rounded-pill px-2 py-2">{{ projects_delayed }}</span>
                     </div>
                     <div class="p-4 d-flex justify-content-between align-items-center">
                         <div class="d-flex align-items-center gap-3">
-                            <div class="p-2 rounded-3 bg-danger-subtle text-danger">
+                            <div class="p-2 rounded-3 bg-danger-soft text-danger">
                                 <i data-lucide="file-warning" style="width: 18px;"></i>
                             </div>
                             <span class="small fw-700 text-slate-700">Overdue Invoices</span>
                         </div>
-                        <span class="badge bg-danger-subtle text-danger rounded-pill px-2 py-2">{{ overdue_invoices_count }}</span>
+                        <span class="badge bg-danger-soft text-danger rounded-pill px-2 py-2">{{ overdue_invoices_count }}</span>
                     </div>
                 </div>
             </div>

@@ -1,0 +1,1789 @@
+<!DOCTYPE html>
+
+
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Community Services | OnWebApp</title>
+    
+    <meta name="description" content="All-in-one platform for workflow automation, system integration, and brand identity design.">
+    <meta name="keywords" content="business automation, workflow automation, system integration, brand identity, AI platform">
+    <link rel="canonical" href="http://127.0.0.1:8000/community/">
+    
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <link rel="icon" type="image/x-icon" href="/static/favicon.svg">
+    <meta name="theme-color" content="#1e40af">
+    <meta property="og:title" content="OnWebApp — Business Automation & Branding Platform">
+    <meta property="og:description" content="All-in-one platform for workflow automation, system integration, and brand identity design.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="OnWebApp">
+    <meta property="og:image" content="/static/img/logo.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="OnWebApp — Business Automation & Branding Platform">
+    <meta name="twitter:description" content="All-in-one platform for workflow automation, system integration, and brand identity design.">
+    <meta name="twitter:image" content="/static/img/logo.png">
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WY55PR801T"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-WY55PR801T');
+    </script>
+
+    <!-- Premium Typography: Manrope (unified site-wide) + Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- Master stylesheet: theme + landing + design system + shell + page styles -->
+    <link rel="stylesheet" href="/static/css/styles.css">
+
+    <!-- Unified typography: use the OnWebApp homepage's Manrope typeface across
+         every page (headings + body). The Enterprise Automation and Automation
+         homepage keep their own typography — their body classes are excluded. -->
+    <style>
+      body:not(.pg-automation-enterpriseautomation-html):not(.pg-automation-automationhome-html) {
+        --font-body: 'Manrope', system-ui, sans-serif;
+        --font-display: 'Manrope', system-ui, sans-serif;
+        --ds-font-body: 'Manrope', system-ui, sans-serif;
+        --ds-font-display: 'Manrope', system-ui, sans-serif;
+        font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      }
+      /* Keep icon glyphs (<i>/<svg>) and code in their own fonts. */
+      body:not(.pg-automation-enterpriseautomation-html):not(.pg-automation-automationhome-html)
+        :where(:not(i):not(svg):not(code):not(pre):not(kbd):not(samp)) {
+        font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      }
+    </style>
+
+    <!-- Tailwind CSS (Play CDN — prototyping/preview only; use a compiled Tailwind
+         build in production). preflight is disabled so Tailwind does NOT reset
+         Bootstrap's base styles, and the container plugin is disabled so it does
+         not override Bootstrap's .container across the site. -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = { corePlugins: { preflight: false, container: false } };
+    </script>
+    <style type="text/tailwindcss">
+      @layer components {
+        /* Bootstrap underlines links by default and Tailwind's preflight is
+           disabled, so neutralize the base decoration inside the header. */
+        .owh-header a,
+        .owh-header a:hover { text-decoration: none; }
+
+        /* ---- Unified navigation bar (adaptive, ~80px, sticky) ----
+           The header mirrors the background of the page section currently
+           behind it and flips its foreground tokens for contrast. Every color
+           flows through CSS custom properties, so the bar adopts any page
+           theme with no per-page overrides. Defaults below = light theme. */
+        .owh-header {
+          --owh-bg-color: #FFFFFF;
+          --owh-bg-image: none;
+          --owh-bg-image-opacity: 0;
+          --owh-fg: #0F172A;
+          --owh-muted: #94A3B8;
+          --owh-border: #E6EAF2;
+          --owh-hover-bg: #F7F5FE;
+          --owh-hover-fg: #7C3AED;
+          --owh-accent: #7C3AED;
+          --owh-icon: #334155;
+          --owh-icon-hover-bg: #F1F5F9;
+          --owh-search-bg: #F1F5F9;
+          --owh-search-fg: #0F172A;
+          --owh-logo-filter: none;
+          background-color: var(--owh-bg-color);
+          transition: background-color .35s ease;
+        }
+        /* Gradient sections: mirror the exact gradient in a fade-able layer so
+           the swap between solid and gradient backgrounds stays smooth. */
+        .owh-header::before {
+          content: ""; position: absolute; inset: 0; z-index: 0;
+          background-image: var(--owh-bg-image);
+          background-size: cover; background-position: center;
+          opacity: var(--owh-bg-image-opacity);
+          transition: opacity .35s ease;
+          pointer-events: none;
+        }
+        /* Dark contrast mode: light foreground tokens for readable text. */
+        .owh-header[data-nav-theme="dark"] {
+          --owh-fg: #F8FAFC;
+          --owh-muted: #A5B4FC;
+          --owh-border: rgba(255,255,255,.16);
+          --owh-hover-bg: rgba(255,255,255,.12);
+          --owh-hover-fg: #FFFFFF;
+          --owh-accent: #C4B5FD;
+          --owh-icon: #E2E8F0;
+          --owh-icon-hover-bg: rgba(255,255,255,.14);
+          --owh-search-bg: rgba(255,255,255,.14);
+          --owh-search-fg: #F8FAFC;
+          --owh-logo-filter: brightness(0) invert(1);
+        }
+        .owh-bar-inner {
+          position: relative; z-index: 1;
+          max-width: 1280px; margin: 0 auto; height: 80px;
+          display: grid; grid-template-columns: 1fr auto 1fr;
+          align-items: center; gap: 16px; padding: 0 24px;
+        }
+        .owh-brand { justify-self: start; display: flex; align-items: center; }
+        .owh-logo { display: inline-flex; align-items: center; gap: 10px; }
+        .owh-logo-img { height: 52px; width: auto; display: block; filter: var(--owh-logo-filter); transition: filter .35s ease; }
+        .owh-admin-tag { font-size: 12px; font-weight: 600; color: var(--owh-accent); transition: color .35s ease; }
+        .owh-wordmark {
+          font-size: 20px; font-weight: 800; letter-spacing: -.02em; white-space: nowrap;
+          background: linear-gradient(120deg, #14B8A6 0%, #7C3AED 100%);
+          -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
+
+        /* ---- Center navigation ---- */
+        .owh-nav { justify-self: center; display: flex; align-items: center; gap: 2px; }
+        .owh-nav-link {
+          position: relative; display: inline-flex; align-items: center; gap: 6px;
+          padding: 10px 14px; border: 0; background: none; cursor: pointer;
+          font-family: inherit; font-size: 15px; font-weight: 500; line-height: 1;
+          color: var(--owh-fg); border-radius: 10px;
+          transition: color .2s ease, background .2s ease;
+        }
+        .owh-nav-link:hover { color: var(--owh-hover-fg); background: var(--owh-hover-bg); }
+        .owh-nav-link.show,
+        .owh-nav-link[aria-expanded="true"] { color: var(--owh-hover-fg); background: var(--owh-hover-bg); }
+        /* Custom chevron instead of Bootstrap's default caret triangle. */
+        .owh-header .owh-nav-link.dropdown-toggle::after { display: none; }
+        .owh-caret { font-size: .6rem; opacity: .5; transition: transform .2s ease; }
+        .owh-nav-link.show .owh-caret,
+        .owh-nav-link[aria-expanded="true"] .owh-caret { transform: rotate(180deg); }
+
+        /* ---- Dropdown panels ---- */
+        .owh-dropdown-panel {
+          border: 1px solid #EDF0F6 !important;
+          border-radius: 16px !important;
+          padding: 10px !important;
+          min-width: 274px;
+          box-shadow: 0 24px 60px -20px rgba(15,23,42,.28), 0 8px 24px -12px rgba(15,23,42,.14);
+          animation: owhDropIn .18s cubic-bezier(.22,1,.36,1);
+        }
+        .owh-dropdown-panel.owh-panel-wide { min-width: 600px; }
+        .owh-mega-cols { display: flex; gap: 6px; }
+        .owh-drop-group { min-width: 250px; display: flex; flex-direction: column; gap: 2px; }
+        .owh-drop-eyebrow {
+          display: block; padding: 8px 12px 4px; font-size: .68rem; font-weight: 700;
+          text-transform: uppercase; letter-spacing: .1em; color: #94A3B8;
+        }
+        .owh-header .owh-drop-item {
+          display: flex; align-items: center; gap: 12px;
+          padding: 9px 12px; border-radius: 11px;
+          color: #0F172A; font-size: 14px; font-weight: 500; line-height: 1.25;
+          white-space: normal; transition: background .16s ease, color .16s ease;
+        }
+        .owh-header .owh-drop-item:hover,
+        .owh-header .owh-drop-item:focus { background: #F7F5FE; color: #0F172A; }
+        .owh-ni {
+          display: inline-flex; align-items: center; justify-content: center;
+          width: 32px; height: 32px; flex: 0 0 32px; border-radius: 9px;
+          background: linear-gradient(135deg, rgba(37,99,235,.10), rgba(124,58,237,.14));
+          color: #6D28D9; font-size: .8rem;
+          transition: background .16s ease, color .16s ease;
+        }
+        .owh-header .owh-drop-item:hover .owh-ni,
+        .owh-header .owh-drawer-link:hover .owh-ni { background: linear-gradient(135deg, #2563EB, #7C3AED); color: #fff; }
+        .owh-badge-new {
+          margin-left: auto; background: #F3E8FF; color: #7C3AED;
+          font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+          padding: 2px 7px; border-radius: 999px;
+        }
+
+        /* ---- Right-hand actions ---- */
+        .owh-actions { justify-self: end; display: flex; align-items: center; gap: 10px; }
+        .owh-header .navsearch-input {
+          width: 190px; height: 40px;
+          background: var(--owh-search-bg); color: var(--owh-search-fg);
+          border-color: transparent; border-radius: 11px;
+          transition: width .2s ease, background .3s ease, color .3s ease;
+        }
+        .owh-header .navsearch-input::placeholder { color: var(--owh-muted); }
+        .owh-header .navsearch-input:focus { width: 230px; }
+        .owh-header .navsearch-icon,
+        .owh-header .navsearch-clear { color: var(--owh-muted); transition: color .3s ease; }
+        .owh-cta {
+          display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+          padding: 7px 15px; border-radius: 10px;
+          background-image: linear-gradient(135deg, #7C3AED 0%, #6D28D9 45%, #2563EB 100%);
+          background-size: 170% 170%; background-position: 0% 50%;
+          color: #fff !important; font-size: 13px; font-weight: 700; letter-spacing: -.01em;
+          box-shadow: 0 8px 20px -10px rgba(124,58,237,.6), 0 2px 6px rgba(37,99,235,.16), inset 0 1px 0 rgba(255,255,255,.28);
+          transition: transform .22s cubic-bezier(.22,1,.36,1), box-shadow .22s ease, background-position .4s ease, filter .22s ease;
+        }
+        .owh-cta:hover {
+          transform: translateY(-1px); color: #fff !important; filter: brightness(1.03);
+          background-position: 100% 50%;
+          box-shadow: 0 18px 40px -12px rgba(124,58,237,.72), 0 4px 12px rgba(37,99,235,.26), inset 0 1px 0 rgba(255,255,255,.36);
+        }
+        .owh-cta:active { transform: translateY(0) scale(.985); }
+        .owh-cta:focus-visible { outline: 2px solid #7C3AED; outline-offset: 3px; }
+        .owh-cta i { transition: transform .22s cubic-bezier(.22,1,.36,1); }
+        .owh-cta:hover i { transform: translateX(3px); }
+        .owh-iconbtn {
+          display: inline-flex; align-items: center; justify-content: center;
+          width: 40px; height: 40px; border-radius: 10px; border: 0; background: none;
+          color: var(--owh-icon); font-size: 1rem; cursor: pointer;
+          transition: background .3s ease, color .3s ease;
+        }
+        .owh-iconbtn:hover { background: var(--owh-icon-hover-bg); color: var(--owh-fg); }
+        .owh-hamburger { display: none; }
+
+        /* ---- Mobile drawer ---- */
+        .owh-drawer {
+          position: relative; z-index: 1;
+          background: var(--owh-bg-color); border-top: 1px solid var(--owh-border);
+          max-height: calc(100vh - 80px); overflow-y: auto;
+          transition: background-color .35s ease, border-color .35s ease;
+        }
+        .owh-drawer[hidden] { display: none; }
+        .owh-drawer-inner { padding: 16px 20px 28px; display: flex; flex-direction: column; gap: 4px; }
+        .owh-drawer-head {
+          display: flex; align-items: center; justify-content: space-between;
+          width: 100%; padding: 13px 6px; border: 0; background: none; cursor: pointer;
+          font-family: inherit; font-size: 15px; font-weight: 600; color: var(--owh-fg);
+          border-bottom: 1px solid var(--owh-border); text-align: left;
+          transition: color .3s ease, border-color .3s ease;
+        }
+        .owh-drawer-head i { font-size: .7rem; color: var(--owh-muted); transition: transform .2s ease, color .3s ease; }
+        .owh-drawer-head[aria-expanded="true"] i { transform: rotate(180deg); }
+        .owh-drawer-group { padding: 6px 0 10px; display: flex; flex-direction: column; gap: 2px; }
+        .owh-header .owh-drawer-link {
+          display: flex; align-items: center; gap: 12px;
+          padding: 10px; border-radius: 10px; color: var(--owh-fg);
+          font-size: 14.5px; font-weight: 500;
+          transition: background .3s ease, color .3s ease;
+        }
+        .owh-header .owh-drawer-link:hover { background: var(--owh-hover-bg); }
+        .owh-drawer-foot { margin-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+      }
+      @keyframes owhDropIn {
+        from { opacity: 0; transform: translateY(-6px); }
+        to   { opacity: 1; transform: translateY(0); }
+      }
+      /* Responsive: collapse the desktop nav/search into the drawer. */
+      @media (max-width: 1279px) {
+        .owh-bar-inner { grid-template-columns: auto 1fr; }
+        .owh-nav { display: none; }
+        .owh-search { display: none; }
+        .owh-hamburger { display: inline-flex; }
+        .owh-mega-cols { display: block; }
+      }
+      @media (max-width: 639px) {
+        .owh-bar-inner { padding: 0 16px; }
+      }
+      @media (min-width: 1280px) {
+        .owh-drawer { display: none !important; }
+      }
+      /* Respect reduced-motion: keep theme changes instant, no cross-fade. */
+      @media (prefers-reduced-motion: reduce) {
+        .owh-header, .owh-header::before,
+        .owh-header *, .owh-drawer { transition-duration: .01ms !important; }
+      }
+    </style>
+    
+    
+    <script>
+        // Theme Toggle Logic
+        (function() {
+            const getPreferredTheme = () => {
+                const storedTheme = localStorage.getItem('theme');
+                if (storedTheme) return storedTheme;
+                return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            };
+
+            const setTheme = function (theme) {
+                document.documentElement.setAttribute('data-theme', theme);
+                document.documentElement.setAttribute('data-bs-theme', theme);
+                localStorage.setItem('theme', theme);
+            };
+
+            // Set initial theme immediately to prevent flash
+            setTheme(getPreferredTheme());
+        })();
+    </script>
+
+    
+    
+
+    <script src="/static/js/chatbot.js" defer></script>
+</head>
+<body class="pg-community-home-html pg-community-base-community-html">
+    <div class="bg-blob blob-1"></div>
+    <div class="bg-blob blob-2"></div>
+    
+    <!-- Minimalist Navigation -->
+    
+<nav class="navbar navbar-expand-lg navbar-community sticky-top">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center" href="/community/">
+            <i class="fas fa-users text-success me-2 fa-lg"></i>
+            <span class="fw-bold text-heading">OnWebApp <span class="text-success fw-normal">Community</span></span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#communityNav" aria-controls="communityNav" aria-expanded="false" aria-label="Basculer la navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="communityNav">
+            <ul class="navbar-nav ms-auto align-items-center">
+                <li class="nav-item">
+                    <a class="nav-link" href="/community/dashboard/"><i class="fas fa-tachometer-alt me-1"></i> Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/community/onboarding/?new=1"><i class="fas fa-magic me-1"></i> New Project</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/community/brand-assist/"><i class="fas fa-paint-brush me-1"></i> Brand Assist</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/forum/"><i class="fas fa-comments me-1"></i> Forum</a>
+                </li>
+                
+                <li class="nav-item ms-lg-3 d-flex align-items-center gap-2">
+                    <a href="/users/login/" class="btn btn-outline-secondary btn-sm">Connexion</a>
+                    <a href="/users/signup/" class="btn btn-dark btn-sm">Sign up</a>
+                </li>
+                
+            </ul>
+        </div>
+    </div>
+</nav>
+
+
+    
+    
+
+    <main>
+        
+<div class="cs">
+<!-- ============================= HERO ============================= -->
+<section class="cs-hero">
+    <div class="container cs-hero__grid">
+        <div class="cs-hero__copy cs-reveal">
+            <span class="cs-label cs-label--dark">COMMUNITY SERVICES</span>
+            <h1>We Build Digital Foundations That Scale.</h1>
+            <p class="cs-hero__sup">From First Website to Complete Digital Platform.</p>
+            <p class="cs-hero__desc">We design and develop the website your business needs today — then extend it with automation, AI, CRM, and integrations as you grow. No rebuilds. No migrations. Just a foundation that keeps up.</p>
+            <div class="cs-hero__cta">
+                <a href="#packages" class="cs-btn cs-btn--accent">Start Your Project <i data-lucide="arrow-right"></i></a>
+                <a href="#package-basic" class="cs-btn cs-btn--ghost">View Pricing</a>
+            </div>
+            <div class="cs-hero__trust">
+                <i data-lucide="badge-check"></i>
+                <span>Trusted by 200+ community projects worldwide</span>
+            </div>
+        </div>
+
+        <div class="cs-hero__visual cs-reveal" style="--i:1">
+            <div class="cs-flowcard">
+                <div class="cs-flowcard__bar">
+                    <span class="cs-flowcard__title">What We Build</span>
+                    <span class="cs-flowcard__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                </div>
+                <ol class="cs-flow">
+                    <li class="cs-flow__item is-first">
+                        <span class="cs-flow__ico"><i data-lucide="globe"></i></span>
+                        <span class="cs-flow__txt"><b>Website</b><small>High-performance site that converts</small></span>
+                        <span class="cs-flow__step">01</span>
+                    </li>
+                    <li class="cs-flow__item">
+                        <span class="cs-flow__ico"><i data-lucide="zap"></i></span>
+                        <span class="cs-flow__txt"><b>Automation</b><small>Workflows that run themselves</small></span>
+                        <span class="cs-flow__step">02</span>
+                    </li>
+                    <li class="cs-flow__item">
+                        <span class="cs-flow__ico"><i data-lucide="bot"></i></span>
+                        <span class="cs-flow__txt"><b>AI Chatbot</b><small>24/7 customer support, no hiring</small></span>
+                        <span class="cs-flow__step">03</span>
+                    </li>
+                    <li class="cs-flow__item">
+                        <span class="cs-flow__ico"><i data-lucide="building-2"></i></span>
+                        <span class="cs-flow__txt"><b>Business Systems</b><small>CRM, booking, dashboards, bookings</small></span>
+                        <span class="cs-flow__step">04</span>
+                    </li>
+                    <li class="cs-flow__item">
+                        <span class="cs-flow__ico"><i data-lucide="plug"></i></span>
+                        <span class="cs-flow__txt"><b>Integrations</b><small>Connect your existing tools</small></span>
+                        <span class="cs-flow__step">05</span>
+                    </li>
+                    <li class="cs-flow__item is-goal">
+                        <span class="cs-flow__ico"><i data-lucide="trending-up"></i></span>
+                        <span class="cs-flow__txt"><b>Growth</b><small>Scale without ever rebuilding</small></span>
+                        <span class="cs-flow__step">06</span>
+                    </li>
+                </ol>
+                <div class="cs-flowcard__foot">
+                    <i data-lucide="sparkles"></i>
+                    <span>Start with the website. Add every other capability when your business is ready.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ======================= HOW WE BUILD =========================== -->
+<section class="cs-sec cs-sec--white" id="how-we-build">
+    <div class="container">
+        <div class="cs-head cs-head--center cs-reveal">
+            <span class="cs-label cs-label--plain">HOW WE BUILD</span>
+            <h2>We Build for Today. Design for Tomorrow.</h2>
+            <p class="cs-sub">Every project starts with a production-ready website. Then we extend it — automation, AI, CRM, integrations — without ever rebuilding the foundation.</p>
+        </div>
+
+        <div class="cs-path">
+            <div class="cs-stage cs-stage--first cs-reveal" style="--i:0">
+                <span class="cs-stage__num">01</span>
+                <span class="cs-stage__ico"><i data-lucide="globe"></i></span>
+                <h3>Website</h3>
+                <p>Fast, SEO-ready site that converts visitors.</p>
+            </div>
+            <div class="cs-stage cs-reveal" style="--i:1">
+                <span class="cs-stage__num">02</span>
+                <span class="cs-stage__ico"><i data-lucide="zap"></i></span>
+                <h3>Automation</h3>
+                <p>Eliminate manual work with custom workflows.</p>
+            </div>
+            <div class="cs-stage cs-reveal" style="--i:2">
+                <span class="cs-stage__num">03</span>
+                <span class="cs-stage__ico"><i data-lucide="bot"></i></span>
+                <h3>AI Chatbot</h3>
+                <p>24/7 customer support without hiring.</p>
+            </div>
+            <div class="cs-stage cs-reveal" style="--i:3">
+                <span class="cs-stage__num">04</span>
+                <span class="cs-stage__ico"><i data-lucide="building-2"></i></span>
+                <h3>Business Systems</h3>
+                <p>CRM, booking, dashboards — built for you.</p>
+            </div>
+            <div class="cs-stage cs-reveal" style="--i:4">
+                <span class="cs-stage__num">05</span>
+                <span class="cs-stage__ico"><i data-lucide="plug"></i></span>
+                <h3>Integrations</h3>
+                <p>Connect the tools your team already uses.</p>
+            </div>
+            <div class="cs-stage cs-stage--goal cs-reveal" style="--i:5">
+                <span class="cs-stage__num">06</span>
+                <span class="cs-stage__ico"><i data-lucide="trending-up"></i></span>
+                <h3>Growth</h3>
+                <p>Scale on a foundation that never needs replacing.</p>
+            </div>
+        </div>
+
+        <p class="cs-path__note cs-reveal">
+            <i data-lucide="circle-check-big"></i>
+            <span>One foundation. Infinite extensions.</span>
+        </p>
+    </div>
+</section>
+<!-- ======================== CHOOSE YOUR START ======================= -->
+<section class="cs-sec" id="packages">
+    <div class="container">
+        <div class="cs-head cs-head--center cs-reveal">
+            <span class="cs-label cs-label--plain">CHOOSE YOUR START</span>
+            <h2>Three Ways to Begin. One Foundation.</h2>
+            <p class="cs-sub">Pick the package that matches where you are today. Every tier shares the same extensible foundation.</p>
+        </div>
+
+        <div class="cs-pkgs">
+            <!-- 04 Basic -->
+            <article class="cs-pkg cs-reveal" id="package-basic" style="--i:0">
+                <span class="cs-pkg__label">Basic package</span>
+                <div class="cs-pkg__price">
+                    <span class="cs-pkg__from">Starting at</span>
+                    <span class="cs-pkg__amount">$499</span>
+                    <span class="cs-pkg__term">One-time</span>
+                </div>
+                <h3 class="cs-pkg__title">Simple Website. Professional Start.</h3>
+                <p class="cs-pkg__desc">A fast, SEO-ready website that converts visitors into leads.</p>
+                <div class="cs-pkg__group">
+                    <h4>Included</h4>
+                    <ul class="cs-list">
+                        <li><i data-lucide="check"></i>High-performance, responsive website</li>
+                        <li><i data-lucide="check"></i>Home, About, Services, Contact pages</li>
+                        <li><i data-lucide="check"></i>Mobile-first, fast-loading design</li>
+                        <li><i data-lucide="check"></i>Contact form with spam protection</li>
+                        <li><i data-lucide="check"></i>Basic analytics setup (GA4)</li>
+                        <li><i data-lucide="check"></i>SSL, CDN, production deployment</li>
+                    </ul>
+                </div>
+                <div class="cs-pkg__ideals">
+                    <h4>Best for</h4>
+                    <div class="cs-chips">
+                        <span class="cs-chip">Landing pages</span>
+                        <span class="cs-chip">Portfolio sites</span>
+                        <span class="cs-chip">Local businesses</span>
+                        <span class="cs-chip">Company brochure sites</span>
+                    </div>
+                </div>
+                <a class="cs-btn cs-btn--outline cs-btn--block cs-pkg__cta" href="/community/onboarding/?new=1&amp;package=essential">Start My Website <i data-lucide="arrow-right"></i></a>
+            </article>
+
+            <!-- 05 Startup (featured) -->
+            <article class="cs-pkg cs-pkg--featured cs-reveal" id="package-startup" style="--i:1">
+                <span class="cs-pkg__badge">Most popular</span>
+                <span class="cs-pkg__label">Startup package</span>
+                <div class="cs-pkg__price">
+                    <span class="cs-pkg__from">Starting at</span>
+                    <span class="cs-pkg__amount">$1,499</span>
+                    <span class="cs-pkg__term">Starting project price</span>
+                </div>
+                <h3 class="cs-pkg__title">Growth-Ready Foundation. No Rebuilds Ever.</h3>
+                <p class="cs-pkg__desc">Production-ready site with extensible architecture. Add automation, AI, CRM, and integrations as you grow — no rebuilds.</p>
+                <div class="cs-pkg__group">
+                    <h4>Start with</h4>
+                    <ul class="cs-list">
+                        <li><i data-lucide="check"></i>High-performance, custom website</li>
+                        <li><i data-lucide="check"></i>Growth-ready architecture</li>
+                        <li><i data-lucide="check"></i>Cloud infrastructure that scales with you</li>
+                    </ul>
+                </div>
+                <div class="cs-pkg__group cs-pkg__group--add">
+                    <h4>Add when you're ready</h4>
+                    <ul class="cs-list">
+<li class="is-later"><i data-lucide="plus"></i>Automation & workflows</li>
+                        <li class="is-later"><i data-lucide="plus"></i>AI chatbot & agents</li>
+                        <li class="is-later"><i data-lucide="plus"></i>CRM & business systems</li>
+                        <li class="is-later"><i data-lucide="plus"></i>Third-party integrations</li>
+                        <li class="is-later"><i data-lucide="plus"></i>Advanced analytics & reporting</li>
+                    </ul>
+                </div>
+                <a class="cs-btn cs-btn--accent cs-btn--block cs-pkg__cta" href="/community/onboarding/?new=1&amp;package=startup">Start Your Project <i data-lucide="arrow-right"></i></a>
+                <p class="cs-pkg__note">
+                    <i data-lucide="wallet"></i>
+                    <span>Pay as you grow: every extension is a one-time add-on, never a rebuild.</span>
+                </p>
+            </article>
+
+            <!-- 06 Enterprise -->
+            <article class="cs-pkg cs-pkg--ent cs-reveal" id="package-enterprise" style="--i:2">
+                <span class="cs-pkg__label">Premium Enterprise package</span>
+                <div class="cs-pkg__price">
+                    <span class="cs-pkg__from">Starting at</span>
+                    <span class="cs-pkg__amount">$2,499</span>
+                    <span class="cs-pkg__term">Starting project price</span>
+                </div>
+                <h3 class="cs-pkg__title">Complete Digital Platform. Built to Scale.</h3>
+                <p class="cs-pkg__desc">Everything in Startup, plus advanced SEO, content infrastructure, analytics, custom integrations, and dedicated support — a complete platform for growing businesses.</p>
+                <div class="cs-pkg__group">
+                    <h4>Everything in Startup, plus</h4>
+                    <ul class="cs-list">
+                        <li><i data-lucide="check"></i>Advanced SEO foundation</li>
+                        <li><i data-lucide="check"></i>Technical SEO audit & setup</li>
+                        <li><i data-lucide="check"></i>Keyword &amp; search strategy</li>
+                        <li><i data-lucide="check"></i>Content creation & publishing infrastructure</li>
+                        <li><i data-lucide="check"></i>Analytics &amp; conversion tracking</li>
+                        <li><i data-lucide="check"></i>Custom integrations & API access</li>
+                        <li><i data-lucide="check"></i>Enterprise-grade scalable architecture</li>
+                    </ul>
+                </div>
+                <a class="cs-btn cs-btn--dark cs-btn--block cs-pkg__cta" href="/community/onboarding/?new=1&amp;package=enterprise">Build Your Platform <i data-lucide="arrow-right"></i></a>
+            </article>
+        </div>
+    </div>
+</section>
+<!-- ======================= AFTER LAUNCH ROADMAP =================== -->
+<section class="cs-sec cs-sec--white" id="journey">
+    <div class="container">
+        <div class="cs-head cs-reveal">
+            <span class="cs-label">AFTER LAUNCH</span>
+            <h2>Your Roadmap After Launch.</h2>
+            <p class="cs-sub">Every extension is a one-time add-on you switch on when you're ready. The foundation never changes.</p>
+        </div>
+
+        <ol class="cs-tl">
+            <li class="cs-tl__item cs-reveal">
+                <span class="cs-tl__marker">01</span>
+                <div class="cs-tl__body">
+                    <span class="cs-tl__when">Launch week</span>
+                    <h3>Website</h3>
+                    <p>Fast, SEO-ready site that converts visitors — live in days, not months.</p>
+                    <span class="cs-tl__chip is-base"><i data-lucide="circle-check"></i> Included from day one</span>
+                </div>
+            </li>
+            <li class="cs-tl__item cs-reveal" style="--i:1">
+                <span class="cs-tl__marker">02</span>
+                <div class="cs-tl__body">
+                    <span class="cs-tl__when">Weeks 2–4</span>
+                    <h3>Automation</h3>
+                    <p>Invoicing, follow-ups, and reports run themselves — reclaim hours every week.</p>
+                    <span class="cs-tl__chip"><i data-lucide="plus-circle"></i> One-time add-on</span>
+                </div>
+            </li>
+            <li class="cs-tl__item cs-reveal" style="--i:2">
+                <span class="cs-tl__marker">03</span>
+                <div class="cs-tl__body">
+                    <span class="cs-tl__when">Month 2</span>
+                    <h3>AI Chatbot</h3>
+                    <p>Answers customers 24/7 and qualifies leads — without hiring.</p>
+                    <span class="cs-tl__chip"><i data-lucide="plus-circle"></i> One-time add-on</span>
+                </div>
+            </li>
+            <li class="cs-tl__item cs-reveal" style="--i:3">
+                <span class="cs-tl__marker">04</span>
+                <div class="cs-tl__body">
+                    <span class="cs-tl__when">Month 3</span>
+                    <h3>Business Systems</h3>
+                    <p>CRM, booking, dashboards — one place for all your data.</p>
+                    <span class="cs-tl__chip"><i data-lucide="plus-circle"></i> One-time add-on</span>
+                </div>
+            </li>
+            <li class="cs-tl__item cs-reveal" style="--i:4">
+                <span class="cs-tl__marker">05</span>
+                <div class="cs-tl__body">
+                    <span class="cs-tl__when">Ongoing</span>
+                    <h3>Integrations</h3>
+                    <p>Connect the tools your team already uses — add any integration anytime.</p>
+                    <span class="cs-tl__chip"><i data-lucide="plus-circle"></i> One-time add-on</span>
+                </div>
+            </li>
+        </ol>
+
+        <div class="cs-tl__foot cs-reveal">
+            <p class="cs-tl__hint">
+                <i data-lucide="git-branch"></i>
+                <span>One foundation. Infinite extensions.</span>
+            </p>
+            <a class="cs-btn cs-btn--outline cs-btn--sm" href="#packages">Plan Your Roadmap <i data-lucide="arrow-right"></i></a>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== PACKAGE COMPARISON ======================= -->
+<section class="cs-sec" id="comparison">
+    <div class="container">
+        <div class="cs-head cs-head--center cs-reveal">
+            <span class="cs-label cs-label--plain">PACKAGES AT A GLANCE</span>
+            <h2>Compare Every Tier</h2>
+        </div>
+
+        <div class="cs-table-wrap cs-reveal">
+            <table class="cs-table">
+                <caption class="cs-sr">Package comparison: Basic, Startup and Enterprise</caption>
+                <thead>
+                    <tr>
+                        <th class="cs-feature" scope="col">Feature</th>
+                        <th scope="col">
+                            <span class="cs-th__name">Basic</span>
+                            <span class="cs-th__price">$499</span>
+                        </th>
+                        <th class="cs-f" scope="col">
+                            <span class="cs-th__name">Startup</span>
+                            <span class="cs-th__price">$1,499</span>
+                            <span class="cs-th__tag">Recommended</span>
+                        </th>
+                        <th scope="col">
+                            <span class="cs-th__name">Enterprise</span>
+                            <span class="cs-th__price">$2,499</span>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="cs-grp"><th colspan="4" scope="colgroup">Core website</th></tr>
+                    <tr>
+                        <th scope="row" class="cs-feature">Pages included</th>
+                        <td>4 core pages</td>
+                        <td class="cs-f">Unlimited</td>
+                        <td>Unlimited</td>
+                    </tr>
+                    <tr>
+                        <th scope="row" class="cs-feature">Analytics &amp; conversion tracking</th>
+                        <td>GA4 setup</td>
+                        <td class="cs-f">GA4 setup</td>
+                        <td>+ conversion tracking</td>
+                    </tr>
+                    <tr>
+                        <th scope="row" class="cs-feature">Advanced SEO foundation</th>
+                        <td><span class="cs-no" aria-hidden="true">&mdash;</span><span class="cs-sr">Not included</span></td>
+                        <td class="cs-f"><span class="cs-no" aria-hidden="true">&mdash;</span><span class="cs-sr">Not included</span></td>
+                        <td><i data-lucide="check" class="cs-yes" aria-hidden="true"></i><span class="cs-sr">Included</span></td>
+                    </tr>
+                    <tr>
+                        <th scope="row" class="cs-feature">Content creation infrastructure</th>
+                        <td><span class="cs-no" aria-hidden="true">&mdash;</span><span class="cs-sr">Not included</span></td>
+                        <td class="cs-f"><span class="cs-no" aria-hidden="true">&mdash;</span><span class="cs-sr">Not included</span></td>
+                        <td><i data-lucide="check" class="cs-yes" aria-hidden="true"></i><span class="cs-sr">Included</span></td>
+                    </tr>
+                    <tr class="cs-grp"><th colspan="4" scope="colgroup">Growth &amp; automation</th></tr>
+                    <tr>
+                        <th scope="row" class="cs-feature">Scalable architecture</th>
+                        <td><span class="cs-no" aria-hidden="true">&mdash;</span><span class="cs-sr">Not included</span></td>
+                        <td class="cs-f">Cloud, scales with you</td>
+                        <td>Enterprise-grade</td>
+                    </tr>
+                    <tr>
+                        <th scope="row" class="cs-feature">Automation &amp; workflows</th>
+                        <td><span class="cs-no" aria-hidden="true">&mdash;</span><span class="cs-sr">Not included</span></td>
+                        <td class="cs-f">Add-on</td>
+                        <td>Add-on</td>
+                    </tr>
+                    <tr>
+                        <th scope="row" class="cs-feature">AI chatbot &amp; agents</th>
+                        <td><span class="cs-no" aria-hidden="true">&mdash;</span><span class="cs-sr">Not included</span></td>
+                        <td class="cs-f">Add-on</td>
+                        <td>Add-on</td>
+                    </tr>
+                    <tr>
+                        <th scope="row" class="cs-feature">CRM &amp; business systems</th>
+                        <td><span class="cs-no" aria-hidden="true">&mdash;</span><span class="cs-sr">Not included</span></td>
+                        <td class="cs-f">Add-on</td>
+                        <td>Add-on</td>
+                    </tr>
+                    <tr>
+                        <th scope="row" class="cs-feature">Integrations</th>
+                        <td><span class="cs-no" aria-hidden="true">&mdash;</span><span class="cs-sr">Not included</span></td>
+                        <td class="cs-f">Add-ons</td>
+                        <td>Custom + API</td>
+                    </tr>
+                    <tr class="cs-grp"><th colspan="4" scope="colgroup">Support</th></tr>
+                    <tr>
+                        <th scope="row" class="cs-feature">Support after launch</th>
+                        <td>24/7</td>
+                        <td class="cs-f">24/7</td>
+                        <td>24/7 + dedicated</td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td class="cs-feature"></td>
+                        <td></td>
+                        <td class="cs-f">
+                            <a class="cs-btn cs-btn--accent cs-btn--sm" href="/community/onboarding/?new=1&amp;package=startup">Start with Startup <i data-lucide="arrow-right"></i></a>
+                        </td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        <p class="cs-table__foot">
+            Every package includes: professional website, responsive design, quick launch, flexible payment plans and 50% upfront payment.
+        </p>
+    </div>
+</section>
+<!-- ======================= WHY ONWEBAPP ========================== -->
+<section class="cs-sec cs-sec--white" id="why">
+    <div class="container">
+        <div class="cs-head cs-head--center cs-reveal">
+            <span class="cs-label cs-label--plain">WHY ONWEBAPP</span>
+            <h2>We Build Foundations. Not Just Websites.</h2>
+        </div>
+
+        <div class="cs-why">
+            <div class="cs-why__card cs-reveal" style="--i:0">
+                <span class="cs-why__num">01</span>
+                <span class="cs-why__ico"><i data-lucide="target"></i></span>
+                <h3>Start with what you need</h3>
+                <p>We build exactly what you need today. No upsells. No bloat.</p>
+            </div>
+            <div class="cs-why__card cs-reveal" style="--i:1">
+                <span class="cs-why__num">02</span>
+                <span class="cs-why__ico"><i data-lucide="refresh-cw"></i></span>
+                <h3>Grow without rebuilding</h3>
+                <p>The foundation never changes. Every extension is a one-time add-on.</p>
+            </div>
+            <div class="cs-why__card cs-reveal" style="--i:2">
+                <span class="cs-why__num">03</span>
+                <span class="cs-why__ico"><i data-lucide="wallet"></i></span>
+                <h3>Control every dollar</h3>
+                <p>Pay for what you use. Extend when you are ready. Budget stays in your hands.</p>
+            </div>
+            <div class="cs-why__card cs-reveal" style="--i:3">
+                <span class="cs-why__num">04</span>
+                <span class="cs-why__ico"><i data-lucide="handshake"></i></span>
+                <h3>Partner, not vendor</h3>
+                <p>We don't just deliver code. We stay to extend, optimize, and grow with you.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ======================= BY THE NUMBERS ======================== -->
+<section class="cs-nums">
+    <div class="container cs-nums__grid">
+        <div class="cs-num cs-reveal" style="--i:0">
+            <b>9</b>
+            <span>Projects launched</span>
+        </div>
+        <div class="cs-num cs-reveal" style="--i:1">
+            <b>14 <small>Days</small></b>
+            <span>Avg. days to launch</span>
+        </div>
+        <div class="cs-num cs-reveal" style="--i:2">
+            <b>98%</b>
+            <span>Client satisfaction</span>
+        </div>
+        <div class="cs-num cs-reveal" style="--i:3">
+            <b>24/7</b>
+            <span>Support access</span>
+        </div>
+    </div>
+</section>
+
+<!-- ============================ FAQ ============================== -->
+<section class="cs-sec" id="faq">
+    <div class="container">
+        <div class="cs-head cs-head--center cs-reveal">
+            <span class="cs-label cs-label--plain">COMMON QUESTIONS</span>
+            <h2>Straight Answers. No Fluff.</h2>
+            <p class="cs-sub">Everything you need to know before you start.</p>
+        </div>
+
+        <div class="cs-faq">
+            <div class="cs-faq__item cs-reveal">
+                <button class="cs-faq__q" type="button" aria-expanded="false" aria-controls="faq-a1" id="faq-q1">
+                    <span>What separates the three packages?</span>
+                    <span class="cs-faq__ico"><i data-lucide="plus"></i></span>
+                </button>
+                <div class="cs-faq__a" id="faq-a1" role="region" aria-labelledby="faq-q1">
+                    <div class="cs-faq__inner"><p>Basic = fast, SEO-ready website. Startup = website + extensible architecture for automation, AI, CRM. Enterprise = complete platform with advanced SEO, content infrastructure, analytics, custom integrations, dedicated support.</p></div>
+                </div>
+            </div>
+
+            <div class="cs-faq__item cs-reveal">
+                <button class="cs-faq__q" type="button" aria-expanded="false" aria-controls="faq-a2" id="faq-q2">
+                    <span>How does pay-as-you-grow work?</span>
+                    <span class="cs-faq__ico"><i data-lucide="plus"></i></span>
+                </button>
+                <div class="cs-faq__a" id="faq-a2" role="region" aria-labelledby="faq-q2">
+                    <div class="cs-faq__inner"><p>Start with the foundation you need. Add automation, AI, CRM, integrations as one-time add-ons. The foundation never changes.</p></div>
+                </div>
+            </div>
+
+            <div class="cs-faq__item cs-reveal">
+                <button class="cs-faq__q" type="button" aria-expanded="false" aria-controls="faq-a3" id="faq-q3">
+                    <span>What does Enterprise SEO include?</span>
+                    <span class="cs-faq__ico"><i data-lucide="plus"></i></span>
+                </button>
+                <div class="cs-faq__a" id="faq-a3" role="region" aria-labelledby="faq-q3">
+                    <div class="cs-faq__inner"><p>Technical audit, keyword strategy, on-page foundation, content publishing infrastructure, analytics dashboard — everything to rank and convert.</p></div>
+                </div>
+            </div>
+
+            <div class="cs-faq__item cs-reveal">
+                <button class="cs-faq__q" type="button" aria-expanded="false" aria-controls="faq-a4" id="faq-q4">
+                    <span>Do I need everything upfront?</span>
+                    <span class="cs-faq__ico"><i data-lucide="plus"></i></span>
+                </button>
+                <div class="cs-faq__a" id="faq-a4" role="region" aria-labelledby="faq-q4">
+                    <div class="cs-faq__inner"><p>No. Start with what you need. Add capabilities as one-time add-ons when you are ready.</p></div>
+                </div>
+            </div>
+
+            <div class="cs-faq__item cs-reveal">
+                <button class="cs-faq__q" type="button" aria-expanded="false" aria-controls="faq-a5" id="faq-q5">
+                    <span>How long until launch?</span>
+                    <span class="cs-faq__ico"><i data-lucide="plus"></i></span>
+                </button>
+                <div class="cs-faq__a" id="faq-a5" role="region" aria-labelledby="faq-q5">
+                    <div class="cs-faq__inner"><p>Most projects launch in 14 days. Content readiness and package scope affect timing.</p></div>
+                </div>
+            </div>
+
+            <div class="cs-faq__item cs-reveal">
+                <button class="cs-faq__q" type="button" aria-expanded="false" aria-controls="faq-a6" id="faq-q6">
+                    <span>Can I upgrade later?</span>
+                    <span class="cs-faq__ico"><i data-lucide="plus"></i></span>
+                </button>
+                <div class="cs-faq__a" id="faq-a6" role="region" aria-labelledby="faq-q6">
+                    <div class="cs-faq__inner"><p>Yes. Your website and foundation carry over. Upgrades extend what you have — no restart.</p></div>
+                </div>
+            </div>
+
+            <div class="cs-faq__item cs-reveal">
+                <button class="cs-faq__q" type="button" aria-expanded="false" aria-controls="faq-a7" id="faq-q7">
+                    <span>Do I need technical skills?</span>
+                    <span class="cs-faq__ico"><i data-lucide="plus"></i></span>
+                </button>
+                <div class="cs-faq__a" id="faq-a7" role="region" aria-labelledby="faq-q7">
+                    <div class="cs-faq__inner"><p>No. We handle setup, deployment, configuration. You get a simple workspace to manage content and track progress.</p></div>
+                </div>
+            </div>
+
+            <div class="cs-faq__item cs-reveal">
+                <button class="cs-faq__q" type="button" aria-expanded="false" aria-controls="faq-a8" id="faq-q8">
+                    <span>Is there ongoing support?</span>
+                    <span class="cs-faq__ico"><i data-lucide="plus"></i></span>
+                </button>
+                <div class="cs-faq__a" id="faq-a8" role="region" aria-labelledby="faq-q8">
+                    <div class="cs-faq__inner"><p>Yes. 24/7 support after launch. We keep extending your system as you grow.</p></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ========================= FINAL CTA =========================== -->
+<section class="cs-final">
+    <div class="container">
+        <div class="cs-final__inner cs-reveal">
+            <h2>Ready to Build?</h2>
+            <p class="cs-final__sub">200+ projects launched. Your foundation is waiting.</p>
+            <div class="cs-final__cta">
+                <a class="cs-btn cs-btn--accent" href="/community/onboarding/?new=1&amp;package=startup">Start Your Project <i data-lucide="arrow-right"></i></a>
+                <a class="cs-btn cs-btn--ghost" href="/community/onboarding/?new=1&amp;package=enterprise">Enterprise</a>
+            </div>
+            <a class="cs-final__forum" href="/forum/">Join the Community <i data-lucide="arrow-up-right"></i></a>
+            <p class="cs-final__note">No commitment. Just results.</p>
+            <p class="cs-final__ask">
+                Questions?
+                <a href="/contact/">Talk to us</a>
+                We reply in hours.
+            </p>
+        </div>
+    </div>
+</section>
+
+<div class="cs-progress" aria-hidden="true"></div>
+
+<div class="cs-sticky-cta" aria-hidden="true">
+    <div class="cs-sticky-cta__inner">
+        <span class="cs-sticky-cta__text">
+            <strong>Start Your Project</strong>
+            from $1,499
+        </span>
+        <a class="cs-btn cs-btn--accent" href="/community/onboarding/?new=1&package=startup">Start Now <i data-lucide="arrow-right"></i></a>
+    </div>
+</div>
+</div>
+
+    </main>
+
+
+    <!-- Payment Modal -->
+    <!-- Payment wall modal is disabled for SEO pages. -->
+
+
+    <!-- Footer (hidden for superusers — they get the admin shell, not the public site chrome) -->
+    
+<footer class="py-4 mt-5 bg-surface-secondary border-top">
+    <div class="container text-center text-muted small">
+        <p class="mb-0">&copy; 2026 OnWebApp Community Services. Simplified for your focus.</p>
+    </div>
+</footer>
+
+
+    <!-- Back to Top -->
+    <div class="back-to-top" id="backToTop" title="Back to top">
+        <i class="fas fa-chevron-up"></i>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Chart.js for client-side interactive charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script>
+    // Back to Top Logic
+    const backToTop = document.getElementById('backToTop');
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > 400) {
+            backToTop.classList.add('visible');
+        } else {
+            backToTop.classList.remove('visible');
+        }
+    });
+    backToTop.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // Enhanced chart initialization with better styling and smaller size
+    function initChartFromJSON(canvasId, jsonScriptId, opts) {
+        try {
+            const canvas = document.getElementById(canvasId);
+            const script = document.getElementById(jsonScriptId);
+            if (!canvas || !script) return;
+            const payload = JSON.parse(script.textContent || script.innerText || '%}');
+            const labels = payload.labels || [];
+            const values = payload.values || [];
+            const title = payload.title || '';
+            const ctx = canvas.getContext('2d');
+            
+            // Color palette - vibrant and professional
+            const colors = [
+                { border: '#6366F1', bg: 'rgba(6, 182, 212, 0.1)' },  // Cyan (Theme Primary)
+                { border: '#0066cc', bg: 'rgba(0, 102, 204, 0.1)' },  // Blue
+                { border: '#059669', bg: 'rgba(5, 150, 105, 0.1)' },  // Green
+                { border: '#dc2626', bg: 'rgba(220, 38, 38, 0.1)' },  // Red
+                { border: '#f59e0b', bg: 'rgba(245, 158, 11, 0.1)' }, // Amber
+                { border: '#8b5cf6', bg: 'rgba(139, 92, 246, 0.1)' }  // Purple
+            ];
+            
+            const colorIdx = (opts && opts.colorIdx) || 0;
+            const selectedColor = colors[colorIdx % colors.length];
+            
+            const cfg = {
+                type: (opts && opts.type) || 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: title,
+                        data: values,
+                        borderColor: selectedColor.border,
+                        backgroundColor: selectedColor.bg,
+                        borderWidth: 2.5,
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                        pointBackgroundColor: selectedColor.border,
+                        pointBorderColor: 'white',
+                        pointBorderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'bottom',
+                            labels: {
+                                font: { size: 11, weight: '500' },
+                                padding: 12,
+                                usePointStyle: true,
+                                boxWidth: 8,
+                                color: '#64748b'
+                            }
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            padding: 10,
+                            borderRadius: 8,
+                            titleFont: { size: 12, weight: '600' },
+                            bodyFont: { size: 11 },
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + context.parsed.y.toFixed(1);
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                font: { size: 10 },
+                                color: '#94a3b8',
+                                stepSize: 20
+                            },
+                            grid: {
+                                color: 'rgba(203, 213, 225, 0.3)',
+                                drawBorder: false
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                font: { size: 10 },
+                                color: '#94a3b8'
+                            },
+                            grid: {
+                                display: false,
+                                drawBorder: false
+                            }
+                        }
+                    }
+                }
+            };
+            
+            new Chart(ctx, cfg);
+        } catch (e) {
+            console.debug('Chart init error', e);
+        }
+    }
+
+    // Navbar Scroll Logic
+    document.addEventListener('DOMContentLoaded', function() {
+        const navbar = document.querySelector('.navbar');
+
+        // Only wire scroll effects when a Bootstrap navbar is present (admin
+        // shell). The public two-tier header does not use .navbar.
+        if (navbar) {
+            window.addEventListener('scroll', function() {
+                if (window.scrollY > 50) {
+                    navbar.classList.add('navbar-scrolled');
+                } else {
+                    navbar.classList.remove('navbar-scrolled');
+                }
+            });
+        }
+
+        // Active Link Highlighting
+        const currentPath = window.location.pathname;
+        const navLinks = document.querySelectorAll('.nav-link');
+        
+        navLinks.forEach(link => {
+            if (link.getAttribute('href') === currentPath) {
+                link.classList.add('active');
+            }
+        });
+
+        // Unified header: mobile drawer toggle
+        const mobileNavToggle = document.getElementById('mobileNavToggle');
+        const mobileNav = document.getElementById('mobileNav');
+        const iconOpen = document.getElementById('mobileNavIconOpen');
+        const iconClose = document.getElementById('mobileNavIconClose');
+
+        if (mobileNavToggle && mobileNav) {
+            mobileNavToggle.addEventListener('click', function() {
+                const nowOpen = mobileNav.hasAttribute('hidden');
+                if (nowOpen) {
+                    mobileNav.removeAttribute('hidden');
+                } else {
+                    mobileNav.setAttribute('hidden', '');
+                }
+                mobileNavToggle.setAttribute('aria-expanded', String(nowOpen));
+                if (iconOpen) iconOpen.style.display = nowOpen ? 'none' : 'inline';
+                if (iconClose) iconClose.style.display = nowOpen ? 'inline' : 'none';
+            });
+        }
+
+        // Initialize Lucide Icons if they exist
+        if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+        }
+    });
+    </script>
+    
+    
+
+    <!-- Chatbot widget. Behaviour lives in static/js/chatbot.js; chat styles
+         live in static/css/styles.css, shared with the /chatbot/ full page. -->
+    <div class="owa-chat" data-chat-root
+         data-chat-defer="1"
+           data-chat-endpoint="/chatbot/suggestions/"
+           data-chat-status-endpoint="/chatbot/session-status/"
+           data-chat-page-context="/chatbot/page-context/"
+           data-chat-lead-endpoint="/chatbot/lead/"
+         data-chat-greeting="Hello, how can I help you today?"
+         data-chat-ref-prefix="For more information, visit the"
+         data-chat-ref-page="page."
+         data-chat-ref-pages="pages."
+         data-chat-error-http="Sorry, something went wrong. Please try again."
+         data-chat-error-network="Network error. Please check your connection and try again."
+           data-chat-retry="Try again"
+           data-chat-handoff="I would like to talk to a person"
+           data-chat-waiting="You are in the queue. A member of the team will join this chat shortly."
+           data-chat-empty="I am not sure how to help with that.">
+        <!-- The page's own welcome line and questions, rendered with the page
+             itself: the guide opens page-aware even offline, and the endpoint
+             only refines it with access and liveness checks. -->
+        <script id="owa-chat-widget-defaults" type="application/json">{"title": "Community", "category": "Community", "service": "", "welcome": "Hello, how can I help you today?", "suggestions": [{"title": "What is the community?"}, {"title": "What services do you offer?"}, {"title": "What can OnWebApp build?"}], "page_intro": "The OnWebApp community.", "path": "/community", "url_name": "community:home"}</script>
+        <div class="owa-chat-panel" id="chatbot-panel" data-chat-panel role="dialog" tabindex="-1" aria-label="OnWebApp Guide" aria-hidden="true">
+            <div class="owa-chat-header">
+                <div class="owa-chat-header-title">
+                    <i class="fas fa-robot"></i>
+                    <span class="owa-chat-header-text">
+                        <span class="owa-chat-header-name">OnWebApp Guide</span>
+                        <span class="owa-chat-header-status">Instant answers from this site</span>
+                    </span>
+                </div>
+                <button class="owa-chat-close" data-chat-close type="button" aria-label="Close chat"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="owa-chat-body" data-chat-body role="log" aria-live="polite" tabindex="0"></div>
+              <div class="owa-chat-footer">
+                    <div class="owa-chat-offer" data-chat-offer hidden>
+                    <button class="owa-chat-handoff" data-chat-handoff type="button"><i class="fas fa-phone"></i> Call</button>
+                    </div>
+
+                  <div class="owa-chat-footer-row">
+                  <input data-chat-input class="form-control" type="text" maxlength="500" autocomplete="off" placeholder="Ask me anything..." aria-label="Chat input">
+                  <button data-chat-send class="btn btn-primary btn-sm px-3" type="button" aria-label="Send"><i class="fas fa-paper-plane"></i></button>
+                  </div>
+              </div>
+        </div>
+
+        <button class="btn btn-primary rounded-circle owa-chat-fab" data-chat-open type="button" aria-label="Open chatbot" aria-expanded="false" aria-controls="chatbot-panel">
+            <i class="fas fa-comment-dots"></i>
+        </button>
+
+        <span class="owa-chat-nudge" data-chat-nudge role="status">Need some help?</span>
+    </div>
+
+
+    <script>
+    // Global Intersection Observer for scroll animations
+    document.addEventListener('DOMContentLoaded', function(){
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                }
+            });
+        }, { threshold: 0.1 });
+        
+        document.querySelectorAll('.animate-on-scroll').forEach(el => observer.observe(el));
+    });
+    </script>
+
+    <script>
+    // Smart Adaptive Navbar
+    // Detects the page section currently behind the sticky header and mirrors
+    // its background (solid color or gradient), flipping the header's contrast
+    // tokens for readability. Reusable across every page — no per-page colors.
+    (function () {
+        'use strict';
+        var header = document.querySelector('.owh-header');
+        if (!header) return;   // admin shell / pages without the unified bar
+
+        // ---- color helpers -------------------------------------------------
+        function parseColor(str) {
+            if (!str) return null;
+            str = String(str).trim().toLowerCase();
+            if (str === 'transparent') return { r: 0, g: 0, b: 0, a: 0 };
+            var m = str.match(/^rgba?\(([^)]+)\)$/);
+            if (m) {
+                var p = m[1].split(',').map(function (s) { return parseFloat(s); });
+                return { r: p[0] || 0, g: p[1] || 0, b: p[2] || 0, a: p.length > 3 ? p[3] : 1 };
+            }
+            var h = str.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/);
+            if (h) {
+                var v = h[1];
+                if (v.length === 3) v = v[0] + v[0] + v[1] + v[1] + v[2] + v[2];
+                return { r: parseInt(v.slice(0, 2), 16), g: parseInt(v.slice(2, 4), 16), b: parseInt(v.slice(4, 6), 16), a: 1 };
+            }
+            return null;
+        }
+
+        function luminance(c) {
+            function ch(v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
+            return 0.2126 * ch(c.r) + 0.7152 * ch(c.g) + 0.0722 * ch(c.b);
+        }
+
+        function averageGradient(bgImage) {
+            if (!bgImage || bgImage === 'none' || bgImage.indexOf('gradient') === -1) return null;
+            var stops = bgImage.match(/rgba?\([^)]+\)/g) || [];
+            if (!stops.length) return null;
+            var r = 0, g = 0, b = 0, n = 0;
+            stops.forEach(function (s) {
+                var c = parseColor(s);
+                if (c) { r += c.r; g += c.g; b += c.b; n++; }
+            });
+            return n ? { r: r / n, g: g / n, b: b / n, a: 1 } : null;
+        }
+
+        // Resolve the effective background of an element, walking up ancestors
+        // when a section is transparent so inherited page colors still count.
+        function effectiveBackground(el) {
+            var node = el;
+            while (node && node.nodeType === 1 && node !== document.documentElement) {
+                var cs = getComputedStyle(node);
+                var color = parseColor(cs.backgroundColor);
+                var solid = color && color.a > 0.05;
+                var img = cs.backgroundImage;
+                var gradient = (img && img !== 'none' && img.indexOf('gradient') !== -1) ? img : null;
+                if (gradient) {
+                    return { color: solid ? color : (averageGradient(img) || color), gradient: gradient };
+                }
+                if (solid) return { color: color, gradient: null };
+                node = node.parentElement;
+            }
+            return { color: { r: 255, g: 255, b: 255, a: 1 }, gradient: null };
+        }
+
+        var currentKey = '';
+        function apply(section) {
+            var bg = effectiveBackground(section);
+            var c = bg.color || { r: 255, g: 255, b: 255 };
+            var rgb = 'rgb(' + Math.round(c.r) + ',' + Math.round(c.g) + ',' + Math.round(c.b) + ')';
+            var mode = luminance(c) > 0.5 ? 'light' : 'dark';
+            var key = rgb + '|' + (bg.gradient || '') + '|' + mode;
+            if (key === currentKey) return;   // skip redundant writes → no flicker
+            currentKey = key;
+
+            header.style.setProperty('--owh-bg-color', rgb);
+            if (bg.gradient) {
+                header.style.setProperty('--owh-bg-image', bg.gradient);
+                header.style.setProperty('--owh-bg-image-opacity', '1');
+            } else {
+                header.style.setProperty('--owh-bg-image-opacity', '0');
+            }
+            header.setAttribute('data-nav-theme', mode);
+        }
+
+        // ---- sections to watch --------------------------------------------
+        function collectSections() {
+            var scope = document.querySelector('main') || document.body;
+            var nodes = scope.querySelectorAll('section');
+            // Fallback for pages built from plain band <div>s.
+            if (nodes.length < 2) nodes = scope.querySelectorAll(':scope > div, :scope > section');
+            return Array.prototype.slice.call(nodes).filter(function (n) {
+                if (n.offsetHeight <= 4) return false;
+                var st = getComputedStyle(n);
+                // Keep only in-flow page bands — skip fixed decorative layers
+                // (background blobs, the chat widget, etc.).
+                return st.display !== 'none' && st.position !== 'fixed' && !n.classList.contains('bg-blob');
+            });
+        }
+
+        var sections = [];
+        var scores = new WeakMap();
+        var observer = null;
+
+        function pickBest() {
+            var best = null, bestScore = -1;
+            sections.forEach(function (el) {
+                var s = scores.get(el) || 0;
+                if (s > bestScore) { bestScore = s; best = el; }
+            });
+            if (best && bestScore > 0) apply(best);
+        }
+
+        function build() {
+            if (observer) observer.disconnect();
+            sections = collectSections();
+            scores = new WeakMap();
+            if (!sections.length) return;
+            var band = Math.max(header.offsetHeight || 80, 1);
+            var bottomMargin = -Math.max(window.innerHeight - band, 1);
+            observer = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (!entry.isIntersecting) { scores.set(entry.target, 0); return; }
+                    var ir = entry.intersectionRect, rb = entry.rootBounds;
+                    var area = (ir && rb) ? ir.width * ir.height : 0;
+                    var bandArea = (rb && rb.width * rb.height) || 1;
+                    scores.set(entry.target, area / bandArea);
+                });
+                pickBest();
+            }, {
+                root: null,
+                rootMargin: '0px 0px ' + bottomMargin + 'px 0px',
+                threshold: [0, 0.01, 0.25, 0.5, 0.75, 1]
+            });
+            sections.forEach(function (el) { observer.observe(el); });
+        }
+
+        // Apply as early as possible, then rebuild after full load and on
+        // viewport changes (the detection band depends on viewport height).
+        apply(collectSections()[0] || document.body);
+        build();
+        window.addEventListener('load', build);
+        var raf;
+        window.addEventListener('resize', function () {
+            cancelAnimationFrame(raf);
+            raf = requestAnimationFrame(build);
+        });
+    })();
+    </script>
+
+    
+<script>
+(function () {
+    'use strict';
+
+    function initIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+            window.lucide.createIcons({ attrs: { 'stroke-width': 1.8 } });
+        }
+    }
+    initIcons();
+
+    /* Mobile comparison cards (built from the table) */
+    var cmpTable = document.querySelector('#comparison .cs-table');
+    if (cmpTable && cmpTable.tHead && cmpTable.tBodies.length) {
+        var tiers = [];
+        Array.prototype.forEach.call(cmpTable.tHead.rows[0].cells, function (c, i) {
+            if (i === 0) { return; }
+            var tag = c.querySelector('.cs-th__tag');
+            var nameEl = c.querySelector('.cs-th__name');
+            var priceEl = c.querySelector('.cs-th__price');
+            tiers.push({
+                name: nameEl ? nameEl.textContent.trim() : '',
+                price: priceEl ? priceEl.textContent.trim() : '',
+                tag: tag ? tag.textContent.trim() : '',
+                featured: c.classList.contains('cs-f')
+            });
+        });
+        var items = [];
+        Array.prototype.forEach.call(cmpTable.tBodies[0].rows, function (row) {
+            if (row.classList.contains('cs-grp')) {
+                items.push({ g: row.cells[0].textContent.trim() });
+                return;
+            }
+            var vals = [];
+            for (var k = 1; k < row.cells.length; k++) {
+                var cell = row.cells[k];
+                var sr = cell.querySelector('.cs-sr');
+                vals.push({
+                    text: sr ? sr.textContent.trim() : cell.textContent.replace(/\s+/g, ' ').trim(),
+                    yes: !!cell.querySelector('.cs-yes'),
+                    no: !!cell.querySelector('.cs-no')
+                });
+            }
+            items.push({ f: row.cells[0].textContent.replace(/\s+/g, ' ').trim(), v: vals });
+        });
+        var cards = document.createElement('div');
+        cards.className = 'cs-tcards';
+        tiers.forEach(function (t, idx) {
+            var card = document.createElement('div');
+            card.className = 'cs-tcard' + (t.featured ? ' cs-tcard--featured' : '');
+            var head = document.createElement('div');
+            head.className = 'cs-tcard__head';
+            var name = document.createElement('span');
+            name.className = 'cs-tcard__name';
+            name.textContent = t.name;
+            var price = document.createElement('span');
+            price.className = 'cs-tcard__price';
+            price.textContent = t.price;
+            head.appendChild(name);
+            head.appendChild(price);
+            if (t.tag) {
+                var tagEl = document.createElement('span');
+                tagEl.className = 'cs-tcard__tag';
+                tagEl.textContent = t.tag;
+                head.appendChild(tagEl);
+            }
+            card.appendChild(head);
+            var list = document.createElement('div');
+            list.className = 'cs-tcard__list';
+            items.forEach(function (it) {
+                if (it.g) {
+                    var g = document.createElement('div');
+                    g.className = 'cs-tcard__group';
+                    g.textContent = it.g;
+                    list.appendChild(g);
+                    return;
+                }
+                var r = document.createElement('div');
+                r.className = 'cs-tcard__row';
+                var f = document.createElement('span');
+                f.className = 'cs-tcard__f';
+                f.textContent = it.f;
+                var v = document.createElement('span');
+                var val = it.v[idx];
+                v.className = 'cs-tcard__v' + (val && val.yes ? ' is-yes' : (val && val.no ? ' is-no' : ''));
+                v.textContent = val ? val.text : '';
+                r.appendChild(f);
+                r.appendChild(v);
+                list.appendChild(r);
+            });
+            card.appendChild(list);
+            cards.appendChild(card);
+        });
+        var cmpFoot = cmpTable.tFoot;
+        if (cmpFoot) {
+            var cmpBtn = cmpFoot.querySelector('a.cs-btn');
+            if (cmpBtn && cmpBtn.parentNode && cmpBtn.parentNode.cellIndex > 0) {
+                var target = cards.children[cmpBtn.parentNode.cellIndex - 1];
+                if (target) {
+                    var cta = document.createElement('div');
+                    cta.className = 'cs-tcard__cta';
+                    cta.appendChild(cmpBtn.cloneNode(true));
+                    target.appendChild(cta);
+                }
+            }
+        }
+        var cmpWrap = cmpTable.parentNode;
+        if (cmpWrap && cmpWrap.parentNode) {
+            cmpWrap.parentNode.insertBefore(cards, cmpWrap.nextSibling);
+        }
+    }
+
+    /* Scroll progress bar */
+    var progress = document.querySelector('.cs-progress');
+    if (progress) {
+        function updateProgress() {
+            var doc = document.documentElement;
+            var scrolled = (doc.scrollTop || document.body.scrollTop) / (doc.scrollHeight - doc.clientHeight);
+            progress.style.transform = 'scaleX(' + Math.min(1, Math.max(0, scrolled)) + ')';
+        }
+        window.addEventListener('scroll', updateProgress, { passive: true });
+        updateProgress();
+    }
+
+    var reveals = document.querySelectorAll('.cs-reveal');
+    if ('IntersectionObserver' in window) {
+        var observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('in');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.05, rootMargin: '0px 0px -30px 0px' });
+        Array.prototype.forEach.call(reveals, function (el) { observer.observe(el); });
+        window.setTimeout(function () {
+            Array.prototype.forEach.call(reveals, function (el) {
+                if (el.getBoundingClientRect().top < window.innerHeight) { el.classList.add('in'); }
+            });
+        }, 90);
+    } else {
+        Array.prototype.forEach.call(reveals, function (el) { el.classList.add('in'); });
+    }
+
+    var faqItems = document.querySelectorAll('.cs-faq__item');
+    Array.prototype.forEach.call(faqItems, function (item) {
+        var btn = item.querySelector('.cs-faq__q');
+        if (!btn) { return; }
+        btn.addEventListener('click', function () {
+            var wasOpen = item.classList.contains('is-open');
+            Array.prototype.forEach.call(faqItems, function (other) {
+                other.classList.remove('is-open');
+                var otherBtn = other.querySelector('.cs-faq__q');
+                if (otherBtn) { otherBtn.setAttribute('aria-expanded', 'false'); }
+            });
+            if (!wasOpen) {
+                item.classList.add('is-open');
+                btn.setAttribute('aria-expanded', 'true');
+            }
+        });
+    });
+
+    /* Sticky mobile CTA: show after hero scroll */
+    var stickyCta = document.querySelector('.cs-sticky-cta');
+    var hero = document.querySelector('.cs-hero');
+    if (stickyCta && hero) {
+        var heroBottom = hero.offsetTop + hero.offsetHeight;
+        function toggleSticky() {
+            if (window.scrollY > heroBottom - 100) {
+                stickyCta.style.display = 'block';
+                stickyCta.style.animation = 'slideUp .25s ease-out forwards';
+            } else {
+                stickyCta.style.display = 'none';
+            }
+        }
+        window.addEventListener('scroll', toggleSticky, { passive: true });
+        toggleSticky();
+    }
+})();
+
+/* Sticky CTA entrance animation */
+var style = document.createElement('style');
+style.textContent = '@keyframes slideUp{from{opacity:0;transform:translateY(100%)}to{opacity:1;transform:translateY(0)}}';
+document.head.appendChild(style);
+</script>
+
+
+    <script>
+        // DOM Ready Theme Handlers
+        document.addEventListener('DOMContentLoaded', () => {
+            const toggleBtn = document.getElementById('themeToggle');
+            const themeIcon = document.getElementById('themeIcon');
+            
+            // Sync Icon with current theme
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            if (currentTheme === 'dark' && themeIcon) {
+                 themeIcon.classList.remove('fa-moon');
+                 themeIcon.classList.add('fa-sun');
+            }
+
+            if (toggleBtn) {
+                toggleBtn.addEventListener('click', () => {
+                    const current = document.documentElement.getAttribute('data-theme');
+                    const newTheme = current === 'dark' ? 'light' : 'dark';
+                    
+                    document.documentElement.setAttribute('data-theme', newTheme);
+                    localStorage.setItem('theme', newTheme);
+                    
+                    if (themeIcon) {
+                        if (newTheme === 'dark') {
+                            themeIcon.classList.remove('fa-moon');
+                            themeIcon.classList.add('fa-sun');
+                        } else {
+                            themeIcon.classList.remove('fa-sun');
+                            themeIcon.classList.add('fa-moon');
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+
+    <!-- Navbar site search -->
+    <script>
+    (function(){
+        const ENDPOINT = '/chatbot/search/api/';
+        const RESULTS_URL = '/chatbot/search/';
+        const DEBOUNCE_MS = 220;
+        const MIN_CHARS = 2;
+
+        document.querySelectorAll('.navsearch-form').forEach(function(form){
+            const input = form.querySelector('.navsearch-input');
+            const menu = form.querySelector('.navsearch-menu');
+            const clearBtn = form.querySelector('.navsearch-clear');
+            if (!input || !menu) return;
+
+            let timer = null;
+            let seq = 0;          // guards against out-of-order responses
+            let activeIndex = -1;
+            let items = [];
+
+            function closeMenu(){
+                menu.hidden = true;
+                menu.textContent = '';
+                input.setAttribute('aria-expanded', 'false');
+                input.removeAttribute('aria-activedescendant');
+                activeIndex = -1;
+                items = [];
+            }
+
+            function keepItemVisible(el){
+                // Scroll the dropdown only. scrollIntoView() walks up to the
+                // document and yanks the page around once the navbar is sticky.
+                const itemRect = el.getBoundingClientRect();
+                const menuRect = menu.getBoundingClientRect();
+                if (itemRect.top < menuRect.top) {
+                    menu.scrollTop -= (menuRect.top - itemRect.top);
+                } else if (itemRect.bottom > menuRect.bottom) {
+                    menu.scrollTop += (itemRect.bottom - menuRect.bottom);
+                }
+            }
+
+            function setActive(next){
+                if (!items.length) return;
+                activeIndex = (next + items.length) % items.length;
+                items.forEach(function(el, i){
+                    el.classList.toggle('active', i === activeIndex);
+                });
+                const current = items[activeIndex];
+                input.setAttribute('aria-activedescendant', current.id);
+                keepItemVisible(current);
+            }
+
+            function status(text){
+                menu.textContent = '';
+                const p = document.createElement('div');
+                p.className = 'navsearch-status';
+                p.textContent = text;
+                menu.appendChild(p);
+                menu.hidden = false;
+                input.setAttribute('aria-expanded', 'true');
+            }
+
+            function renderResults(results, query){
+                if (!results.length){
+                    status(input.value.trim().length < MIN_CHARS
+                        ? 'Type at least ' + MIN_CHARS + ' characters.'
+                        : 'No results for “' + query + '”.');
+                    return;
+                }
+                menu.textContent = '';
+                items = [];
+                results.forEach(function(result, i){
+                    const link = document.createElement('a');
+                    link.className = 'navsearch-item';
+                    link.href = result.url;
+                    link.id = input.id + 'Result' + i;
+                    link.setAttribute('role', 'option');
+
+                    const title = document.createElement('div');
+                    title.className = 'navsearch-item-title';
+                    // textContent, never innerHTML: titles come from page content.
+                    title.textContent = result.title || result.url;
+                    link.appendChild(title);
+
+                    const path = document.createElement('div');
+                    path.className = 'navsearch-item-path';
+                    path.textContent = result.url;
+                    link.appendChild(path);
+
+                    if (result.snippet){
+                        const snippet = document.createElement('div');
+                        snippet.className = 'navsearch-item-snippet';
+                        snippet.textContent = result.snippet;
+                        link.appendChild(snippet);
+                    }
+                    menu.appendChild(link);
+                    items.push(link);
+                });
+
+                const all = document.createElement('a');
+                all.className = 'navsearch-all';
+                all.href = RESULTS_URL + '?q=' + encodeURIComponent(query);
+                all.textContent = 'View all results';
+                menu.appendChild(all);
+
+                menu.hidden = false;
+                input.setAttribute('aria-expanded', 'true');
+                activeIndex = -1;
+            }
+
+            function run(){
+                const query = input.value.trim();
+                if (query.length < MIN_CHARS){
+                    closeMenu();
+                    return;
+                }
+                const ticket = ++seq;
+                fetch(ENDPOINT + '?q=' + encodeURIComponent(query), {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    credentials: 'same-origin',
+                })
+                    .then(function(r){ return r.json(); })
+                    .then(function(data){
+                        if (ticket !== seq) return;   // a newer keystroke won
+                        renderResults(data.results || [], query);
+                    })
+                    .catch(function(){
+                        if (ticket === seq) closeMenu();
+                    });
+            }
+
+            input.addEventListener('input', function(){
+                if (clearBtn) clearBtn.classList.toggle('visible', input.value.length > 0);
+                clearTimeout(timer);
+                timer = setTimeout(run, DEBOUNCE_MS);
+            });
+
+            input.addEventListener('focus', function(){
+                if (input.value.trim().length >= MIN_CHARS && !menu.children.length) run();
+            });
+
+            input.addEventListener('keydown', function(e){
+                if (e.key === 'ArrowDown'){
+                    e.preventDefault();
+                    if (menu.hidden) { run(); return; }
+                    setActive(activeIndex + 1);
+                } else if (e.key === 'ArrowUp'){
+                    e.preventDefault();
+                    setActive(activeIndex - 1);
+                } else if (e.key === 'Escape'){
+                    if (!menu.hidden){ e.preventDefault(); closeMenu(); }
+                } else if (e.key === 'Enter'){
+                    if (!menu.hidden && activeIndex > -1 && items[activeIndex]){
+                        e.preventDefault();
+                        window.location.href = items[activeIndex].href;
+                    }
+                    // otherwise fall through and submit the form normally
+                }
+            });
+
+            if (clearBtn){
+                clearBtn.addEventListener('click', function(){
+                    input.value = '';
+                    clearBtn.classList.remove('visible');
+                    closeMenu();
+                    input.focus();
+                });
+            }
+
+            form.addEventListener('submit', function(e){
+                if (!menu.hidden && activeIndex > -1 && items[activeIndex]){
+                    e.preventDefault();
+                    window.location.href = items[activeIndex].href;
+                }
+            });
+
+            document.addEventListener('click', function(e){
+                if (!form.contains(e.target)) closeMenu();
+            });
+        });
+    })();
+    </script>
+</body>
+</html>

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import stat
 import tempfile
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
@@ -18,6 +19,7 @@ from automation.management.commands.automation_healthcheck import (
     NOT_VERIFIABLE,
     UNAVAILABLE,
     Command,
+    _writable_directory_for_browser_worker,
 )
 from automation.models import ActionExecution
 from automation.testing import make_customer, make_user, make_workflow
@@ -37,6 +39,15 @@ class HealthcheckTests(TestCase):
     def setUp(self):
         self.temp_dir = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp_dir.cleanup)
+        # Report-shape tests use a temp dir owned by the test process. The
+        # permission rule itself is exercised separately below.
+        artifact_perms = patch(
+            'automation.management.commands.automation_healthcheck.'
+            '_writable_directory_for_browser_worker',
+            return_value=True,
+        )
+        artifact_perms.start()
+        self.addCleanup(artifact_perms.stop)
         owner = make_user('healthcheck-owner')
         customer = make_customer(owner, name='Healthcheck Corp')
         self.workflow = make_workflow(customer, user=owner)
@@ -159,3 +170,53 @@ class HealthcheckTests(TestCase):
                          second['checks']['stuck_executions'])
         self.assertEqual(first['checks']['needs_review_actions'],
                          second['checks']['needs_review_actions'])
+
+
+class ArtifactPermissionTests(TestCase):
+    """Validate the browser-worker permission rule without root privileges."""
+
+    @staticmethod
+    def _info(uid, gid, perms, *, is_dir=True):
+        kind = stat.S_IFDIR if is_dir else stat.S_IFREG
+        return SimpleNamespace(st_uid=uid, st_gid=gid, st_mode=kind | perms)
+
+    def test_owner_uid_10001_with_owner_write_and_execute(self):
+        with patch('automation.management.commands.automation_healthcheck.os.stat',
+                   return_value=self._info(10001, 10001, 0o750)):
+            self.assertTrue(_writable_directory_for_browser_worker('/artifacts'))
+
+    def test_group_gid_10001_with_group_write_and_execute(self):
+        with patch('automation.management.commands.automation_healthcheck.os.stat',
+                   return_value=self._info(0, 10001, 0o770)):
+            self.assertTrue(_writable_directory_for_browser_worker('/artifacts'))
+
+    def test_root_owned_0755_is_not_browser_writable(self):
+        with patch('automation.management.commands.automation_healthcheck.os.stat',
+                   return_value=self._info(0, 0, 0o755)):
+            self.assertFalse(_writable_directory_for_browser_worker('/artifacts'))
+
+    def test_world_writable_is_deliberately_rejected(self):
+        with patch('automation.management.commands.automation_healthcheck.os.stat',
+                   return_value=self._info(0, 0, 0o777)):
+            self.assertFalse(_writable_directory_for_browser_worker('/artifacts'))
+
+    def test_owner_without_write_is_rejected(self):
+        with patch('automation.management.commands.automation_healthcheck.os.stat',
+                   return_value=self._info(10001, 10001, 0o550)):
+            self.assertFalse(_writable_directory_for_browser_worker('/artifacts'))
+
+    def test_non_directory_and_missing_path_are_rejected(self):
+        with patch('automation.management.commands.automation_healthcheck.os.stat',
+                   return_value=self._info(10001, 10001, 0o750, is_dir=False)):
+            self.assertFalse(_writable_directory_for_browser_worker('/artifacts'))
+        with patch('automation.management.commands.automation_healthcheck.os.stat',
+                   side_effect=OSError('missing')):
+            self.assertFalse(_writable_directory_for_browser_worker('/artifacts'))
+
+    @override_settings(AUTOMATION_ARTIFACT_ROOT='/artifacts')
+    def test_artifact_check_reports_unavailable_when_browser_cannot_write(self):
+        with patch('automation.management.commands.automation_healthcheck.os.stat',
+                   return_value=self._info(0, 0, 0o755)):
+            result = Command._artifact_check()
+        self.assertEqual(result['status'], UNAVAILABLE)
+        self.assertIn('10001', result['detail'])

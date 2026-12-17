@@ -1,5 +1,5 @@
 {% extends "admin/base.html" %}
-{% load i18n %}
+{% load i18n workload_tags %}
 
 {% block title %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
 
@@ -10,5 +10,8 @@
 {% block nav-global %}
 <div style="float: right; margin-right: 20px; padding-top: 10px;">
     <a href="{% url 'crm:dashboard' %}" style="color: var(--header-link-color, var(--text-primary, #fff)); font-weight: bold; text-decoration: none; font-size: 14px;">CRM Dashboard</a>
+    {% if user|is_global_manager %}
+    <a href="{% url 'rpa_dashboard:rpa_dashboard' %}" style="color: var(--header-link-color, var(--text-primary, #fff)); font-weight: bold; text-decoration: none; font-size: 14px; margin-left: 16px;">RPA Dashboard</a>
+    {% endif %}
 </div>
 {% endblock %}

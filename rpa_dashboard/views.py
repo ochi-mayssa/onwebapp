@@ -14,7 +14,7 @@ import time
 import random
 
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required, user_passes_test
+from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -53,18 +53,16 @@ from automation.services import (
     retry_internal_execution,
     retry_risk,
 )
-from workload.permissions import is_global_manager
+from automation.access import (
+    rpa_operate_required,
+    rpa_view_required,
+)
 
 from .models import RPAWorkflow, WorkflowRun, WorkflowStep
 
 
-# Historical simulation data is internal-only. Reuse the platform's global
-# operator convention instead of a separate role system.
-internal_rpa_required = user_passes_test(
-    is_global_manager,
-    login_url='home:home',
-)
-
+# Historical simulation data is internal-only. Access is governed by the
+# dedicated RPA roles in ``automation.access`` - never by Django's is_staff flag.
 PAGE_SIZE = 25
 
 
@@ -81,7 +79,7 @@ def _safe_csv_cell(value) -> str:
 # ===========================================================================
 
 @login_required
-@internal_rpa_required
+@rpa_view_required
 @never_cache
 def dashboard(request):
     """Operations overview calculated from real internal execution records."""
@@ -105,7 +103,7 @@ def dashboard(request):
 
 
 @login_required
-@internal_rpa_required
+@rpa_view_required
 @never_cache
 def internal_workflow_list(request):
     workflows = list(internal_workflow_queryset())
@@ -115,7 +113,7 @@ def internal_workflow_list(request):
 
 
 @login_required
-@internal_rpa_required
+@rpa_view_required
 @never_cache
 def internal_workflow_detail(request, pk):
     workflow = get_object_or_404(internal_workflow_queryset(), pk=pk)
@@ -136,7 +134,7 @@ def internal_workflow_detail(request, pk):
 
 
 @login_required
-@internal_rpa_required
+@rpa_view_required
 @never_cache
 def internal_execution_list(request):
     executions, active_filters = apply_execution_filters(
@@ -154,7 +152,7 @@ def internal_execution_list(request):
 
 
 @login_required
-@internal_rpa_required
+@rpa_view_required
 @never_cache
 def internal_execution_detail(request, pk):
     execution = get_object_or_404(internal_execution_queryset(), pk=pk)
@@ -175,7 +173,7 @@ def internal_execution_detail(request, pk):
 
 
 @login_required
-@internal_rpa_required
+@rpa_operate_required
 @never_cache
 def internal_execution_start(request):
     """Create a real internal execution. All mutations are POST + CSRF."""
@@ -228,7 +226,7 @@ def _enqueue_internal(request, workflow, client, form):
 
 
 @login_required
-@internal_rpa_required
+@rpa_operate_required
 @require_POST
 @never_cache
 def internal_execution_retry(request, pk):
@@ -247,7 +245,7 @@ def internal_execution_retry(request, pk):
 
 
 @login_required
-@internal_rpa_required
+@rpa_view_required
 @never_cache
 def export_executions_csv(request):
     """Redacted CSV export of internal executions (read-only, staff-only)."""
@@ -284,7 +282,7 @@ def export_executions_csv(request):
 # ===========================================================================
 
 @login_required
-@internal_rpa_required
+@rpa_view_required
 @never_cache
 def legacy_dashboard(request):
     workflows = RPAWorkflow.objects.order_by('wf_id')
@@ -295,7 +293,7 @@ def legacy_dashboard(request):
 
 
 @login_required
-@internal_rpa_required
+@rpa_view_required
 @never_cache
 def workflow_detail(request, wf_id):
     """Historical simulated workflow detail (never a real execution)."""
@@ -309,7 +307,7 @@ def workflow_detail(request, wf_id):
 
 
 @login_required
-@internal_rpa_required
+@rpa_operate_required
 @never_cache
 def start_workflow_run(request, wf_id):
     """Legacy simulation runner. Kept for backward compatibility only."""
@@ -367,7 +365,7 @@ def start_workflow_run(request, wf_id):
 
 
 @login_required
-@internal_rpa_required
+@rpa_operate_required
 @never_cache
 def run_step_api(request, step_id):
     """Legacy simulated step runner. Historical PASS/FAIL rows are immutable."""
@@ -397,7 +395,7 @@ def run_step_api(request, step_id):
 
 
 @login_required
-@internal_rpa_required
+@rpa_view_required
 @never_cache
 def export_run_csv(request, run_id):
     """Legacy simulated-run CSV export, labelled as simulation."""
@@ -428,7 +426,7 @@ def export_run_csv(request, run_id):
 
 
 @login_required
-@internal_rpa_required
+@rpa_view_required
 @never_cache
 def export_run_pdf(request, run_id):
     """Legacy simulated-run PDF export, labelled as simulation."""

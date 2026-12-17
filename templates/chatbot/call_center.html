@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% block body_class %} class="pg-chatbot-callcenter"{% endblock %}
 {% load i18n humanize %}
 
 {% block title %}{% trans 'Call Center' %} - OnWebApp{% endblock %}
@@ -120,14 +121,15 @@
     // Keeps the queue count honest while an agent leaves this tab open.
     (function () {
         var endpoint = "{% url 'chatbot:call_center_api' %}";
-        var badge = document.querySelector('[data-cc-open-count]');
-        if (!badge || !window.fetch) { return; }
+        // The navbar renders a desktop and a mobile copy of the badge — update both.
+        var badges = document.querySelectorAll('[data-cc-open-count]');
+        if (!badges.length || !window.fetch) { return; }
         setInterval(function () {
             fetch(endpoint + '?scope=open', { credentials: 'same-origin' })
                 .then(function (r) { return r.ok ? r.json() : null; })
                 .then(function (data) {
-                    if (data && typeof data.count === 'number' && badge) {
-                        badge.textContent = data.count;
+                    if (data && typeof data.count === 'number') {
+                        badges.forEach(function (badge) { badge.textContent = data.count; });
                     }
                 })
                 .catch(function () { /* offline is fine, it just stays stale */ });

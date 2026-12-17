@@ -144,9 +144,47 @@ INSTALLED_APPS = [
     'root_dashboard',
     'digital_presence',
     'dashboard_inquiry',
+    # Governed operations platform (Phase 2, additive and read-only)
+    'ops_common',
+    'ops_tools',
+    'ops_governance',
+    'ops_intelligence',
+    'ops_orchestrator',
+    'ops_monitor',
 ]
 
 ASGI_APPLICATION = 'websity_project.asgi.application'
+
+# ---------------------------------------------------------------------------
+# Governed operations platform (Phase 2)
+# ---------------------------------------------------------------------------
+# Intelligence stays disabled until a human manager enables the kill switch
+# *and* this deployment flag is true.  Supported providers are `mock` and the
+# loopback-only `ollama` provider.  There is no fallback to an external service.
+OPS_INTELLIGENCE_ENABLED = os.environ.get('OPS_INTELLIGENCE_ENABLED', 'False').lower() in {'1', 'true', 'yes', 'on'}
+OPS_LLM_PROVIDER = os.environ.get('OPS_LLM_PROVIDER', 'mock')
+OPS_INTELLIGENCE_MAX_INPUT_TOKENS = int(os.environ.get('OPS_INTELLIGENCE_MAX_INPUT_TOKENS', '4000'))
+OPS_INTELLIGENCE_MAX_OUTPUT_TOKENS = int(os.environ.get('OPS_INTELLIGENCE_MAX_OUTPUT_TOKENS', '1024'))
+# A zero cost ceiling means "no external cost may be incurred" and is enforced
+# for any provider that reports a positive estimate.
+OPS_INTELLIGENCE_MAX_COST = os.environ.get('OPS_INTELLIGENCE_MAX_COST', '0')
+
+# Local Ollama (development only).  The provider refuses non-loopback URLs so a
+# configuration mistake cannot route prompts to an external host.
+OLLAMA_BASE_URL = os.environ.get('OLLAMA_BASE_URL', 'http://localhost:11434')
+OLLAMA_MODEL = os.environ.get('OLLAMA_MODEL', 'llama3.2:latest')
+OLLAMA_CONNECT_TIMEOUT_SECONDS = float(os.environ.get('OLLAMA_CONNECT_TIMEOUT_SECONDS', '5'))
+OLLAMA_READ_TIMEOUT_SECONDS = float(os.environ.get('OLLAMA_READ_TIMEOUT_SECONDS', '120'))
+
+# Phase 4 Operations Analyst bounds. These cap records, history window and
+# findings per analysis so no single request can grow without limit.
+OPS_ANALYST_MAX_WINDOW_DAYS = int(os.environ.get('OPS_ANALYST_MAX_WINDOW_DAYS', '30'))
+OPS_ANALYST_MAX_EXECUTIONS = int(os.environ.get('OPS_ANALYST_MAX_EXECUTIONS', '10'))
+OPS_ANALYST_MAX_FINDINGS = int(os.environ.get('OPS_ANALYST_MAX_FINDINGS', '10'))
+
+# Phase 5 controlled execution bridge. Dispatch is off until this deployment
+# flag is true AND a human manager enables the shared kill switch.
+OPS_EXECUTION_ENABLED = os.environ.get('OPS_EXECUTION_ENABLED', 'False').lower() in {'1', 'true', 'yes', 'on'}
 
 CHANNEL_LAYERS = {
     "default": {
@@ -438,6 +476,10 @@ CELERY_BEAT_SCHEDULE = {
     'collect-social-events-every-minute': {
         'task': 'social_proof.tasks.collect_social_events',
         'schedule': 60.0,
+    },
+    'recover-stale-automation-executions-every-5-minutes': {
+        'task': 'automation.recover_stale_executions',
+        'schedule': 300.0,  # Every 5 minutes
     },
     'update-crm-health-scores-every-hour': {
         'task': 'crm.tasks.update_all_customer_health_scores',

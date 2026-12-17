@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% block body_class %} class="pg-integration-homepage-html"{% endblock %}
 {% load i18n static %}
 
 {% block title %}{% trans "Integration Services" %} | OnWebApp{% endblock %}
@@ -1756,6 +1757,52 @@
         .stack-grid { grid-template-columns: 1fr; max-width: 320px; margin: 0 auto; }
         .stack-layer:hover { transform: none; }
     }
+
+    /*  Value Proposition  */
+    .integration-value {
+        position: relative;
+        background:
+            radial-gradient(760px 340px at 50% -10%, rgba(99,102,241,.07), transparent 70%),
+            var(--bg-surface-secondary);
+    }
+    .val-item {
+        height: 100%;
+        padding: 0 .75rem;
+        text-align: center;
+    }
+    .val-icon {
+        width: 52px; height: 52px;
+        border-radius: 15px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: .95rem;
+        font-size: 1.1rem;
+        color: #fff;
+        background: linear-gradient(135deg, var(--val-accent), var(--val-accent-2));
+        box-shadow: 0 12px 24px -14px var(--val-glow);
+    }
+    .val-title {
+        font-weight: 800;
+        font-size: 1rem;
+        line-height: 1.3;
+        margin-bottom: .45rem;
+        color: var(--text-primary);
+    }
+    .val-text {
+        color: #64748b;
+        font-size: .85rem;
+        line-height: 1.65;
+        margin-bottom: 0;
+    }
+    .val-item--indigo  { --val-accent: #4F46E5; --val-accent-2: #6366F1; --val-glow: rgba(99,102,241,.45); }
+    .val-item--blue    { --val-accent: #2563eb; --val-accent-2: #3b82f6; --val-glow: rgba(59,130,246,.45); }
+    .val-item--emerald { --val-accent: #059669; --val-accent-2: #10b981; --val-glow: rgba(16,185,129,.45); }
+
+    /*  Slightly smaller body copy across the Integration homepage  */
+    .pg-integration-homepage-html p { font-size: .95rem; }
+    .pg-integration-homepage-html .hero-sub { font-size: 1.08rem; }
+    .pg-integration-homepage-html .section-heading p { font-size: 1rem; }
 </style>
 {% endblock %}
 
@@ -1943,8 +1990,8 @@
 </section>
 
 <!--  VALUE PROPOSITION  -->
-<section class="py-5" style="background: var(--bg-surface-secondary);">
-    <div class="container py-5">
+<section class="integration-value py-5">
+    <div class="container">
         <div class="section-heading text-center mx-auto animate-on-scroll">
             <span class="section-label">{% trans "The Value" %}</span>
             <h2>{% trans "Why Integration Delivers Results" %}</h2>
@@ -1953,34 +2000,28 @@
         <div class="row g-4 justify-content-center">
             <!-- ROI -->
             <div class="col-md-6 col-lg-4 animate-on-scroll slide-up">
-                <div class="card border-0 shadow-sm rounded-4 p-4 h-100 text-center" style="background:var(--bg-surface);">
-                    <div class="mx-auto mb-3" style="width:64px;height:64px;border-radius:18px;background:rgba(99,102,241,.1);display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:#4F46E5;">
-                        <i class="fas fa-chart-line"></i>
-                    </div>
-                    <h5 class="fw-800">{% trans "Highest Return on Investment" %}</h5>
-                    <p class="text-muted mb-0">{% trans "Every dollar invested in integration multiplies across all connected systems — delivering compounding efficiency gains and cost savings." %}</p>
+                <div class="val-item val-item--indigo">
+                    <div class="val-icon"><i class="fas fa-chart-line"></i></div>
+                    <h3 class="val-title">{% trans "Highest Return on Investment" %}</h3>
+                    <p class="val-text">{% trans "Every dollar invested in integration multiplies across all connected systems — delivering compounding efficiency gains and cost savings." %}</p>
                 </div>
             </div>
 
             <!-- Data Unification -->
             <div class="col-md-6 col-lg-4 animate-on-scroll slide-up" style="transition-delay:.1s;">
-                <div class="card border-0 shadow-sm rounded-4 p-4 h-100 text-center" style="background:var(--bg-surface);">
-                    <div class="mx-auto mb-3" style="width:64px;height:64px;border-radius:18px;background:rgba(59,130,246,.1);display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:#3b82f6;">
-                        <i class="fas fa-database"></i>
-                    </div>
-                    <h5 class="fw-800">{% trans "Data Unification & Synchronization" %}</h5>
-                    <p class="text-muted mb-0">{% trans "One version of truth across your entire organization. Real-time sync ensures every team works with the same, always-current data." %}</p>
+                <div class="val-item val-item--blue">
+                    <div class="val-icon"><i class="fas fa-database"></i></div>
+                    <h3 class="val-title">{% trans "Data Unification & Synchronization" %}</h3>
+                    <p class="val-text">{% trans "One version of truth across your entire organization. Real-time sync ensures every team works with the same, always-current data." %}</p>
                 </div>
             </div>
 
             <!-- 24/7 Service -->
             <div class="col-md-6 col-lg-4 animate-on-scroll slide-up" style="transition-delay:.2s;">
-                <div class="card border-0 shadow-sm rounded-4 p-4 h-100 text-center" style="background:var(--bg-surface);">
-                    <div class="mx-auto mb-3" style="width:64px;height:64px;border-radius:18px;background:rgba(16,185,129,.1);display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:#10b981;">
-                        <i class="fas fa-clock"></i>
-                    </div>
-                    <h5 class="fw-800">{% trans "Immediate 24/7 Service" %}</h5>
-                    <p class="text-muted mb-0">{% trans "Automated systems run around the clock, eliminating the burden of frequent communication and staffing while keeping operations non-stop." %}</p>
+                <div class="val-item val-item--emerald">
+                    <div class="val-icon"><i class="fas fa-clock"></i></div>
+                    <h3 class="val-title">{% trans "Immediate 24/7 Service" %}</h3>
+                    <p class="val-text">{% trans "Automated systems run around the clock, eliminating the burden of frequent communication and staffing while keeping operations non-stop." %}</p>
                 </div>
             </div>
         </div>

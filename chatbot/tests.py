@@ -385,7 +385,7 @@ class NavbarSearchTests(TestCase):
         self.assertContains(response, 'What are you looking for?')
 
     def test_navbar_carries_the_search_box_on_every_page(self):
-        for path in ('/', '/chatbot/', '/automation/'):
+        for path in ('/', '/chatbot/', '/automation/overview/'):
             with self.subTest(path=path):
                 response = self.client.get(path)
                 self.assertEqual(response.status_code, 200)

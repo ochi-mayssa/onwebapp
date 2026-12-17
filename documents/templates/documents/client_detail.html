@@ -5,29 +5,27 @@
 
 {% block meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 
-{% block content %}
-<div class="container py-4">
-    {% include 'documents/_messages.html' %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'documents:client_list' %}">Your Documents</a></li>
+<li class="breadcrumb-item active" aria-current="page">{{ document.reference }}</li>
+{% endblock %}
 
-    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
-        <div>
-            <div class="d-flex align-items-center gap-2 mb-1">
-                <h1 class="h3 fw-bold mb-0">{{ document.reference }}</h1>
-                <span class="badge bg-{{ document.display_status_tone }}">{{ document.display_status_label }}</span>
-            </div>
-            <p class="text-muted mb-0">
-                {{ document.doc_type.name }}{% if document.title %} &middot; {{ document.title }}{% endif %}
-            </p>
-        </div>
-        <div class="d-flex flex-wrap gap-2">
-            <a href="{% url 'documents:client_list' %}" class="btn btn-outline-secondary">
-                <i class="fas fa-arrow-left me-2"></i>All documents
-            </a>
-            <a href="{% url 'documents:client_download' document.pk %}" class="btn btn-primary">
-                <i class="fas fa-download me-2"></i>Download PDF
-            </a>
-        </div>
-    </div>
+{% block page_title %}{{ document.reference }} <span class="badge bg-{{ document.display_status_tone }}">{{ document.display_status_label }}</span>{% endblock %}
+{% block page_subtitle %}{{ document.doc_type.name }}{% if document.title %} &middot; {{ document.title }}{% endif %}{% endblock %}
+
+{% block page_actions %}
+<div class="d-flex gap-2 flex-wrap justify-content-end">
+    <a href="{% url 'documents:client_list' %}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-2"></i>All documents
+    </a>
+    <a href="{% url 'documents:client_download' document.pk %}" class="btn btn-primary">
+        <i class="fas fa-download me-2"></i>Download PDF
+    </a>
+</div>
+{% endblock %}
+
+{% block dashboard_content %}
+    {% include 'documents/_messages.html' %}
 
     <div class="row g-4">
         <div class="col-lg-8">
@@ -219,5 +217,4 @@
             </div>
         </div>
     </div>
-</div>
 {% endblock %}

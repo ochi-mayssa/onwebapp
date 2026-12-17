@@ -20,6 +20,9 @@ urlpatterns = [
     path('history/<int:pk>/', views.record_execution, name='execution_history'),
     path('admin/queue/', views.admin_queue, name='admin_queue'),
     path('admin/queue/<int:pk>/approve/', views.approve_request, name='approve_request'),
+    path('admin/queue/<int:pk>/workflow/', views.request_create_workflow, name='request_create_workflow'),
+    path('admin/queue/intake/consultation/<int:pk>/', views.intake_convert_consultation, name='intake_convert_consultation'),
+    path('admin/queue/intake/chat-lead/<int:pk>/', views.intake_convert_chat_lead, name='intake_convert_chat_lead'),
     # Internal RPA (staff-only)
     path('internal/', views.internal_dashboard, name='internal_dashboard'),
     path('internal/workflows/create/', views.internal_workflow_create, name='internal_workflow_create'),

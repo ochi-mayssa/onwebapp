@@ -59,7 +59,8 @@ service:
 docker build -f Dockerfile.browser -t onwebapp-browser-worker:phase5 .
 ```
 
-The regular web image is unchanged. It must **not** run browser jobs.
+The regular web image also runs as non-root `10001:10001`, but it does not
+contain Chromium and must **not** run browser jobs.
 
 ## 3. Celery worker commands
 
@@ -88,10 +89,22 @@ match `AUTOMATION_BROWSER_QUEUE`. Do not give the browser worker the default
 
 ## 4. Environment variables
 
-Set these in the browser-worker service:
+The production Compose file gives the browser worker a dedicated
+`x-browser-env` allowlist rather than inheriting the web service environment.
+Set **only** these in the browser-worker service. Do not copy `STRIPE_*`,
+`RESEND_API_KEY`, `EMAIL_HOST*`, `REDIS_URL`, CSRF/proxy/HSTS settings or other
+web-only secrets. `automation/test_container_security.py` fails if the allowlist
+grows unexpected keys.
 
 | Variable | Required | Default | Purpose |
 | --- | --- | --- | --- |
+| `DJANGO_ENV` | yes | `production` | Same deployment mode as the application. |
+| `DEBUG` | yes | `False` | Must be false in production. |
+| `SECRET_KEY` | yes | empty | Django core signing key. |
+| `ALLOWED_HOSTS` | yes | empty | Required by production fail-fast checks. |
+| `SITE_URL` | yes | empty | Required HTTPS site URL in production. |
+| `DATABASE_URL` | yes | SQLite | PostgreSQL connection for credentials, allowlists and action state. |
+| `PLAYWRIGHT_BROWSERS_PATH` | yes | image default | Read-only Chromium path (`/opt/ms-playwright`). |
 | `AUTOMATION_BROWSER_WORKER` | yes | `False` | Must be `True` only in the browser worker. |
 | `AUTOMATION_EXECUTION_MODE` | yes | derived | Must be `celery`. |
 | `USE_CELERY` | yes | `False` | Must be `True` for asynchronous execution. |
@@ -110,12 +123,31 @@ Set these in the browser-worker service:
 | `AUTOMATION_BROWSER_MAX_VALUES_PER_FIELD` | no | `50` | Multi-value cap. |
 | `AUTOMATION_ARTIFACT_ROOT` | no | `<PRIVATE_MEDIA_ROOT>/automation` | Private storage location; must be on a persistent volume. |
 | `AUTOMATION_CREDENTIAL_ENCRYPTION_KEY` | yes | empty | Existing Fernet key for `IntegrationConnection`. |
+| `AUTOMATION_INTERNAL_REQUIRE_SUBSCRIPTION` | no | `False` | Must match the worker so engine billing policy is consistent. |
 | `AUTOMATION_ALLOW_PRIVATE_OUTBOUND` | must be false | `False` | Never enable in production. |
 | `AUTOMATION_ALLOW_INLINE_BROWSER` | must be false | `False` | Local development only. |
+
+The browser worker does not receive `REDIS_URL`; its cache/channel setting falls
+back to `CELERY_BROKER_URL`. Beat and migration services do not receive browser
+flags or the artifact root.
 
 The web service should leave `AUTOMATION_BROWSER_WORKER=False`. The same
 encrypted credential key, database and broker must be available to the browser
 worker.
+
+Because SMTP/Resend secrets are intentionally absent, an email action inside a
+browser-routed workflow cannot be delivered by the browser worker. Split browser
+and email steps into separate workflows/executions instead of adding email
+secrets to this service.
+
+## 4a. Runtime user and filesystem
+
+Both images run as the fixed non-root user/group `10001:10001`. The browser
+service also uses a read-only root filesystem, `cap_drop: ALL`,
+`no-new-privileges`, and a private `/tmp` tmpfs. Only the private artifact volume
+is writable. The one-shot `artifact-init` service sets that volume to
+`10001:10001` with mode `0750` before web/browser start. Keep it private and do
+not expose it under `MEDIA_URL`.
 
 ## 5. Client domain allowlists
 
@@ -202,13 +234,17 @@ Coolify steps:
    `docs/AUTOMATION_DEPLOYMENT.md`.
 2. Create a new service from `Dockerfile.browser`; do **not** attach a public
    domain or port.
-3. Set the browser environment variables above, especially
+3. Set **only** the browser environment allowlist above, especially
    `AUTOMATION_BROWSER_WORKER=True`, `AUTOMATION_EXECUTION_MODE=celery`,
-   `AUTOMATION_BROWSER_QUEUE=browser`, database, broker and credential key.
+   `AUTOMATION_BROWSER_QUEUE=browser`, database, broker and credential key. Do
+   not copy the web service's Stripe, Resend/SMTP or unrelated secrets.
 4. Apply network policy/egress proxy at the Coolify/server or firewall layer.
 5. Attach a persistent private volume to `AUTOMATION_ARTIFACT_ROOT` if screenshots
-   must survive container replacement.
+   must survive container replacement, and ensure it is owned by `10001:10001`
+   with mode `0750`. Run the browser container as user/group `10001:10001`.
 6. Deploy the normal worker separately; it consumes only the default queue.
+7. Run migrations/initialization as a one-off job before starting web/browser.
+   The image `CMD` no longer migrates.
 
 ## 9. Health checks
 

@@ -10,8 +10,8 @@
 <div class="alert alert-warning small">One or more date filters were invalid and were ignored. Use YYYY-MM-DD.</div>
 {% endif %}
 
-<form method="get" class="card border-0 shadow-sm rounded-4 mb-4">
-  <div class="card-body">
+<form method="get" class="dash-card mb-4">
+  <div class="p-4">
     <div class="row g-3 align-items-end">
       <div class="col-md-3">
         <label class="form-label small mb-1" for="id_status">Status</label>
@@ -58,193 +58,237 @@
         <input class="form-control form-control-sm" type="date" id="id_date_to" name="date_to" value="{{ active_filters.date_to }}">
       </div>
       <div class="col-md-6 d-flex gap-2">
-        <button class="btn btn-sm btn-primary" type="submit">Apply filters</button>
-        <a class="btn btn-sm btn-outline-secondary" href="{% url 'rpa_dashboard:rpa_dashboard' %}">Clear</a>
+        <button class="btn btn-primary rounded-pill px-4 fw-700" type="submit">Apply filters</button>
+        <a class="btn btn-light border rounded-pill px-3 fw-700" href="{% url 'rpa_dashboard:rpa_dashboard' %}">Clear</a>
       </div>
     </div>
   </div>
 </form>
 
-<h2 class="h6 text-uppercase text-muted mb-3">Key figures</h2>
+<h2 class="h6 text-uppercase text-secondary fw-800 tracking-widest mb-3">Key figures</h2>
 <div class="row g-3 mb-5">
   <div class="col-6 col-lg-3">
-    <div class="card border-0 shadow-sm rounded-4 h-100"><div class="card-body">
-      <div class="text-muted small">Internal workflows</div>
-      <div class="fs-3 fw-bold">{{ internal_workflow_count }}</div>
-      <div class="small text-muted">Staff-managed only</div>
-    </div></div>
+    <div class="dash-stat">
+      <div class="dash-stat-top">
+        <span class="dash-stat-label">Internal workflows</span>
+        <span class="dash-stat-icon bg-primary-soft text-primary"><i data-lucide="workflow" style="width:20px;"></i></span>
+      </div>
+      <div class="dash-stat-value">{{ internal_workflow_count }}</div>
+      <div class="small text-secondary">Staff-managed only</div>
+    </div>
   </div>
   <div class="col-6 col-lg-3">
-    <div class="card border-0 shadow-sm rounded-4 h-100"><div class="card-body">
-      <div class="text-muted small">Total executions</div>
-      <div class="fs-3 fw-bold">{{ metrics.total_executions }}</div>
-      <div class="small text-muted">Matching current filters</div>
-    </div></div>
+    <div class="dash-stat">
+      <div class="dash-stat-top">
+        <span class="dash-stat-label">Total executions</span>
+        <span class="dash-stat-icon bg-primary-soft text-primary"><i data-lucide="list-checks" style="width:20px;"></i></span>
+      </div>
+      <div class="dash-stat-value">{{ metrics.total_executions }}</div>
+      <div class="small text-secondary">Matching current filters</div>
+    </div>
   </div>
   <div class="col-6 col-lg-3">
-    <div class="card border-0 shadow-sm rounded-4 h-100"><div class="card-body">
-      <div class="text-muted small">Success rate</div>
-      <div class="fs-3 fw-bold">{{ metrics.success_rate }}%</div>
-      <div class="small text-muted">Succeeded / decided runs</div>
-    </div></div>
+    <div class="dash-stat">
+      <div class="dash-stat-top">
+        <span class="dash-stat-label">Success rate</span>
+        <span class="dash-stat-icon bg-success-soft text-success"><i data-lucide="percent" style="width:20px;"></i></span>
+      </div>
+      <div class="dash-stat-value">{{ metrics.success_rate }}%</div>
+      <div class="small text-secondary">Succeeded / decided runs</div>
+    </div>
   </div>
   <div class="col-6 col-lg-3">
-    <div class="card border-0 shadow-sm rounded-4 h-100"><div class="card-body">
-      <div class="text-muted small">Running</div>
-      <div class="fs-3 fw-bold">{{ metrics.running_executions }}</div>
-      <div class="small text-muted">In progress now</div>
-    </div></div>
+    <div class="dash-stat">
+      <div class="dash-stat-top">
+        <span class="dash-stat-label">Running</span>
+        <span class="dash-stat-icon bg-info-soft text-info"><i data-lucide="activity" style="width:20px;"></i></span>
+      </div>
+      <div class="dash-stat-value">{{ metrics.running_executions }}</div>
+      <div class="small text-secondary">In progress now</div>
+    </div>
   </div>
   <div class="col-6 col-lg-3">
-    <div class="card border-0 shadow-sm rounded-4 h-100"><div class="card-body">
-      <div class="text-muted small">Successful</div>
-      <div class="fs-3 fw-bold text-success">{{ metrics.successful_executions }}</div>
-    </div></div>
+    <div class="dash-stat">
+      <div class="dash-stat-top">
+        <span class="dash-stat-label">Successful</span>
+        <span class="dash-stat-icon bg-success-soft text-success"><i data-lucide="check-circle" style="width:20px;"></i></span>
+      </div>
+      <div class="dash-stat-value text-success">{{ metrics.successful_executions }}</div>
+    </div>
   </div>
   <div class="col-6 col-lg-3">
-    <div class="card border-0 shadow-sm rounded-4 h-100"><div class="card-body">
-      <div class="text-muted small">Failed</div>
-      <div class="fs-3 fw-bold text-danger">{{ metrics.failed_executions }}</div>
-    </div></div>
+    <div class="dash-stat">
+      <div class="dash-stat-top">
+        <span class="dash-stat-label">Failed</span>
+        <span class="dash-stat-icon bg-danger-soft text-danger"><i data-lucide="x-circle" style="width:20px;"></i></span>
+      </div>
+      <div class="dash-stat-value text-danger">{{ metrics.failed_executions }}</div>
+    </div>
   </div>
   <div class="col-6 col-lg-3">
-    <div class="card border-0 shadow-sm rounded-4 h-100"><div class="card-body">
-      <div class="text-muted small">Pending / queued</div>
-      <div class="fs-3 fw-bold text-warning">{{ metrics.pending_executions }}</div>
-    </div></div>
+    <div class="dash-stat">
+      <div class="dash-stat-top">
+        <span class="dash-stat-label">Pending / queued</span>
+        <span class="dash-stat-icon bg-warning-soft text-warning"><i data-lucide="clock" style="width:20px;"></i></span>
+      </div>
+      <div class="dash-stat-value text-warning">{{ metrics.pending_executions }}</div>
+    </div>
   </div>
   <div class="col-6 col-lg-3">
-    <div class="card border-0 shadow-sm rounded-4 h-100"><div class="card-body">
-      <div class="text-muted small">Timed out</div>
-      <div class="fs-3 fw-bold text-danger">{{ metrics.timed_out_executions }}</div>
-    </div></div>
+    <div class="dash-stat">
+      <div class="dash-stat-top">
+        <span class="dash-stat-label">Timed out</span>
+        <span class="dash-stat-icon bg-danger-soft text-danger"><i data-lucide="timer" style="width:20px;"></i></span>
+      </div>
+      <div class="dash-stat-value text-danger">{{ metrics.timed_out_executions }}</div>
+    </div>
   </div>
   <div class="col-6 col-lg-3">
-    <div class="card border-0 shadow-sm rounded-4 h-100"><div class="card-body">
-      <div class="text-muted small">Needs review</div>
-      <div class="fs-3 fw-bold text-warning">{{ metrics.needs_review_executions }}</div>
-      <div class="small text-muted">External outcome unknown</div>
-    </div></div>
+    <div class="dash-stat">
+      <div class="dash-stat-top">
+        <span class="dash-stat-label">Needs review</span>
+        <span class="dash-stat-icon bg-warning-soft text-warning"><i data-lucide="eye" style="width:20px;"></i></span>
+      </div>
+      <div class="dash-stat-value text-warning">{{ metrics.needs_review_executions }}</div>
+      <div class="small text-secondary">External outcome unknown</div>
+    </div>
   </div>
   <div class="col-6 col-lg-3">
-    <div class="card border-0 shadow-sm rounded-4 h-100"><div class="card-body">
-      <div class="text-muted small">Stuck / no heartbeat</div>
-      <div class="fs-3 fw-bold text-warning">{{ metrics.stuck_executions }}</div>
-      <div class="small text-muted">Run `requeue_stale_executions --dry-run`</div>
-    </div></div>
+    <div class="dash-stat">
+      <div class="dash-stat-top">
+        <span class="dash-stat-label">Stuck / no heartbeat</span>
+        <span class="dash-stat-icon bg-warning-soft text-warning"><i data-lucide="alert-triangle" style="width:20px;"></i></span>
+      </div>
+      <div class="dash-stat-value text-warning">{{ metrics.stuck_executions }}</div>
+      <div class="small text-secondary">Run `requeue_stale_executions --dry-run`</div>
+    </div>
   </div>
   <div class="col-6 col-lg-3">
-    <div class="card border-0 shadow-sm rounded-4 h-100"><div class="card-body">
-      <div class="text-muted small">Dispatch failed</div>
-      <div class="fs-3 fw-bold text-warning">{{ metrics.dispatch_failed_executions }}</div>
-      <div class="small text-muted">Queued but broker publish failed</div>
-    </div></div>
+    <div class="dash-stat">
+      <div class="dash-stat-top">
+        <span class="dash-stat-label">Dispatch failed</span>
+        <span class="dash-stat-icon bg-warning-soft text-warning"><i data-lucide="send" style="width:20px;"></i></span>
+      </div>
+      <div class="dash-stat-value text-warning">{{ metrics.dispatch_failed_executions }}</div>
+      <div class="small text-secondary">Queued but broker publish failed</div>
+    </div>
   </div>
   <div class="col-6 col-lg-3">
-    <div class="card border-0 shadow-sm rounded-4 h-100"><div class="card-body">
-      <div class="text-muted small">Needs attention</div>
-      <div class="fs-3 fw-bold text-danger">{{ metrics.attention_executions }}</div>
-      <div class="small text-muted">Failures, timeouts, stuck, undelivered</div>
-    </div></div>
+    <div class="dash-stat">
+      <div class="dash-stat-top">
+        <span class="dash-stat-label">Needs attention</span>
+        <span class="dash-stat-icon bg-danger-soft text-danger"><i data-lucide="shield-alert" style="width:20px;"></i></span>
+      </div>
+      <div class="dash-stat-value text-danger">{{ metrics.attention_executions }}</div>
+      <div class="small text-secondary">Failures, timeouts, stuck, undelivered</div>
+    </div>
   </div>
 </div>
 
 <div class="row g-4 mb-5">
   <section class="col-lg-7">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-      <h2 class="h5 mb-0">Recent execution activity</h2>
-      <a class="btn btn-sm btn-outline-secondary" href="{% url 'rpa_dashboard:internal_execution_list' %}">View all</a>
+    <div class="dash-card">
+      <div class="dash-card-head">
+        <h5 class="dash-card-title">Recent execution activity</h5>
+        <a class="btn btn-light border rounded-pill px-3 fw-700" href="{% url 'rpa_dashboard:internal_execution_list' %}">View all</a>
+      </div>
+      {% if recent_executions %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead><tr><th class="px-4 py-3">ID</th><th class="px-4 py-3">Workflow</th><th class="px-4 py-3">Status</th><th class="px-4 py-3">Customer</th><th class="px-4 py-3">Created</th></tr></thead>
+          <tbody>
+          {% for execution in recent_executions %}
+            <tr>
+              <td class="px-4 py-3"><a href="{% url 'rpa_dashboard:internal_execution_detail' execution.pk %}">#{{ execution.pk }}</a></td>
+              <td class="px-4 py-3">{{ execution.workflow.title }}</td>
+              <td class="px-4 py-3"><span class="badge bg-surface-secondary text-secondary rounded-pill px-3 py-2 fw-800">{{ execution.get_status_display }}</span></td>
+              <td class="px-4 py-3">{{ execution.client.name|default:'—' }}</td>
+              <td class="px-4 py-3 small text-secondary">{{ execution.created_at }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <div class="dash-empty"><i data-lucide="inbox" style="width:40px;"></i><p class="mt-2 mb-0">No internal executions match the current filters.</p></div>
+      {% endif %}
     </div>
-    {% if recent_executions %}
-    <div class="table-responsive">
-      <table class="table table-sm align-middle mb-0">
-        <thead><tr><th>ID</th><th>Workflow</th><th>Status</th><th>Customer</th><th>Created</th></tr></thead>
-        <tbody>
-        {% for execution in recent_executions %}
-          <tr>
-            <td><a href="{% url 'rpa_dashboard:internal_execution_detail' execution.pk %}">#{{ execution.pk }}</a></td>
-            <td>{{ execution.workflow.title }}</td>
-            <td><span class="badge bg-secondary">{{ execution.get_status_display }}</span></td>
-            <td>{{ execution.client.name|default:'—' }}</td>
-            <td class="small text-muted">{{ execution.created_at }}</td>
-          </tr>
-        {% endfor %}
-        </tbody>
-      </table>
-    </div>
-    {% else %}
-      <p class="text-muted mb-0">No internal executions match the current filters.</p>
-    {% endif %}
   </section>
 
   <section class="col-lg-5">
-    <h2 class="h5 mb-3">Failures requiring attention</h2>
-    {% if recent_failures %}
-      <div class="list-group">
-        {% for execution in recent_failures %}
-          <a class="list-group-item list-group-item-action" href="{% url 'rpa_dashboard:internal_execution_detail' execution.pk %}">
-            <div class="d-flex justify-content-between gap-2">
-              <strong>#{{ execution.pk }} · {{ execution.workflow.title }}</strong>
-              <span class="badge bg-danger-subtle text-danger">{{ execution.get_status_display }}</span>
-            </div>
-            <div class="small text-muted">
-              {% if execution.failure_code %}{{ execution.failure_code }}{% else %}No failure code{% endif %}
-              · {{ execution.created_at }}
-            </div>
-          </a>
-        {% endfor %}
-      </div>
-    {% else %}
-      <p class="text-muted mb-0">No recent failures in the selected range.</p>
-    {% endif %}
+    <div class="dash-card mb-4">
+      <div class="dash-card-head"><h5 class="dash-card-title">Failures requiring attention</h5></div>
+      {% if recent_failures %}
+        <div class="list-group list-group-flush">
+          {% for execution in recent_failures %}
+            <a class="list-group-item list-group-item-action border-0 border-bottom p-4 transition-hover" href="{% url 'rpa_dashboard:internal_execution_detail' execution.pk %}">
+              <div class="d-flex justify-content-between gap-2">
+                <strong class="text-slate-900">#{{ execution.pk }} · {{ execution.workflow.title }}</strong>
+                <span class="badge bg-danger-soft text-danger rounded-pill px-3 py-2 fw-800">{{ execution.get_status_display }}</span>
+              </div>
+              <div class="small text-secondary mt-1">
+                {% if execution.failure_code %}{{ execution.failure_code }}{% else %}No failure code{% endif %}
+                · {{ execution.created_at }}
+              </div>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="dash-empty"><i data-lucide="inbox" style="width:40px;"></i><p class="mt-2 mb-0">No recent failures in the selected range.</p></div>
+      {% endif %}
+    </div>
 
-    <h2 class="h6 text-uppercase text-muted mt-4 mb-2">External actions needing review</h2>
-    {% if recent_needs_review %}
-      <div class="list-group">
-        {% for execution in recent_needs_review %}
-          <a class="list-group-item list-group-item-action" href="{% url 'rpa_dashboard:internal_execution_detail' execution.pk %}">
-            <div class="d-flex justify-content-between gap-2">
-              <strong>#{{ execution.pk }} · {{ execution.workflow.title }}</strong>
-              <span class="badge bg-warning text-dark">Unknown outcome</span>
-            </div>
-            <div class="small text-muted">{{ execution.failure_code|default:'action_outcome_unknown' }} · {{ execution.created_at }}</div>
-          </a>
-        {% endfor %}
-      </div>
-    {% else %}
-      <p class="text-muted mb-0">No external actions need review in the selected range.</p>
-    {% endif %}
+    <div class="dash-card mb-4">
+      <div class="dash-card-head"><h5 class="dash-card-title">External actions needing review</h5></div>
+      {% if recent_needs_review %}
+        <div class="list-group list-group-flush">
+          {% for execution in recent_needs_review %}
+            <a class="list-group-item list-group-item-action border-0 border-bottom p-4 transition-hover" href="{% url 'rpa_dashboard:internal_execution_detail' execution.pk %}">
+              <div class="d-flex justify-content-between gap-2">
+                <strong class="text-slate-900">#{{ execution.pk }} · {{ execution.workflow.title }}</strong>
+                <span class="badge bg-warning-soft text-warning rounded-pill px-3 py-2 fw-800">Unknown outcome</span>
+              </div>
+              <div class="small text-secondary mt-1">{{ execution.failure_code|default:'action_outcome_unknown' }} · {{ execution.created_at }}</div>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="dash-empty"><i data-lucide="inbox" style="width:40px;"></i><p class="mt-2 mb-0">No external actions need review in the selected range.</p></div>
+      {% endif %}
+    </div>
 
-    <h2 class="h6 text-uppercase text-muted mt-4 mb-2">Stuck executions</h2>
-    {% if recent_stuck %}
-      <div class="list-group">
-        {% for execution in recent_stuck %}
-          <a class="list-group-item list-group-item-action" href="{% url 'rpa_dashboard:internal_execution_detail' execution.pk %}">
-            <div class="d-flex justify-content-between gap-2">
-              <strong>#{{ execution.pk }} · {{ execution.workflow.title }}</strong>
-              <span class="badge bg-warning text-dark">No heartbeat</span>
-            </div>
-            <div class="small text-muted">
-              Last heartbeat: {{ execution.last_heartbeat_at|default:execution.started_at|default:'unknown' }}
-            </div>
-          </a>
-        {% endfor %}
-      </div>
-    {% else %}
-      <p class="text-muted mb-0">No stuck executions in the selected range.</p>
-    {% endif %}
+    <div class="dash-card">
+      <div class="dash-card-head"><h5 class="dash-card-title">Stuck executions</h5></div>
+      {% if recent_stuck %}
+        <div class="list-group list-group-flush">
+          {% for execution in recent_stuck %}
+            <a class="list-group-item list-group-item-action border-0 border-bottom p-4 transition-hover" href="{% url 'rpa_dashboard:internal_execution_detail' execution.pk %}">
+              <div class="d-flex justify-content-between gap-2">
+                <strong class="text-slate-900">#{{ execution.pk }} · {{ execution.workflow.title }}</strong>
+                <span class="badge bg-warning-soft text-warning rounded-pill px-3 py-2 fw-800">No heartbeat</span>
+              </div>
+              <div class="small text-secondary mt-1">
+                Last heartbeat: {{ execution.last_heartbeat_at|default:execution.started_at|default:'unknown' }}
+              </div>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="dash-empty"><i data-lucide="inbox" style="width:40px;"></i><p class="mt-2 mb-0">No stuck executions in the selected range.</p></div>
+      {% endif %}
+    </div>
   </section>
 </div>
 
-<section class="card border-0 shadow-sm rounded-4">
-  <div class="card-body">
-    <h2 class="h5">Data separation</h2>
-    <p class="small text-muted mb-2">
+<section class="dash-card">
+  <div class="p-4">
+    <h5 class="dash-card-title mb-2">Data separation</h5>
+    <p class="small text-secondary mb-3">
       Customer-facing automation executions are never included in these figures.
       Historical simulated records are preserved separately:
       {{ legacy_workflow_count }} simulated workflow(s), {{ legacy_run_count }} simulated run(s).
     </p>
-    <a class="btn btn-sm btn-outline-secondary" href="{% url 'rpa_dashboard:legacy_dashboard' %}">Open historical simulation records</a>
+    <a class="btn btn-light border rounded-pill px-3 fw-700" href="{% url 'rpa_dashboard:legacy_dashboard' %}">Open historical simulation records</a>
   </div>
 </section>
 

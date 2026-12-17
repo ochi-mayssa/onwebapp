@@ -3,8 +3,8 @@ import re
 
 from django.contrib.auth import get_user_model
 from django.core import mail
-from django.test import TestCase
-from django.urls import reverse
+from django.test import TestCase, override_settings
+from django.urls import resolve, reverse
 
 from .models import RPAConsultationRequest
 
@@ -299,3 +299,41 @@ class RPAConsultationAdminTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.rpa_request.refresh_from_db()
         self.assertTrue(self.rpa_request.is_archived)
+
+
+@override_settings(STORAGES={
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'},
+})
+class AutomationRoutingTests(TestCase):
+    """Regression coverage for the /automation/ portal-vs-marketing split.
+
+    The ``STORAGES`` override keeps these tests independent of a stale
+    ``collectstatic`` manifest: the rendered marketing pages reference image
+    assets that are only hashed after a full collectstatic run.
+    """
+
+    def test_automation_root_resolves_to_portal_overview(self):
+        match = resolve('/automation/')
+        self.assertEqual(match.namespace, 'automation')
+        self.assertEqual(match.url_name, 'overview')
+
+    def test_marketing_automation_page_lives_under_overview(self):
+        self.assertEqual(reverse('home:automation_home'), '/automation/overview/')
+        response = self.client.get('/automation/overview/')
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Automation that scales with your business.')
+
+    def test_portal_overview_requires_login(self):
+        response = self.client.get('/automation/')
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(reverse('users:login_view'), response['Location'])
+
+    def test_homepage_and_sibling_marketing_routes_are_unaffected(self):
+        self.assertEqual(self.client.get('/').status_code, 200)
+        self.assertEqual(
+            self.client.get(reverse('home:website_automation')).status_code, 200,
+        )
+        self.assertEqual(
+            self.client.get(reverse('home:rpa_solutions')).status_code, 200,
+        )

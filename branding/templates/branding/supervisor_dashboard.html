@@ -1,4 +1,5 @@
 {% extends 'branding/base.html' %}
+{% block body_class %} class="pg-branding"{% endblock %}
 {% load branding_extras %}
 
 {% block title %}Supervisor Dashboard{% endblock %}
@@ -33,113 +34,133 @@
         <!-- Key Metrics Cards -->
         <div class="row g-3 mb-4">
             <div class="col-6 col-md-4 col-xl-2">
-                <div class="supervisor-card">
-                    <div class="supervisor-card-icon sc-active"><i class="fa-solid fa-folder-open"></i></div>
-                    <div class="supervisor-card-value">{{ active_count }}</div>
-                    <div class="supervisor-card-label">Active Projects</div>
+                <div class="dash-stat">
+                    <div class="dash-stat-top">
+                        <span class="dash-stat-label">Active Projects</span>
+                        <span class="dash-stat-icon bg-primary-soft text-primary"><i class="fa-solid fa-folder-open"></i></span>
+                    </div>
+                    <div class="dash-stat-value">{{ active_count }}</div>
                 </div>
             </div>
             <div class="col-6 col-md-4 col-xl-2">
-                <div class="supervisor-card">
-                    <div class="supervisor-card-icon sc-overdue"><i class="fa-solid fa-clock"></i></div>
-                    <div class="supervisor-card-value">{{ overdue_count }}</div>
-                    <div class="supervisor-card-label">Overdue</div>
+                <div class="dash-stat">
+                    <div class="dash-stat-top">
+                        <span class="dash-stat-label">Overdue</span>
+                        <span class="dash-stat-icon bg-danger-soft text-danger"><i class="fa-solid fa-clock"></i></span>
+                    </div>
+                    <div class="dash-stat-value">{{ overdue_count }}</div>
                 </div>
             </div>
             <div class="col-6 col-md-4 col-xl-2">
-                <div class="supervisor-card">
-                    <div class="supervisor-card-icon sc-time"><i class="fa-solid fa-stopwatch"></i></div>
-                    <div class="supervisor-card-value">{{ avg_days|default:"--" }}</div>
-                    <div class="supervisor-card-label">Avg Days to Complete</div>
+                <div class="dash-stat">
+                    <div class="dash-stat-top">
+                        <span class="dash-stat-label">Avg Days to Complete</span>
+                        <span class="dash-stat-icon bg-info-soft text-info"><i class="fa-solid fa-stopwatch"></i></span>
+                    </div>
+                    <div class="dash-stat-value">{{ avg_days|default:"--" }}</div>
                 </div>
             </div>
             <div class="col-6 col-md-4 col-xl-2">
-                <div class="supervisor-card">
-                    <div class="supervisor-card-icon sc-designers"><i class="fa-solid fa-users"></i></div>
-                    <div class="supervisor-card-value">{{ active_designers }}<span class="text-muted small">/{{ total_designers }}</span></div>
-                    <div class="supervisor-card-label">Active Designers</div>
+                <div class="dash-stat">
+                    <div class="dash-stat-top">
+                        <span class="dash-stat-label">Active Designers</span>
+                        <span class="dash-stat-icon bg-purple-soft text-purple"><i class="fa-solid fa-users"></i></span>
+                    </div>
+                    <div class="dash-stat-value">{{ active_designers }}<span class="text-muted small">/{{ total_designers }}</span></div>
                 </div>
             </div>
             <div class="col-6 col-md-4 col-xl-2">
-                <div class="supervisor-card">
-                    <div class="supervisor-card-icon sc-workload"><i class="fa-solid fa-balance-scale"></i></div>
-                    <div class="supervisor-card-value">{{ workload_balance }}</div>
-                    <div class="supervisor-card-label">Avg Workload</div>
+                <div class="dash-stat">
+                    <div class="dash-stat-top">
+                        <span class="dash-stat-label">Avg Workload</span>
+                        <span class="dash-stat-icon bg-warning-soft text-warning"><i class="fa-solid fa-balance-scale"></i></span>
+                    </div>
+                    <div class="dash-stat-value">{{ workload_balance }}</div>
                 </div>
             </div>
             <div class="col-6 col-md-4 col-xl-2">
-                <div class="supervisor-card">
-                    <div class="supervisor-card-icon sc-satisfaction"><i class="fa-solid fa-star"></i></div>
-                    <div class="supervisor-card-value">{% if satisfaction_pct %}{{ satisfaction_pct }}%{% else %}--{% endif %}</div>
-                    <div class="supervisor-card-label">Satisfaction</div>
+                <div class="dash-stat">
+                    <div class="dash-stat-top">
+                        <span class="dash-stat-label">Satisfaction</span>
+                        <span class="dash-stat-icon bg-success-soft text-success"><i class="fa-solid fa-star"></i></span>
+                    </div>
+                    <div class="dash-stat-value">{% if satisfaction_pct %}{{ satisfaction_pct }}%{% else %}--{% endif %}</div>
                 </div>
             </div>
         </div>
 
         <!-- Status breakdown mini cards -->
-        <div class="row g-2 mb-4">
-            <div class="col"><a href="?tab=projects&filter=pending" class="status-mini-card {% if project_filter == 'pending' %}is-active{% endif %}"><span class="status-dot dot-pending"></span>Pending <strong>{{ pending_count }}</strong></a></div>
-            <div class="col"><a href="?tab=projects&filter=review" class="status-mini-card {% if project_filter == 'review' %}is-active{% endif %}"><span class="status-dot dot-review"></span>In Review <strong>{{ in_review_count }}</strong></a></div>
-            <div class="col"><a href="?tab=projects" class="status-mini-card"><span class="status-dot dot-assigned"></span>Assigned <strong>{{ assigned_count }}</strong></a></div>
-            <div class="col"><a href="?tab=projects" class="status-mini-card"><span class="status-dot dot-designing"></span>Designing <strong>{{ designing_count }}</strong></a></div>
-            <div class="col"><a href="?tab=projects" class="status-mini-card"><span class="status-dot dot-waiting"></span>Waiting <strong>{{ waiting_count }}</strong></a></div>
-            <div class="col"><a href="?tab=projects" class="status-mini-card"><span class="status-dot dot-revision"></span>Revision <strong>{{ revision_count }}</strong></a></div>
-            <div class="col"><a href="?tab=projects" class="status-mini-card"><span class="status-dot dot-completed"></span>Completed <strong>{{ completed_count }}</strong></a></div>
+        <div class="dash-pills mb-4">
+            <a href="?tab=projects&filter=pending" class="dash-pill {% if project_filter == 'pending' %}active{% endif %}"><span class="status-dot dot-pending"></span>Pending <strong>{{ pending_count }}</strong></a>
+            <a href="?tab=projects&filter=review" class="dash-pill {% if project_filter == 'review' %}active{% endif %}"><span class="status-dot dot-review"></span>In Review <strong>{{ in_review_count }}</strong></a>
+            <a href="?tab=projects" class="dash-pill"><span class="status-dot dot-assigned"></span>Assigned <strong>{{ assigned_count }}</strong></a>
+            <a href="?tab=projects" class="dash-pill"><span class="status-dot dot-designing"></span>Designing <strong>{{ designing_count }}</strong></a>
+            <a href="?tab=projects" class="dash-pill"><span class="status-dot dot-waiting"></span>Waiting <strong>{{ waiting_count }}</strong></a>
+            <a href="?tab=projects" class="dash-pill"><span class="status-dot dot-revision"></span>Revision <strong>{{ revision_count }}</strong></a>
+            <a href="?tab=projects" class="dash-pill"><span class="status-dot dot-completed"></span>Completed <strong>{{ completed_count }}</strong></a>
         </div>
 
         <!-- Tab Navigation -->
-        <ul class="nav supervisor-tabs mb-4">
-            <li><a class="nav-link {% if tab == 'overview' %}active{% endif %}" href="?tab=overview"><i class="fa-solid fa-chart-line me-1"></i>Overview</a></li>
-            <li><a class="nav-link {% if tab == 'staff' %}active{% endif %}" href="?tab=staff"><i class="fa-solid fa-users me-1"></i>Staff</a></li>
-            <li><a class="nav-link {% if tab == 'projects' %}active{% endif %}" href="?tab=projects"><i class="fa-solid fa-folder-open me-1"></i>Projects</a></li>
-            <li><a class="nav-link {% if tab == 'operations' %}active{% endif %}" href="?tab=operations"><i class="fa-solid fa-desktop me-1"></i>Project Ops</a></li>
-            <li><a class="nav-link {% if tab == 'activity' %}active{% endif %}" href="?tab=activity"><i class="fa-solid fa-clock-rotate-left me-1"></i>Activity</a></li>
-        </ul>
+        <div class="dash-pills mb-4">
+            <a class="dash-pill {% if tab == 'overview' %}active{% endif %}" href="?tab=overview"><i class="fa-solid fa-chart-line me-1"></i>Overview</a>
+            <a class="dash-pill {% if tab == 'staff' %}active{% endif %}" href="?tab=staff"><i class="fa-solid fa-users me-1"></i>Staff</a>
+            <a class="dash-pill {% if tab == 'projects' %}active{% endif %}" href="?tab=projects"><i class="fa-solid fa-folder-open me-1"></i>Projects</a>
+            <a class="dash-pill {% if tab == 'operations' %}active{% endif %}" href="?tab=operations"><i class="fa-solid fa-desktop me-1"></i>Project Ops</a>
+            <a class="dash-pill {% if tab == 'activity' %}active{% endif %}" href="?tab=activity"><i class="fa-solid fa-clock-rotate-left me-1"></i>Activity</a>
+        </div>
 
         <!-- ======================== OVERVIEW TAB ======================== -->
         {% if tab == 'overview' %}
         <div class="row g-4">
             <div class="col-lg-8">
-                <div class="supervisor-panel chart-card">
-                    <h5 class="fw-800 mb-3"><i class="fa-solid fa-chart-line me-2 text-primary"></i>Requests - Last 30 Days</h5>
+                <div class="dash-card h-100">
+                    <div class="dash-card-head"><h5 class="dash-card-title"><i class="fa-solid fa-chart-line me-2 text-primary"></i>Requests - Last 30 Days</h5></div>
+                    <div class="p-4">
                     <div class="chart-container chart-container-wide">
                         <canvas id="chartRequests"></canvas>
                         {% if not chart_created and not chart_completed %}
                         <div class="chart-empty"><i class="fa-solid fa-chart-line d-block mb-2"></i>No requests yet</div>
                         {% endif %}
                     </div>
+                    </div>
                 </div>
             </div>
             <div class="col-lg-4">
-                <div class="supervisor-panel chart-card">
-                    <h5 class="fw-800 mb-3"><i class="fa-solid fa-chart-pie me-2 text-primary"></i>Status Distribution</h5>
+                <div class="dash-card h-100">
+                    <div class="dash-card-head"><h5 class="dash-card-title"><i class="fa-solid fa-chart-pie me-2 text-primary"></i>Status Distribution</h5></div>
+                    <div class="p-4">
                     <div class="chart-container chart-container-circular">
                         <canvas id="chartStatus"></canvas>
                         {% if not status_counts %}
                         <div class="chart-empty"><i class="fa-solid fa-chart-pie d-block mb-2"></i>No status data</div>
                         {% endif %}
                     </div>
+                    </div>
                 </div>
             </div>
             <div class="col-lg-6">
-                <div class="supervisor-panel chart-card">
-                    <h5 class="fw-800 mb-3"><i class="fa-solid fa-chart-bar me-2 text-primary"></i>Workload per Designer</h5>
+                <div class="dash-card h-100">
+                    <div class="dash-card-head"><h5 class="dash-card-title"><i class="fa-solid fa-chart-bar me-2 text-primary"></i>Workload per Designer</h5></div>
+                    <div class="p-4">
                     <div class="chart-container chart-container-wide">
                         <canvas id="chartWorkload"></canvas>
                         {% if not workload_values %}
                         <div class="chart-empty"><i class="fa-solid fa-chart-bar d-block mb-2"></i>No workload data</div>
                         {% endif %}
                     </div>
+                    </div>
                 </div>
             </div>
             <div class="col-lg-6">
-                <div class="supervisor-panel chart-card">
-                    <h5 class="fw-800 mb-3"><i class="fa-solid fa-chart-doughnut me-2 text-primary"></i>Priority Distribution</h5>
+                <div class="dash-card h-100">
+                    <div class="dash-card-head"><h5 class="dash-card-title"><i class="fa-solid fa-chart-doughnut me-2 text-primary"></i>Priority Distribution</h5></div>
+                    <div class="p-4">
                     <div class="chart-container chart-container-circular">
                         <canvas id="chartPriority"></canvas>
                         {% if not priority_counts %}
                         <div class="chart-empty"><i class="fa-solid fa-chart-doughnut d-block mb-2"></i>No priority data</div>
                         {% endif %}
+                    </div>
                     </div>
                 </div>
             </div>
@@ -148,8 +169,8 @@
 
         <!-- ======================== STAFF TAB ======================== -->
         {% if tab == 'staff' %}
-        <div class="supervisor-panel">
-            <h5 class="fw-800 mb-3"><i class="fa-solid fa-users me-2 text-primary"></i>Designer Performance</h5>
+        <div class="dash-card">
+            <div class="dash-card-head"><h5 class="dash-card-title"><i class="fa-solid fa-users me-2 text-primary"></i>Designer Performance</h5></div>
             <div class="table-responsive">
                 <table class="table supervisor-table align-middle">
                     <thead>
@@ -195,7 +216,7 @@
                             </td>
                         </tr>
                         {% empty %}
-                        <tr><td colspan="7" class="text-center text-muted py-4">No designers found.</td></tr>
+                        <tr><td colspan="7"><div class="dash-empty"><i class="fa-solid fa-user-slash" style="font-size:2rem;"></i><p class="mt-2 mb-0">No designers found.</p></div></td></tr>
                         {% endfor %}
                     </tbody>
                 </table>
@@ -205,13 +226,16 @@
 
         <!-- ======================== PROJECTS TAB ======================== -->
         {% if tab == 'projects' %}
-        <div class="supervisor-panel">
-            <div class="d-flex flex-wrap gap-2 mb-3">
-                <a href="?tab=projects&filter=" class="filter-chip {% if not project_filter %}is-active{% endif %}">All</a>
-                <a href="?tab=projects&filter=pending" class="filter-chip {% if project_filter == 'pending' %}is-active{% endif %}">Pending Review</a>
-                <a href="?tab=projects&filter=review" class="filter-chip {% if project_filter == 'review' %}is-active{% endif %}">In Review</a>
-                <a href="?tab=projects&filter=overdue" class="filter-chip {% if project_filter == 'overdue' %}is-active{% endif %}">Overdue</a>
-                <a href="?tab=projects&filter=unassigned" class="filter-chip {% if project_filter == 'unassigned' %}is-active{% endif %}">Unassigned</a>
+        <div class="dash-card">
+            <div class="p-4">
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+                <div class="dash-pills d-flex flex-wrap gap-1">
+                <a href="?tab=projects&filter=" class="dash-pill {% if not project_filter %}active{% endif %}">All</a>
+                <a href="?tab=projects&filter=pending" class="dash-pill {% if project_filter == 'pending' %}active{% endif %}">Pending Review</a>
+                <a href="?tab=projects&filter=review" class="dash-pill {% if project_filter == 'review' %}active{% endif %}">In Review</a>
+                <a href="?tab=projects&filter=overdue" class="dash-pill {% if project_filter == 'overdue' %}active{% endif %}">Overdue</a>
+                <a href="?tab=projects&filter=unassigned" class="dash-pill {% if project_filter == 'unassigned' %}active{% endif %}">Unassigned</a>
+                </div>
                 <div class="ms-auto">
                     <select onchange="window.location.href='?tab=projects&filter={{ project_filter }}&sort='+this.value" class="form-select form-select-sm" style="width:auto;">
                         <option value="-created_at" {% if project_sort == '-created_at' %}selected{% endif %}>Newest</option>
@@ -221,6 +245,7 @@
                         <option value="company_name" {% if project_sort == 'company_name' %}selected{% endif %}>Company</option>
                     </select>
                 </div>
+            </div>
             </div>
 
             {% if projects %}
@@ -252,7 +277,7 @@
                                 {% if r.designer %}
                                 <span class="d-inline-flex align-items-center gap-1"><i class="fa-solid fa-user-pen text-muted"></i>{{ r.designer.get_full_name|default:r.designer.username }}</span>
                                 {% else %}
-                                <span class="badge bg-warning text-dark"><i class="fa-solid fa-user-slash me-1"></i>Unassigned</span>
+                                <span class="badge bg-warning-soft text-warning"><i class="fa-solid fa-user-slash me-1"></i>Unassigned</span>
                                 {% endif %}
                             </td>
                             <td class="text-center"><span class="priority-badge priority-{{ r.priority|lower }}">{{ r.get_priority_display }}</span></td>
@@ -318,9 +343,11 @@
             {% endif %}
 
             {% else %}
-            <div class="text-center py-5">
-                <i class="fa-solid fa-folder-open fa-2x text-muted mb-2"></i>
-                <p class="text-muted mb-0">No projects match this filter.</p>
+            <div class="p-4">
+            <div class="dash-empty">
+                <i class="fa-solid fa-folder-open" style="font-size:2rem;"></i>
+                <p class="mt-2 mb-0">No projects match this filter.</p>
+            </div>
             </div>
             {% endif %}
         </div>
@@ -328,15 +355,16 @@
 
         <!-- ======================== PROJECT OPS TAB ======================== -->
         {% if tab == 'operations' %}
-        <div class="supervisor-panel">
-            <h5 class="fw-800 mb-3"><i class="fa-solid fa-desktop me-2 text-primary"></i>Project Operations & Tracking</h5>
+        <div class="dash-card">
+            <div class="dash-card-head"><h5 class="dash-card-title"><i class="fa-solid fa-desktop me-2 text-primary"></i>Project Operations & Tracking</h5></div>
+            <div class="p-4">
             <p class="text-muted mb-4">Monitor website builds, project phases, team assignments, and platform health across all active projects.</p>
 
             <div class="row g-3">
                 <!-- Project Operations Dashboard -->
                 <div class="col-md-6 col-lg-4">
                     <a href="{% url 'projects:admin_dashboard' %}" class="text-decoration-none">
-                        <div class="supervisor-panel h-100" style="border-left: 4px solid #6366f1;">
+                        <div class="dash-card h-100" style="border-left: 4px solid #6366f1;">
                             <div class="d-flex align-items-center gap-3 mb-3">
                                 <div class="supervisor-card-icon sc-active"><i class="fa-solid fa-chart-pie"></i></div>
                                 <div>
@@ -346,7 +374,7 @@
                             </div>
                             <p class="x-small text-muted mb-0">Full visibility into website builds, project status, delayed projects, pending approvals, and CRM stats.</p>
                             <div class="mt-3">
-                                <span class="badge bg-primary bg-opacity-10 text-primary">Open Dashboard <i class="fa-solid fa-arrow-right ms-1"></i></span>
+                                <span class="badge bg-primary-soft text-primary">Open Dashboard <i class="fa-solid fa-arrow-right ms-1"></i></span>
                             </div>
                         </div>
                     </a>
@@ -355,7 +383,7 @@
                 <!-- Workflow Admin Dashboard -->
                 <div class="col-md-6 col-lg-4">
                     <a href="{% url 'projects:workflow_dashboard_admin' %}" class="text-decoration-none">
-                        <div class="supervisor-panel h-100" style="border-left: 4px solid #22c55e;">
+                        <div class="dash-card h-100" style="border-left: 4px solid #22c55e;">
                             <div class="d-flex align-items-center gap-3 mb-3">
                                 <div class="supervisor-card-icon sc-active" style="background:rgba(34,197,94,0.1);color:#22c55e;"><i class="fa-solid fa-diagram-project"></i></div>
                                 <div>
@@ -365,7 +393,7 @@
                             </div>
                             <p class="x-small text-muted mb-0">Track completion rates, delayed phases, pending approvals, notification audit trail, and trend analysis.</p>
                             <div class="mt-3">
-                                <span class="badge bg-success bg-opacity-10 text-success">Open Dashboard <i class="fa-solid fa-arrow-right ms-1"></i></span>
+                                <span class="badge bg-success-soft text-success">Open Dashboard <i class="fa-solid fa-arrow-right ms-1"></i></span>
                             </div>
                         </div>
                     </a>
@@ -374,7 +402,7 @@
                 <!-- Platform Dashboard -->
                 <div class="col-md-6 col-lg-4">
                     <a href="{% url 'projects:platform_dashboard' %}" class="text-decoration-none">
-                        <div class="supervisor-panel h-100" style="border-left: 4px solid #f59e0b;">
+                        <div class="dash-card h-100" style="border-left: 4px solid #f59e0b;">
                             <div class="d-flex align-items-center gap-3 mb-3">
                                 <div class="supervisor-card-icon" style="background:rgba(245,158,11,0.1);color:#f59e0b;"><i class="fa-solid fa-gauge-high"></i></div>
                                 <div>
@@ -384,7 +412,7 @@
                             </div>
                             <p class="x-small text-muted mb-0">Overview of team activity, project pipeline, RPA automation, invoicing, system health, and KPI insights.</p>
                             <div class="mt-3">
-                                <span class="badge bg-warning bg-opacity-10 text-warning">Open Dashboard <i class="fa-solid fa-arrow-right ms-1"></i></span>
+                                <span class="badge bg-warning-soft text-warning">Open Dashboard <i class="fa-solid fa-arrow-right ms-1"></i></span>
                             </div>
                         </div>
                     </a>
@@ -393,7 +421,7 @@
                 <!-- Kanban Board -->
                 <div class="col-md-6 col-lg-4">
                     <a href="{% url 'projects:admin_kanban' %}" class="text-decoration-none">
-                        <div class="supervisor-panel h-100" style="border-left: 4px solid #8b5cf6;">
+                        <div class="dash-card h-100" style="border-left: 4px solid #8b5cf6;">
                             <div class="d-flex align-items-center gap-3 mb-3">
                                 <div class="supervisor-card-icon" style="background:rgba(139,92,246,0.1);color:#8b5cf6;"><i class="fa-solid fa-table-columns"></i></div>
                                 <div>
@@ -403,7 +431,7 @@
                             </div>
                             <p class="x-small text-muted mb-0">Visual board for managing project phases across all active website builds.</p>
                             <div class="mt-3">
-                                <span class="badge bg-primary bg-opacity-10" style="color:#8b5cf6;">Open Board <i class="fa-solid fa-arrow-right ms-1"></i></span>
+                                <span class="badge bg-purple-soft text-purple">Open Board <i class="fa-solid fa-arrow-right ms-1"></i></span>
                             </div>
                         </div>
                     </a>
@@ -412,7 +440,7 @@
                 <!-- Team Management -->
                 <div class="col-md-6 col-lg-4">
                     <a href="{% url 'projects:admin_team_management' %}" class="text-decoration-none">
-                        <div class="supervisor-panel h-100" style="border-left: 4px solid #06b6d4;">
+                        <div class="dash-card h-100" style="border-left: 4px solid #06b6d4;">
                             <div class="d-flex align-items-center gap-3 mb-3">
                                 <div class="supervisor-card-icon" style="background:rgba(6,182,212,0.1);color:#06b6d4;"><i class="fa-solid fa-users-gear"></i></div>
                                 <div>
@@ -422,7 +450,7 @@
                             </div>
                             <p class="x-small text-muted mb-0">Manage team assignments, workloads, and role allocation across projects.</p>
                             <div class="mt-3">
-                                <span class="badge bg-info bg-opacity-10 text-info">Open Dashboard <i class="fa-solid fa-arrow-right ms-1"></i></span>
+                                <span class="badge bg-info-soft text-info">Open Dashboard <i class="fa-solid fa-arrow-right ms-1"></i></span>
                             </div>
                         </div>
                     </a>
@@ -431,7 +459,7 @@
                 <!-- Consultations -->
                 <div class="col-md-6 col-lg-4">
                     <a href="{% url 'projects:admin_consultations' %}" class="text-decoration-none">
-                        <div class="supervisor-panel h-100" style="border-left: 4px solid #ec4899;">
+                        <div class="dash-card h-100" style="border-left: 4px solid #ec4899;">
                             <div class="d-flex align-items-center gap-3 mb-3">
                                 <div class="supervisor-card-icon" style="background:rgba(236,72,153,0.1);color:#ec4899;"><i class="fa-solid fa-comments"></i></div>
                                 <div>
@@ -441,24 +469,29 @@
                             </div>
                             <p class="x-small text-muted mb-0">Manage consultation requests and client meetings for website projects.</p>
                             <div class="mt-3">
-                                <span class="badge bg-danger bg-opacity-10 text-danger">Open Dashboard <i class="fa-solid fa-arrow-right ms-1"></i></span>
+                                <span class="badge bg-danger-soft text-danger">Open Dashboard <i class="fa-solid fa-arrow-right ms-1"></i></span>
                             </div>
                         </div>
                     </a>
                 </div>
+            </div>
             </div>
         </div>
         {% endif %}
 
         <!-- ======================== ACTIVITY TAB ======================== -->
         {% if tab == 'activity' %}
-        <div class="supervisor-panel">
-            <div class="d-flex flex-wrap gap-2 mb-3">
-                <a href="?tab=activity" class="filter-chip {% if not activity_filter %}is-active{% endif %}">All</a>
-                <a href="?tab=activity&activity_type=ASSIGNMENT" class="filter-chip {% if activity_filter == 'ASSIGNMENT' %}is-active{% endif %}">Assignments</a>
-                <a href="?tab=activity&activity_type=STATUS_CHANGE" class="filter-chip {% if activity_filter == 'STATUS_CHANGE' %}is-active{% endif %}">Status Changes</a>
-                <a href="?tab=activity&activity_type=UPLOAD" class="filter-chip {% if activity_filter == 'UPLOAD' %}is-active{% endif %}">Uploads</a>
-                <a href="?tab=activity&activity_type=CREATED" class="filter-chip {% if activity_filter == 'CREATED' %}is-active{% endif %}">Created</a>
+        <div class="dash-card">
+            <div class="p-4">
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+                <div class="dash-pills d-flex flex-wrap gap-1">
+                <a href="?tab=activity" class="dash-pill {% if not activity_filter %}active{% endif %}">All</a>
+                <a href="?tab=activity&activity_type=ASSIGNMENT" class="dash-pill {% if activity_filter == 'ASSIGNMENT' %}active{% endif %}">Assignments</a>
+                <a href="?tab=activity&activity_type=STATUS_CHANGE" class="dash-pill {% if activity_filter == 'STATUS_CHANGE' %}active{% endif %}">Status Changes</a>
+                <a href="?tab=activity&activity_type=UPLOAD" class="dash-pill {% if activity_filter == 'UPLOAD' %}active{% endif %}">Uploads</a>
+                <a href="?tab=activity&activity_type=CREATED" class="dash-pill {% if activity_filter == 'CREATED' %}active{% endif %}">Created</a>
+                </div>
+            </div>
             </div>
 
             {% if activity %}
@@ -495,9 +528,11 @@
             {% endif %}
 
             {% else %}
-            <div class="text-center py-5">
-                <i class="fa-solid fa-clock-rotate-left fa-2x text-muted mb-2"></i>
-                <p class="text-muted mb-0">No activity found.</p>
+            <div class="p-4">
+            <div class="dash-empty">
+                <i class="fa-solid fa-clock-rotate-left" style="font-size:2rem;"></i>
+                <p class="mt-2 mb-0">No activity found.</p>
+            </div>
             </div>
             {% endif %}
         </div>

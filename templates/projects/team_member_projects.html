@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% block body_class %} class="pg-projects-team-member-projects-html"{% endblock %}
 {% load static %}
 
 {% block title %}My Assignments{% endblock %}
@@ -73,84 +74,23 @@ document.addEventListener('DOMContentLoaded', function() {
 {% endblock %}
 
 {% block extra_head %}
-<style>
-    /* 
-     * Team Member Projects - Theme Extensions
-     * Inherits core variables from theme.css
-     */
-
-    .glass-card {
-        background: var(--bg-surface) !important;
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        border: 1px solid var(--border-color) !important;
-        box-shadow: var(--shadow-lg);
-    }
-
-    .accordion-item {
-        background: transparent !important;
-        border: 1px solid var(--border-color) !important;
-    }
-
-    .accordion-button {
-        background: var(--bg-surface) !important;
-        color: var(--text-primary) !important;
-        box-shadow: none !important;
-    }
-
-    .accordion-button:not(.collapsed) {
-        background: var(--bg-surface-secondary) !important;
-        color: var(--primary-color) !important;
-    }
-
-    .accordion-button::after {
-        /* Filter to adapt arrow color based on theme is handled by Bootstrap/Theme usually, 
-           but if needed we can use a specific filter or SVG. 
-           For now, let's reset the filter if it was inverting blindly */
-        filter: none;
-    }
-    
-    [data-theme="dark"] .accordion-button::after {
-        filter: invert(1);
-    }
-
-    .accordion-body {
-        background: var(--bg-surface-secondary) !important;
-        color: var(--text-secondary);
-    }
-
-    .list-group-item {
-        background: transparent !important;
-        border-color: var(--border-color) !important;
-        color: var(--text-primary);
-    }
-    
-    /* Ensure alerts are readable */
-    .alert-info {
-        background-color: var(--bg-surface-secondary) !important;
-        border: 1px solid var(--info) !important;
-        color: var(--info) !important;
-        border-opacity: 0.2 !important;
-    }
-    
-    .alert-secondary {
-        background-color: var(--bg-surface-tertiary) !important;
-        border: 1px solid var(--border-color) !important;
-        color: var(--text-secondary) !important;
-    }
-</style>
 {% endblock %}
 
-{% block content %}
-<div class="container py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h1 class="h3 fw-bold mb-1">My Assignments</h1>
-            <p class="text-muted mb-0">Manage your assigned phases and tasks</p>
-        </div>
-        <a href="{% url 'users:dashboard' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Back to Dashboard</a>
-    </div>
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'users:dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item active" aria-current="page">My Assignments</li>
+{% endblock %}
 
+{% block page_title %}My Assignments{% endblock %}
+{% block page_subtitle %}Manage your assigned phases and tasks{% endblock %}
+
+{% block page_actions %}
+<div class="d-flex gap-2 flex-wrap justify-content-end">
+    <a href="{% url 'users:dashboard' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Back to Dashboard</a>
+</div>
+{% endblock %}
+
+{% block dashboard_content %}
     {% if projects %}
     <div class="row g-4">
         {% for item in projects %}
@@ -313,5 +253,4 @@ document.addEventListener('DOMContentLoaded', function() {
         <p class="text-muted">You don't have any active project phases or tasks assigned at the moment.</p>
     </div>
     {% endif %}
-</div>
 {% endblock %}

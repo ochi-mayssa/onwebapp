@@ -5,6 +5,7 @@ from django.contrib.auth.models import Group
 from django.test import TestCase
 from django.urls import reverse
 
+from automation.access import GROUP_OPERATORS
 from workload.permissions import GROUP_ADMINISTRATORS
 
 from .models import RPAWorkflow, WorkflowRun, WorkflowStep
@@ -25,6 +26,8 @@ class RpaDashboardAuthorizationTests(TestCase):
             password='secret123',
             is_staff=True,
         )
+        operator_group, _ = Group.objects.get_or_create(name=GROUP_OPERATORS)
+        self.staff.groups.add(operator_group)
         self.workflow = RPAWorkflow.objects.create(
             wf_id='WF-PHASE2',
             title='Historical simulation',
@@ -43,23 +46,23 @@ class RpaDashboardAuthorizationTests(TestCase):
 
         self.assertEqual(
             self.client.get(reverse('rpa_dashboard:rpa_dashboard')).status_code,
-            302,
+            403,
         )
         self.assertEqual(
             self.client.get(reverse('rpa_dashboard:workflow_detail', args=[self.workflow.wf_id])).status_code,
-            302,
+            403,
         )
         self.assertEqual(
             self.client.get(reverse('rpa_dashboard:export_run_csv', args=[self.run.pk])).status_code,
-            302,
+            403,
         )
         self.assertEqual(
             self.client.get(reverse('rpa_dashboard:export_run_pdf', args=[self.run.pk])).status_code,
-            302,
+            403,
         )
         self.assertEqual(
             self.client.post(reverse('rpa_dashboard:run_step_api', args=[self.step.pk])).status_code,
-            302,
+            403,
         )
         self.step.refresh_from_db()
         self.assertEqual(self.step.status, 'PENDING')
@@ -86,16 +89,22 @@ class RpaDashboardAuthorizationTests(TestCase):
         self.step.refresh_from_db()
         self.assertEqual(self.step.status, 'PASS')
 
-    def test_workload_administrators_group_is_global_operator(self):
+    def test_workload_administrators_group_does_not_grant_rpa_access(self):
         operator = User.objects.create_user(
             username='rpa-admin',
             email='rpa-admin@example.test',
             password='secret123',
+            is_staff=True,
         )
         group, _ = Group.objects.get_or_create(name=GROUP_ADMINISTRATORS)
         operator.groups.add(group)
         self.client.force_login(operator)
         self.assertEqual(
             self.client.get(reverse('rpa_dashboard:rpa_dashboard')).status_code,
-            200,
+            403,
         )
+
+    def test_anonymous_visitor_is_redirected_to_login(self):
+        response = self.client.get(reverse('rpa_dashboard:rpa_dashboard'))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn('/users/login/', response['Location'])

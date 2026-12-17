@@ -7,11 +7,38 @@
 
 name: onwebapp-automation-prod
 
-x-app-env: &app-env
+# Shared environment groups. Compose merges these per service so each process
+# receives only what it uses. Do not collapse them back into one shared block:
+# `migrate`/`beat` must not receive payment or email secrets, and the browser
+# worker must not receive web/email secrets either. See
+# automation/test_container_security.py for the enforced allowlists.
+x-django-core: &django-core
   DJANGO_ENV: "${DJANGO_ENV:-production}"
   DEBUG: "${DEBUG:-False}"
   SECRET_KEY: "${SECRET_KEY:?SECRET_KEY must be set}"
   ALLOWED_HOSTS: "${ALLOWED_HOSTS:?ALLOWED_HOSTS must be set}"
+  SITE_URL: "${SITE_URL:?SITE_URL must be set}"
+
+x-database: &database
+  DATABASE_URL: "postgresql://${POSTGRES_USER:-onwebapp}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}@postgres:5432/${POSTGRES_DB:-onwebapp}"
+
+x-celery-broker: &celery-broker
+  USE_CELERY: "True"
+  CELERY_BROKER_URL: "redis://:${REDIS_PASSWORD:?REDIS_PASSWORD must be set}@redis:6379/0"
+
+x-celery-full: &celery-full
+  USE_CELERY: "True"
+  CELERY_BROKER_URL: "redis://:${REDIS_PASSWORD:?REDIS_PASSWORD must be set}@redis:6379/0"
+  CELERY_RESULT_BACKEND: "redis://:${REDIS_PASSWORD:?REDIS_PASSWORD must be set}@redis:6379/1"
+
+x-automation-core: &automation-core
+  AUTOMATION_EXECUTION_MODE: "celery"
+  AUTOMATION_CREDENTIAL_ENCRYPTION_KEY: "${AUTOMATION_CREDENTIAL_ENCRYPTION_KEY:?AUTOMATION_CREDENTIAL_ENCRYPTION_KEY must be set}"
+
+# Web serves HTTP, Stripe checkout/webhooks, transactional email and the internal
+# automation API, so it keeps the full application environment.
+x-web-env: &web-env
+  <<: [*django-core, *database, *celery-full, *automation-core]
   CSRF_TRUSTED_ORIGINS: "${CSRF_TRUSTED_ORIGINS:-}"
   # Behind Coolify/Traefik, set both of these to True. The proxy must overwrite
   # X-Forwarded-Proto; Django refuses SSL redirect without a trusted proxy.
@@ -20,14 +47,7 @@ x-app-env: &app-env
   SECURE_HSTS_SECONDS: "${SECURE_HSTS_SECONDS:-31536000}"
   SECURE_HSTS_INCLUDE_SUBDOMAINS: "${SECURE_HSTS_INCLUDE_SUBDOMAINS:-True}"
   SECURE_HSTS_PRELOAD: "${SECURE_HSTS_PRELOAD:-False}"
-  DATABASE_URL: "postgresql://${POSTGRES_USER:-onwebapp}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}@postgres:5432/${POSTGRES_DB:-onwebapp}"
-  SITE_URL: "${SITE_URL:?SITE_URL must be set}"
-  USE_CELERY: "True"
-  CELERY_BROKER_URL: "redis://:${REDIS_PASSWORD:?REDIS_PASSWORD must be set}@redis:6379/0"
-  CELERY_RESULT_BACKEND: "redis://:${REDIS_PASSWORD:?REDIS_PASSWORD must be set}@redis:6379/1"
   REDIS_URL: "redis://:${REDIS_PASSWORD:?REDIS_PASSWORD must be set}@redis:6379/2"
-  AUTOMATION_EXECUTION_MODE: "celery"
-  AUTOMATION_CREDENTIAL_ENCRYPTION_KEY: "${AUTOMATION_CREDENTIAL_ENCRYPTION_KEY:?AUTOMATION_CREDENTIAL_ENCRYPTION_KEY must be set}"
   AUTOMATION_ARTIFACT_ROOT: "/var/lib/onwebapp/automation-artifacts"
   AUTOMATION_BROWSER_QUEUE: "${AUTOMATION_BROWSER_QUEUE:-browser}"
   AUTOMATION_BROWSER_WORKER: "False"
@@ -43,6 +63,43 @@ x-app-env: &app-env
   EMAIL_HOST: "${EMAIL_HOST:-}"
   EMAIL_HOST_USER: "${EMAIL_HOST_USER:-}"
   EMAIL_HOST_PASSWORD: "${EMAIL_HOST_PASSWORD:-}"
+
+# The standard worker executes email/HTTP automation plus the existing email
+# tasks, so it needs SMTP/Resend. It does not serve HTTP, so it gets no Stripe,
+# CSRF/proxy/HSTS or client-reporting settings.
+x-worker-env: &worker-env
+  <<: [*django-core, *database, *celery-full, *automation-core]
+  REDIS_URL: "redis://:${REDIS_PASSWORD:?REDIS_PASSWORD must be set}@redis:6379/2"
+  AUTOMATION_ARTIFACT_ROOT: "/var/lib/onwebapp/automation-artifacts"
+  AUTOMATION_BROWSER_QUEUE: "${AUTOMATION_BROWSER_QUEUE:-browser}"
+  AUTOMATION_BROWSER_WORKER: "False"
+  AUTOMATION_ALLOW_PRIVATE_OUTBOUND: "False"
+  AUTOMATION_ALLOW_INLINE_BROWSER: "False"
+  AUTOMATION_INTERNAL_REQUIRE_SUBSCRIPTION: "${AUTOMATION_INTERNAL_REQUIRE_SUBSCRIPTION:-False}"
+  RESEND_API_KEY: "${RESEND_API_KEY:-}"
+  EMAIL_HOST: "${EMAIL_HOST:-}"
+  EMAIL_HOST_USER: "${EMAIL_HOST_USER:-}"
+  EMAIL_HOST_PASSWORD: "${EMAIL_HOST_PASSWORD:-}"
+
+# Control-plane services (`migrate`, `beat`) load Django/Celery settings and
+# publish migrations or scheduled tasks, but never run web or email code. They
+# get no Stripe, Resend/SMTP, web-only flags, artifact root or result backend.
+x-control-env: &control-env
+  <<: [*django-core, *database, *celery-broker, *automation-core]
+
+# Least-privilege environment for the browser worker. It intentionally omits
+# payment (Stripe), transactional email (Resend/SMTP), REDIS_URL, web-only
+# feature flags and every other secret the browser does not need. Do not add
+# `*web-env` or `*worker-env` here.
+x-browser-env: &browser-env
+  <<: [*django-core, *database, *celery-full, *automation-core]
+  AUTOMATION_ARTIFACT_ROOT: "/var/lib/onwebapp/automation-artifacts"
+  AUTOMATION_BROWSER_QUEUE: "${AUTOMATION_BROWSER_QUEUE:-browser}"
+  AUTOMATION_BROWSER_WORKER: "True"
+  AUTOMATION_ALLOW_PRIVATE_OUTBOUND: "False"
+  AUTOMATION_ALLOW_INLINE_BROWSER: "False"
+  AUTOMATION_INTERNAL_REQUIRE_SUBSCRIPTION: "${AUTOMATION_INTERNAL_REQUIRE_SUBSCRIPTION:-False}"
+  PLAYWRIGHT_BROWSERS_PATH: "/opt/ms-playwright"
 
 services:
   postgres:
@@ -91,14 +148,30 @@ services:
           cpus: "0.5"
           memory: 512M
 
+  # Narrow, one-shot ownership bootstrap for the shared artifact volume. It
+  # receives no application environment or credentials and publishes no ports.
+  artifact-init:
+    image: alpine:3.20
+    user: "0:0"
+    command: ["sh", "-c", "mkdir -p /artifacts && chown 10001:10001 /artifacts && chmod 0750 /artifacts"]
+    volumes:
+      - artifact_data:/artifacts
+    networks:
+      - automation
+    restart: "no"
+
   migrate:
     profiles: ["migrate"]
     build:
       context: .
       dockerfile: Dockerfile
     image: "${WEB_IMAGE:-onwebapp-web:phase52}"
-    command: ["python", "manage.py", "migrate", "--noinput"]
-    environment: *app-env
+    user: "10001:10001"
+    command:
+      - sh
+      - -c
+      - python manage.py migrate --noinput && python manage.py initialize_onwebapp --skip-migrate
+    environment: *control-env
     depends_on:
       postgres:
         condition: service_healthy
@@ -118,11 +191,12 @@ services:
       context: .
       dockerfile: Dockerfile
     image: "${WEB_IMAGE:-onwebapp-web:phase52}"
+    user: "10001:10001"
     command:
       - sh
       - -c
       - mkdir -p "$${AUTOMATION_ARTIFACT_ROOT}" && exec gunicorn websity_project.wsgi:application --bind 0.0.0.0:8000 --workers 2 --threads 8 --timeout 120
-    environment: *app-env
+    environment: *web-env
     volumes:
       - artifact_data:/var/lib/onwebapp/automation-artifacts
     ports:
@@ -132,6 +206,8 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      artifact-init:
+        condition: service_completed_successfully
     healthcheck:
       test: ["CMD-SHELL", "python manage.py automation_healthcheck >/dev/null"]
       interval: 30s
@@ -152,6 +228,7 @@ services:
       context: .
       dockerfile: Dockerfile
     image: "${WEB_IMAGE:-onwebapp-web:phase52}"
+    user: "10001:10001"
     command:
       - celery
       - -A
@@ -160,7 +237,7 @@ services:
       - --hostname=worker@%h
       - --concurrency=2
       - --loglevel=info
-    environment: *app-env
+    environment: *worker-env
     volumes:
       - artifact_data:/var/lib/onwebapp/automation-artifacts:ro
     depends_on:
@@ -190,9 +267,8 @@ services:
       context: .
       dockerfile: Dockerfile.browser
     image: "${BROWSER_IMAGE:-onwebapp-browser-worker:phase52}"
-    environment:
-      <<: *app-env
-      AUTOMATION_BROWSER_WORKER: "True"
+    user: "10001:10001"
+    environment: *browser-env
     command:
       - celery
       - -A
@@ -219,6 +295,8 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      artifact-init:
+        condition: service_completed_successfully
     healthcheck:
       test: ["CMD-SHELL", "celery -A websity_project inspect ping -d \"browser@$${HOSTNAME}\" | grep -q pong"]
       interval: 30s
@@ -236,12 +314,15 @@ services:
           cpus: "1.0"
           memory: 2G
 
+  # Required for scheduled stale-execution recovery and the existing periodic
+  # tasks in CELERY_BEAT_SCHEDULE. Run exactly one Beat instance; it publishes
+  # to Redis only and needs no inbound port.
   beat:
-    profiles: ["beat"]
     build:
       context: .
       dockerfile: Dockerfile
     image: "${WEB_IMAGE:-onwebapp-web:phase52}"
+    user: "10001:10001"
     command:
       - celery
       - -A
@@ -251,7 +332,7 @@ services:
       - info
       - --pidfile=/tmp/celerybeat.pid
       - --schedule=/tmp/celerybeat-schedule
-    environment: *app-env
+    environment: *control-env
     depends_on:
       postgres:
         condition: service_healthy

@@ -216,4 +216,4 @@ class HandoffMarkupTests(TestCase):
     def test_no_community_fab_came_back(self):
         html = self.client.get("/").content.decode()
         self.assertNotIn("owa-fab-community", html)
-        self.assertIn("oh-topbar-new", html)
+        self.assertIn("data-community-badge", html)

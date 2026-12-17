@@ -36,8 +36,11 @@ urlpatterns = [
     path('services-old-redirect/', RedirectView.as_view(url=reverse_lazy('platform_monitoring:hub'), permanent=False), name='services_index_redirect'),
     path('platform/redirect/', RedirectView.as_view(url=reverse_lazy('platform_monitoring:hub'), permanent=False), name='platform_redirect'),
     path('contact/', include('contact.urls', namespace='contact')),
-    path('', include('home.urls', namespace='home')),
+    # Mount the automation portal before the marketing site so ``/automation/``
+    # resolves to the portal overview. The marketing automation page lives at
+    # ``/automation/overview/`` (``home:automation_home``).
     path('automation/', include('automation.urls', namespace='automation')),
+    path('', include('home.urls', namespace='home')),
     path('blog/', include('blog.urls', namespace='blog')),
     path('payments/', include('payments.urls', namespace='payments')),
     path('seo/', include('seo_analyzer.urls', namespace='seo_analyzer')),

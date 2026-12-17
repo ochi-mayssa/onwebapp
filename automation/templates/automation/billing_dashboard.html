@@ -2,11 +2,15 @@
 
 {% block title %}Automation billing{% endblock %}
 
-{% block content %}
-<div class="container py-5">
-  <h1 class="mb-4">Automation billing</h1>
+{% block breadcrumb %}
+<li class="breadcrumb-item active" aria-current="page">Automation billing</li>
+{% endblock %}
 
-  <div class="card shadow-sm border-0 rounded-4 p-4 mb-4">
+{% block page_title %}Automation billing{% endblock %}
+
+{% block dashboard_content %}
+
+  <div class="dash-card p-4 mb-4">
     {% if subscription %}
       <h2 class="h4">{{ subscription.plan.name }}</h2>
       <p class="mb-1">Status: <strong>{{ subscription.get_status_display }}</strong></p>
@@ -18,7 +22,10 @@
         <p class="mb-0">Executions this month: {{ quota.used }}/{{ quota.limit }}</p>
       {% endif %}
     {% else %}
-      <p class="mb-0 text-muted">No subscription yet. Choose a plan below.</p>
+      <div class="dash-empty">
+        <i data-lucide="inbox" style="width:40px;"></i>
+        <p class="mt-2 mb-0">No subscription yet. Choose a plan below.</p>
+      </div>
     {% endif %}
   </div>
 
@@ -26,7 +33,7 @@
   <div class="row g-3 mb-4">
     {% for plan in plans %}
       <div class="col-md-4">
-        <div class="card h-100 border-0 shadow-sm rounded-4 p-4">
+        <div class="dash-card h-100 p-4">
           <h3 class="h5">{{ plan.name }}</h3>
           <p class="mb-2">{{ plan.currency }} {{ plan.price }}/month</p>
           <p class="small text-muted">{{ plan.monthly_execution_limit }} executions/month</p>
@@ -38,24 +45,37 @@
         </div>
       </div>
     {% empty %}
-      <p class="text-muted">No plans are configured. Ask an administrator to add one.</p>
+      <div class="col-12">
+        <div class="dash-card">
+          <div class="dash-empty">
+            <i data-lucide="inbox" style="width:40px;"></i>
+            <p class="mt-2 mb-0">No plans are configured. Ask an administrator to add one.</p>
+          </div>
+        </div>
+      </div>
     {% endfor %}
   </div>
 
   <h2 class="h4 mb-3">Recent billing events</h2>
   {% if events %}
-    <div class="list-group">
-      {% for event in events %}
-        <div class="list-group-item d-flex justify-content-between">
-          <span>{{ event.event_type }} <span class="text-muted">({{ event.provider }})</span></span>
-          <span class="badge {% if event.processed %}bg-success{% else %}bg-warning text-dark{% endif %}">
-            {% if event.processed %}processed{% else %}pending{% endif %}
-          </span>
-        </div>
-      {% endfor %}
+    <div class="dash-card">
+      <div class="list-group list-group-flush">
+        {% for event in events %}
+          <div class="list-group-item d-flex justify-content-between">
+            <span>{{ event.event_type }} <span class="text-muted">({{ event.provider }})</span></span>
+            <span class="badge {% if event.processed %}bg-success-soft text-success{% else %}bg-warning-soft text-warning{% endif %}">
+              {% if event.processed %}processed{% else %}pending{% endif %}
+            </span>
+          </div>
+        {% endfor %}
+      </div>
     </div>
   {% else %}
-    <p class="text-muted">No billing events yet.</p>
+    <div class="dash-card">
+      <div class="dash-empty">
+        <i data-lucide="inbox" style="width:40px;"></i>
+        <p class="mt-2 mb-0">No billing events yet.</p>
+      </div>
+    </div>
   {% endif %}
-</div>
 {% endblock %}

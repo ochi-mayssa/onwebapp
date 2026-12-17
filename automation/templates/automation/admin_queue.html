@@ -1,29 +1,147 @@
 {% extends 'base.html' %}
 
-{% block title %}Automation approval queue{% endblock %}
+{% block title %}Automation intake queue{% endblock %}
 
-{% block content %}
-<div class="container py-5">
-  <h1 class="mb-4">Automation approval queue</h1>
-  {% if requests %}
-    <div class="list-group">
-      {% for item in requests %}
-        <div class="list-group-item d-flex justify-content-between align-items-center gap-3">
-          <div>
-            <strong>{{ item.title }}</strong>
-            <div class="small text-muted">{{ item.customer.name }} &middot; {{ item.get_status_display }}</div>
-          </div>
-          {% if not item.is_approved %}
-            <form method="post" action="{% url 'automation:approve_request' item.pk %}">
-              {% csrf_token %}
-              <button type="submit" class="btn btn-sm btn-primary">Approve</button>
-            </form>
-          {% endif %}
-        </div>
-      {% endfor %}
+{% block breadcrumb %}
+<li class="breadcrumb-item active" aria-current="page">Automation intake queue</li>
+{% endblock %}
+
+{% block page_title %}Automation intake queue{% endblock %}
+
+{% block dashboard_content %}
+
+  <section class="mb-5">
+    <div class="dash-card">
+    <div class="dash-card-head">
+      <h5 class="dash-card-title">Automation requests</h5>
     </div>
-  {% else %}
-    <p class="text-muted">No automation requests in the queue.</p>
-  {% endif %}
-</div>
+    {% if requests %}
+      <div class="list-group list-group-flush">
+        {% for item in requests %}
+          <div class="list-group-item">
+            <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
+              <div>
+                <strong>{{ item.title }}</strong>
+                <div class="small text-muted">
+                  {{ item.customer.name }} &middot; {{ item.get_status_display }}
+                  &middot; {{ item.get_source_display }}
+                  {% if item.source_reference %}&middot; {{ item.source_reference }}{% endif %}
+                </div>
+              </div>
+              <div class="d-flex gap-2">
+                {% if item.is_approved %}
+                  {% if item.workflows.exists %}
+                    <span class="badge bg-success-soft text-success align-self-center">Workflow linked</span>
+                  {% elif can_manage %}
+                    <form method="post" action="{% url 'automation:request_create_workflow' item.pk %}">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-sm btn-outline-primary">Create draft workflow</button>
+                    </form>
+                  {% endif %}
+                {% elif can_approve %}
+                  <form method="post" action="{% url 'automation:approve_request' item.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-primary">Approve</button>
+                  </form>
+                {% endif %}
+              </div>
+            </div>
+            {% if item.history %}
+              <details class="small text-muted mt-2">
+                <summary>{{ item.history|length }} history event{{ item.history|length|pluralize }}</summary>
+                <ul class="mb-0">
+                  {% for event in item.history %}
+                    <li>
+                      {{ event.at }} &middot; {{ event.event }}
+                      {% if event.actor %}by {{ event.actor }}{% endif %}
+                      {% if event.note %}: {{ event.note }}{% endif %}
+                    </li>
+                  {% endfor %}
+                </ul>
+              </details>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="dash-empty">
+        <i data-lucide="inbox" style="width:40px;"></i>
+        <p class="mt-2 mb-0">No automation requests in the queue.</p>
+      </div>
+    {% endif %}
+    </div>
+  </section>
+
+  <section class="mb-5">
+    <div class="dash-card">
+    <div class="dash-card-head">
+      <h5 class="dash-card-title">Public RPA consultations</h5>
+    </div>
+    {% if consultations %}
+      <div class="list-group list-group-flush">
+        {% for item in consultations %}
+          <div class="list-group-item d-flex justify-content-between align-items-start gap-3 flex-wrap">
+            <div>
+              <strong>{{ item.reference }} &middot; {{ item.full_name }}</strong>
+              <div class="small text-muted">
+                {{ item.company_name|default:'No company' }} &middot; {{ item.business_email }}
+                &middot; {{ item.get_status_display }}
+              </div>
+              <div class="small text-muted">{{ item.process_to_automate|truncatechars:180 }}</div>
+            </div>
+            {% if can_approve %}
+              <form method="post" action="{% url 'automation:intake_convert_consultation' item.pk %}" class="d-flex gap-2">
+                {% csrf_token %}
+                <input class="form-control form-control-sm" type="email" name="email"
+                       value="{{ item.business_email }}" aria-label="Business email">
+                <button type="submit" class="btn btn-sm btn-outline-primary text-nowrap">Convert</button>
+              </form>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="dash-empty">
+        <i data-lucide="inbox" style="width:40px;"></i>
+        <p class="mt-2 mb-0">No unconverted public consultations.</p>
+      </div>
+    {% endif %}
+    </div>
+  </section>
+
+  <section>
+    <div class="dash-card">
+    <div class="dash-card-head">
+      <h5 class="dash-card-title">Chatbot consultations</h5>
+    </div>
+    {% if chat_leads %}
+      <div class="list-group list-group-flush">
+        {% for item in chat_leads %}
+          <div class="list-group-item d-flex justify-content-between align-items-start gap-3 flex-wrap">
+            <div>
+              <strong>Chat lead #{{ item.pk }} &middot; {{ item.solution|default:item.intent|default:'Website' }}</strong>
+              <div class="small text-muted">
+                {{ item.contact|default:'No contact captured' }} &middot; {{ item.get_status_display }}
+              </div>
+              <div class="small text-muted">{{ item.summary|truncatechars:180 }}</div>
+            </div>
+            {% if can_approve %}
+              <form method="post" action="{% url 'automation:intake_convert_chat_lead' item.pk %}" class="d-flex gap-2">
+                {% csrf_token %}
+                <input class="form-control form-control-sm" type="email" name="email"
+                       placeholder="Business email" aria-label="Business email">
+                <button type="submit" class="btn btn-sm btn-outline-primary text-nowrap">Convert</button>
+              </form>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="dash-empty">
+        <i data-lucide="inbox" style="width:40px;"></i>
+        <p class="mt-2 mb-0">No unconverted chatbot consultations.</p>
+      </div>
+    {% endif %}
+    </div>
+  </section>
 {% endblock %}

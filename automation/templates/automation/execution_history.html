@@ -2,9 +2,14 @@
 
 {% block title %}Execution history{% endblock %}
 
-{% block content %}
-<div class="container py-5">
-  <h1 class="mb-4">Execution history: {{ workflow.title }}</h1>
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'automation:overview' %}">Automation</a></li>
+<li class="breadcrumb-item active" aria-current="page">Execution history</li>
+{% endblock %}
+
+{% block page_title %}Execution history: {{ workflow.title }}{% endblock %}
+
+{% block dashboard_content %}
   {% if executions %}
     <div class="list-group">
       {% for execution in executions %}
@@ -24,5 +29,4 @@
     <p class="text-muted">No executions yet.</p>
   {% endif %}
   <a class="btn btn-outline-primary mt-3" href="{% url 'automation:automation_detail' workflow.pk %}">Back to workflow</a>
-</div>
 {% endblock %}

@@ -2,83 +2,105 @@
 
 {% block title %}Social Proof Dashboard{% endblock %}
 
-{% block content %}
-<div class="container mx-auto px-4 py-8">
-    <h1 class="text-3xl font-bold mb-8">Social Proof Live Dashboard</h1>
+{% block page_title %}Social Proof Live Dashboard{% endblock %}
+
+{% block dashboard_content %}
 
     <!-- Stats Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        <div class="bg-white p-6 rounded shadow">
-            <h3 class="text-gray-500 text-sm">Events Today</h3>
-            <p class="text-3xl font-bold">{{ total_events_today }}</p>
+    <div class="row g-4 mb-5">
+        <div class="col-6 col-lg-4">
+            <div class="dash-stat">
+                <div class="dash-stat-top">
+                    <span class="dash-stat-label">Events Today</span>
+                    <span class="dash-stat-icon bg-primary-soft text-primary"><i class="fas fa-calendar-day"></i></span>
+                </div>
+                <div class="dash-stat-value">{{ total_events_today }}</div>
+            </div>
         </div>
-        <div class="bg-white p-6 rounded shadow">
-            <h3 class="text-gray-500 text-sm">Positive Events</h3>
-            <p class="text-3xl font-bold">{{ positive_events_count }}</p>
+        <div class="col-6 col-lg-4">
+            <div class="dash-stat">
+                <div class="dash-stat-top">
+                    <span class="dash-stat-label">Positive Events</span>
+                    <span class="dash-stat-icon bg-success-soft text-success"><i class="fas fa-thumbs-up"></i></span>
+                </div>
+                <div class="dash-stat-value">{{ positive_events_count }}</div>
+            </div>
         </div>
-        <div class="bg-white p-6 rounded shadow">
-            <h3 class="text-gray-500 text-sm">Active Providers</h3>
-            <p class="text-3xl font-bold">{{ providers.count }}</p>
+        <div class="col-6 col-lg-4">
+            <div class="dash-stat">
+                <div class="dash-stat-top">
+                    <span class="dash-stat-label">Active Providers</span>
+                    <span class="dash-stat-icon bg-info-soft text-info"><i class="fas fa-plug"></i></span>
+                </div>
+                <div class="dash-stat-value">{{ providers.count }}</div>
+            </div>
         </div>
     </div>
 
     <!-- Provider Status -->
-    <div class="bg-white p-6 rounded shadow mb-8">
-        <h2 class="text-xl font-bold mb-4">Provider Status</h2>
-        <table class="min-w-full">
-            <thead>
-                <tr>
-                    <th class="text-left py-2">Provider</th>
-                    <th class="text-left py-2">Status</th>
-                    <th class="text-left py-2">Last Sync</th>
-                    <th class="text-left py-2">Total Events</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for provider in providers %}
-                <tr class="border-t">
-                    <td class="py-2 capitalize">{{ provider.name }}</td>
-                    <td class="py-2">
-                        {% if provider.enabled %}
-                        <span class="text-green-600">Enabled</span>
-                        {% else %}
-                        <span class="text-red-600">Disabled</span>
-                        {% endif %}
-                    </td>
-                    <td class="py-2">{{ provider.last_sync_at|default:"Never" }}</td>
-                    <td class="py-2">{{ provider.events_count }}</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+    <div class="dash-card mb-4">
+        <div class="dash-card-head">
+            <h5 class="dash-card-title">Provider Status</h5>
+        </div>
+        <div class="p-4">
+            <table class="min-w-full">
+                <thead>
+                    <tr>
+                        <th class="text-left py-2">Provider</th>
+                        <th class="text-left py-2">Status</th>
+                        <th class="text-left py-2">Last Sync</th>
+                        <th class="text-left py-2">Total Events</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for provider in providers %}
+                    <tr class="border-t">
+                        <td class="py-2 capitalize">{{ provider.name }}</td>
+                        <td class="py-2">
+                            {% if provider.enabled %}
+                            <span class="bg-success-soft text-success px-2 py-1 rounded">Enabled</span>
+                            {% else %}
+                            <span class="bg-danger-soft text-danger px-2 py-1 rounded">Disabled</span>
+                            {% endif %}
+                        </td>
+                        <td class="py-2">{{ provider.last_sync_at|default:"Never" }}</td>
+                        <td class="py-2">{{ provider.events_count }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     </div>
 
     <!-- Live Feed -->
-    <div class="bg-white p-6 rounded shadow">
-        <h2 class="text-xl font-bold mb-4">Live Positive Feed</h2>
-        <div id="live-feed" class="space-y-4 max-h-96 overflow-y-auto">
-            {% for event in recent_events %}
-            <div class="border-b pb-4">
-                <div class="flex justify-between items-start">
-                    <div>
-                        <span class="font-bold text-sm text-blue-600 uppercase">{{ event.provider.name }}</span>
-                        <h4 class="font-bold">{{ event.author_name }}</h4>
+    <div class="dash-card">
+        <div class="dash-card-head">
+            <h5 class="dash-card-title">Live Positive Feed</h5>
+        </div>
+        <div class="p-4">
+            <div id="live-feed" class="space-y-4 max-h-96 overflow-y-auto">
+                {% for event in recent_events %}
+                <div class="border-b pb-4">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <span class="font-bold text-sm text-blue-600 uppercase">{{ event.provider.name }}</span>
+                            <h4 class="font-bold">{{ event.author_name }}</h4>
+                        </div>
+                        <span class="text-xs text-gray-500">{{ event.created_at|timesince }} ago</span>
                     </div>
-                    <span class="text-xs text-gray-500">{{ event.created_at|timesince }} ago</span>
+                    <p class="mt-2 text-gray-700">{{ event.text }}</p>
+                    <div class="mt-2 flex items-center">
+                        <span class="text-xs bg-success-soft text-success px-2 py-1 rounded">
+                            Score: {{ event.sentiment_score|floatformat:2 }}
+                        </span>
+                    </div>
                 </div>
-                <p class="mt-2 text-gray-700">{{ event.text }}</p>
-                <div class="mt-2 flex items-center">
-                    <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded">
-                        Score: {{ event.sentiment_score|floatformat:2 }}
-                    </span>
-                </div>
+                {% empty %}
+                <div class="dash-empty"><i data-lucide="inbox" style="width:40px;"></i><p class="mt-2 mb-0">No recent events.</p></div>
+                {% endfor %}
             </div>
-            {% empty %}
-            <p class="text-gray-500 text-center py-4">No recent events.</p>
-            {% endfor %}
         </div>
     </div>
-</div>
 
 <script>
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';

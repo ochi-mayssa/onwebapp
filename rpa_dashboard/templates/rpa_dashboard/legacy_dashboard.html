@@ -18,30 +18,32 @@
   KPI on the internal RPA dashboard. Do not use them to assess success rates or operational status.
 </div>
 
-<div class="d-flex gap-2 mb-4">
-  <a class="btn btn-sm btn-outline-secondary" href="{% url 'rpa_dashboard:rpa_dashboard' %}">Back to real operations console</a>
-  <span class="badge bg-warning-subtle text-warning align-self-center">{{ legacy_run_count }} simulated run(s)</span>
+<div class="d-flex flex-wrap gap-2 align-items-center mb-4">
+  <a class="btn btn-light border rounded-pill px-3 fw-700" href="{% url 'rpa_dashboard:rpa_dashboard' %}">Back to real operations console</a>
+  <span class="badge bg-warning-soft text-warning rounded-pill px-3 py-2 fw-800">{{ legacy_run_count }} simulated run(s)</span>
 </div>
 
 {% if legacy_workflows %}
-<div class="table-responsive card border-0 shadow-sm rounded-4">
-  <table class="table align-middle mb-0">
-    <thead><tr><th>ID</th><th>Title</th><th>Status</th><th>Simulated runs</th></tr></thead>
-    <tbody>
-      {% for workflow in legacy_workflows %}
-      <tr>
-        <td><code>{{ workflow.wf_id }}</code></td>
-        <td><a href="{% url 'rpa_dashboard:workflow_detail' workflow.wf_id %}">{{ workflow.title }}</a></td>
-        <td><span class="badge bg-secondary">{{ workflow.get_status_display }}</span></td>
-        <td>{{ workflow.runs.count }}</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+<div class="dash-card">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th class="px-4 py-3">ID</th><th class="px-4 py-3">Title</th><th class="px-4 py-3">Status</th><th class="px-4 py-3">Simulated runs</th></tr></thead>
+      <tbody>
+        {% for workflow in legacy_workflows %}
+        <tr>
+          <td class="px-4 py-3"><code>{{ workflow.wf_id }}</code></td>
+          <td class="px-4 py-3"><a href="{% url 'rpa_dashboard:workflow_detail' workflow.wf_id %}">{{ workflow.title }}</a></td>
+          <td class="px-4 py-3"><span class="badge bg-surface-secondary text-secondary rounded-pill px-3 py-2 fw-800">{{ workflow.get_status_display }}</span></td>
+          <td class="px-4 py-3">{{ workflow.runs.count }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </div>
 {% else %}
-<div class="card border-0 shadow-sm rounded-4 p-4">
-  <p class="text-muted mb-0">No historical simulated workflows are stored.</p>
+<div class="dash-card">
+  <div class="dash-empty"><i data-lucide="inbox" style="width:40px;"></i><p class="mt-2 mb-0">No historical simulated workflows are stored.</p></div>
 </div>
 {% endif %}
 {% endblock %}

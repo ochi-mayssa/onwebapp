@@ -20,20 +20,20 @@ egress policy.
 | Area | Finding |
 | --- | --- |
 | Coolify config | No Coolify service definition, `docker-compose.yml`, or `coolify.json` is present in the repository. |
-| Dockerfile | Runs `migrate`, `initialize_onwebapp`, then one Gunicorn process (`--workers 1 --threads 8`). No worker or beat process. |
+| Dockerfile | Runs one Gunicorn process (`--workers 1 --threads 8`) as non-root `appuser` UID/GID `10001:10001`. It no longer migrates or initializes on startup; no worker or beat process. |
 | `nixpacks.toml` | Only starts Gunicorn. No worker or beat process. |
 | Celery app | `websity_project/celery.py` exists and auto-discovers tasks. |
 | Celery default | `USE_CELERY=False` unless set in the environment. `CELERY_BROKER_URL` defaults to `redis://localhost:6379/0`. |
 | Automation mode | `AUTOMATION_EXECUTION_MODE` defaults to `celery` when `USE_CELERY=True`, otherwise `inline`. |
 | Redis | No Redis service is defined in the repository. `REDIS_URL` is optional and only changes Channels/cache behavior. |
-| Worker / beat | Not configured anywhere in the repository. |
+| Worker / beat | Configured in `docker-compose.automation.prod.yml`; not started by `Dockerfile` or `nixpacks.toml`. Beat is required for scheduled recovery. |
 | Existing payments Stripe | `payments.views.webhook` exists for the legacy user subscription flow. It is separate from automation billing and does not deduplicate provider events. |
 | Automation billing | Uses the existing `automation.Plan`, `Subscription`, `BillingEvent`, and `UsageRecord` models, with a provider adapter in `automation/billing/`. |
 
 **Conclusion:** the current repository cannot process asynchronous automation
-executions in production. Until Redis + a Celery worker (and beat, if scheduled
-tasks are needed) are configured in Coolify, `AUTOMATION_EXECUTION_MODE` must not
-be left at `inline` in production. Inline mode runs inside the web request and is
+executions in production. Until Redis + a Celery worker (and exactly one beat
+instance for scheduled recovery) are configured in Coolify,
+`AUTOMATION_EXECUTION_MODE` must not be left at `inline` in production. Inline mode runs inside the web request and is
 a local-development/testing fallback only.
 
 ## 2. Required Coolify services
@@ -44,14 +44,27 @@ inside the same project):
 1. **Web** — existing Dockerfile/Gunicorn process.
 2. **Redis** — a persistent Redis 7 service (or managed Redis).
 3. **Celery worker** — the automation task consumer.
-4. **Celery beat** — only if you enable periodic tasks. The automation engine
-   currently uses retries inside one task and does not require beat; the existing
-   `CELERY_BEAT_SCHEDULE` already contains other apps' jobs, so beat is required
-   if those are expected to run.
-5. **Migration job** — preferably a one-off command run before web/worker start,
-   rather than relying on the Dockerfile's `migrate` on every web boot.
+4. **Celery beat** — required. It runs stale/undelivered/due-retry execution
+   recovery every five minutes (`automation.recover_stale_executions`) and the
+   other jobs in `CELERY_BEAT_SCHEDULE`. Run exactly one Beat instance. Manual
+   `requeue_stale_executions --dry-run` remains available for inspection.
+5. **Migration job** — a required one-off command run before web/worker start:
+   `python manage.py migrate --noinput && python manage.py initialize_onwebapp --skip-migrate`.
+   The Dockerfile default command no longer runs either command.
 
-The same code image and environment must be used for web, worker, and beat.
+Web, worker, Beat, migration and browser use the same code image but **not** the
+same environment. In `docker-compose.automation.prod.yml`:
+
+- `migrate` and `beat` receive only Django core, PostgreSQL, broker and automation
+  credential settings (`x-control-env`).
+- `web` receives the full application environment (`x-web-env`), including
+  Stripe, Resend/SMTP, CSRF/proxy/HSTS and client-reporting flags.
+- `worker` receives automation/email settings but no Stripe or web-only flags
+  (`x-worker-env`).
+- `browser-worker` receives only execution/browser settings (`x-browser-env`).
+
+All application containers run as the fixed non-root user `10001:10001`.
+`automation/test_container_security.py` enforces these boundaries.
 
 ## 3. Required environment variables
 
@@ -66,13 +79,13 @@ Values in angle brackets are supplied by the operator. Do not commit real values
 | `SITE_URL` | yes | Absolute URL used for Stripe return URLs. |
 | `USE_CELERY` | yes | Set `True` in production. |
 | `CELERY_BROKER_URL` | yes | Redis broker, e.g. `redis://<redis-host>:6379/0`. |
-| `CELERY_RESULT_BACKEND` | recommended | Redis result backend. |
-| `REDIS_URL` | recommended | Same Redis URL; used by Channels/cache. |
+| `CELERY_RESULT_BACKEND` | recommended for task runners | Redis result backend. Web, worker and browser only; Beat/migrate use the broker default. |
+| `REDIS_URL` | recommended for web/worker | Same Redis URL; used by Channels/cache. Omit it from Beat, migrate and the browser worker. |
 | `AUTOMATION_EXECUTION_MODE` | yes | `celery` in production. |
 | `AUTOMATION_CREDENTIAL_ENCRYPTION_KEY` | yes | Fernet key for integration credentials. Generate once and store in the secret manager. |
-| `STRIPE_SECRET_KEY` | yes, for billing | Existing Stripe secret key. |
-| `STRIPE_PUBLISHABLE_KEY` | recommended | Existing Stripe publishable key. |
-| `AUTOMATION_STRIPE_WEBHOOK_SECRET` | yes, for automation billing | Signing secret for the `/automation/billing/webhook/stripe/` endpoint. If omitted it falls back to `STRIPE_WEBHOOK_SECRET`, which is only correct if both endpoints share the same secret (usually they do not). |
+| `STRIPE_SECRET_KEY` | yes, for billing (web only) | Existing Stripe secret key. Do not give it to worker/Beat/migrate/browser. |
+| `STRIPE_PUBLISHABLE_KEY` | recommended (web only) | Existing Stripe publishable key. |
+| `AUTOMATION_STRIPE_WEBHOOK_SECRET` | yes, for automation billing (web only) | Signing secret for the `/automation/billing/webhook/stripe/` endpoint. If omitted it falls back to `STRIPE_WEBHOOK_SECRET`, which is only correct if both endpoints share the same secret (usually they do not). |
 | `AUTOMATION_EXECUTION_TIMEOUT_SECONDS` | optional | Default `60`. |
 | `AUTOMATION_MAX_EXECUTION_ATTEMPTS` | optional | Default `3`; bounded in-task retries per execution attempt. |
 | `AUTOMATION_MAX_OPERATOR_RETRIES` | optional | Default `2`; hard cap on staff-initiated retries per execution. Keep small because the failed step may be non-idempotent. |
@@ -86,7 +99,7 @@ Values in angle brackets are supplied by the operator. Do not commit real values
 | `AUTOMATION_ALLOWED_OUTBOUND_PORTS` | optional | Default `80,443,8443`. |
 | `AUTOMATION_ALLOW_PRIVATE_OUTBOUND` | optional | Must remain `False` in production. |
 | `AUTOMATION_WEBHOOK_MAX_BODY_BYTES` | optional | Default `1048576`. |
-| `EMAIL_*` / `RESEND_API_KEY` | for email action | Existing Resend SMTP configuration (see `docs/RESEND_SETUP.md`). |
+| `EMAIL_*` / `RESEND_API_KEY` | for email action (web and standard worker) | Existing Resend SMTP configuration (see `docs/RESEND_SETUP.md`). Not given to Beat, migrate or the browser worker. |
 
 Generate the credential key once:
 
@@ -125,7 +138,8 @@ them; it sets `AUTOMATION_BROWSER_WORKER=True`, consumes only
 On Windows development only, prefork is unavailable; use `--pool=solo`. Do not
 use `solo` as the production worker command.
 
-Celery beat (only if scheduled tasks are required):
+Celery beat (required for scheduled recovery and the other periodic tasks;
+exactly one instance):
 
 ```bash
 celery -A websity_project beat -l info \
@@ -133,10 +147,11 @@ celery -A websity_project beat -l info \
   --schedule=/tmp/celerybeat-schedule
 ```
 
-One-off migration:
+One-off migration and initialization (run once before web/workers):
 
 ```bash
 python manage.py migrate --noinput
+python manage.py initialize_onwebapp --skip-migrate
 python manage.py check --deploy
 ```
 
@@ -148,8 +163,9 @@ python manage.py encrypt_automation_credentials
 ```
 
 Recover executions abandoned by a crashed worker, lost broker publish, or lost
-scheduled retry (safe to run from a scheduled job; it never touches live rows
-with a recent heartbeat):
+scheduled retry. Celery Beat runs this automatically every five minutes; the
+command below is for inspection or manual recovery. It never touches live rows
+with a recent heartbeat:
 
 ```bash
 python manage.py requeue_stale_executions --dry-run
@@ -289,4 +305,10 @@ that Redis, Chromium, workers, or private storage have been deployed:
 - Cross-origin redirects drop `Authorization`, caller-defined credential
   headers, cookies, and idempotency keys.
 - `Dockerfile.browser` sets `AUTOMATION_BROWSER_WORKER=True` and isolates the
-  browser queue.
+  browser queue. Its Compose service uses the `x-browser-env` allowlist, so it
+  does not receive Stripe, Resend/SMTP, CSRF/proxy or unrelated secrets. A browser
+  workflow that also contains an email action must be split into separate
+  executions.
+- Web, worker, migration, Beat and browser containers run as `10001:10001`.
+  Migrations are a dedicated one-off service, not part of the image start
+  command.

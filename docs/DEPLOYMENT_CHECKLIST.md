@@ -96,7 +96,7 @@ gunicorn websity_project.wsgi:application --bind 0.0.0.0:8000 --workers 4 --time
 # Terminal 2: Celery worker
 celery -A websity_project worker --loglevel=info --concurrency=2
 
-# Terminal 3: Celery beat (optional: for scheduled tasks)
+# Terminal 3: Celery beat (required for scheduled recovery; exactly one instance)
 celery -A websity_project beat --loglevel=info
 ```
 
