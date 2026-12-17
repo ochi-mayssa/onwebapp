@@ -5,6 +5,7 @@ import random
 from django.conf import settings
 from django.core.management.base import BaseCommand
 from django.db import transaction
+from django.utils.text import slugify
 
 from branding.models import BrandCollection
 
@@ -295,8 +296,9 @@ class Command(BaseCommand):
                     else:
                         image_field = None
 
+                    slug = slugify(item['name'])[:140] or f'collection-{idx + 1}'
                     obj, created_flag = BrandCollection.objects.update_or_create(
-                        slug=item['name'].lower().replace(' ', '-').replace('&', 'and'),
+                        slug=slug,
                         defaults={
                             'category': category,
                             'name': item['name'],

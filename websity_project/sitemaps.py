@@ -13,19 +13,23 @@ class StaticViewSitemap(Sitemap):
     # /platform-monitoring/) are deliberately excluded: they 302 to the login
     # screen, which would send search crawlers to a noindex page.
     _url_names = [
+        # Company / core
         'home:home',
         'home:about',
         'home:testimonials',
         'home:privacy',
         'home:terms',
+        # Automation
         'home:automation_home',
         'home:rpa_bpa',
         'home:rpa_solutions',
         'home:website_automation',
         'home:enterprise_automation',
         'home:workflow_vs_workload_automation',
+        # Design
         'home:ux_design',
         'home:ui_design',
+        # Software
         'home:software_home',
         'home:web_development',
         'home:mobile_development',
@@ -37,18 +41,41 @@ class StaticViewSitemap(Sitemap):
         'home:api_docs',
         'home:video_explainer',
         'home:build_website',
+        'home:erp_service',
+        # Services
         'services:index',
-        'services:industrial_automation',
+        'services:smart_factory',
+        'services:iot_integration',
+        'services:predictive_maintenance',
+        'services:social_intelligence',
+        'services:engagement_analytics',
+        'services:keyword_checker',
+        'services:platform_links',
+        # Integration
         'integration:integration_homepage',
         'integration:system_integration',
         'integration:data_integration',
         'integration:b2b_integration',
+        'integration:social_media_integration',
+        # Community / content
         'branding:landing',
         'community:home',
         'blog:index',
         'blog:articles',
+        # SEO
         'seo_analyzer:index',
+        'seo_analyzer:seo_home_marketing',
+        'seo_analyzer:seo_content_marketing',
+        'seo_analyzer:seo_keyword_marketing',
+        'seo_analyzer:seo_links_marketing',
+        'seo_analyzer:seo_url_marketing',
+        'seo_analyzer:sitemap',
+        'seo_analyzer:monitoring',
+        'seo_analyzer:free_pre_check',
+        # Contact / commerce
         'contact:contact',
+        'payments:plans',
+        'dashboard_inquiry:quote',
     ]
 
     def items(self):

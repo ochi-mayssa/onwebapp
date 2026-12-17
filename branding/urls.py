@@ -8,7 +8,7 @@ app_name = 'branding'
 urlpatterns = [
     # Public
     path('', views.landing, name='landing'),
-    path('collections/<slug:slug>/', views.collection_detail, name='collection_detail'),
+    path('collections/<str:slug>/', views.collection_detail, name='collection_detail'),
     path('my-requests/', views.my_requests, name='my_requests'),
     path('project/<int:pk>/progress/', views.client_project_progress, name='client_project_progress'),
     path('project/<int:pk>/messages/', views.client_messages, name='client_messages'),
@@ -120,10 +120,10 @@ urlpatterns = [
 
     # Designer Brand Collections
     path('designer/collections/create/', views.designer_collection_create, name='designer_collection_create'),
-    path('designer/collections/<slug:slug>/', views.designer_collection_detail, name='designer_collection_detail'),
-    path('designer/collections/<slug:slug>/edit/', views.designer_collection_edit, name='designer_collection_edit'),
-    path('designer/collections/<slug:slug>/delete/', views.designer_collection_delete, name='designer_collection_delete'),
-    path('designer/collections/<slug:slug>/upload/', views.designer_asset_upload, name='designer_asset_upload'),
+    path('designer/collections/<str:slug>/', views.designer_collection_detail, name='designer_collection_detail'),
+    path('designer/collections/<str:slug>/edit/', views.designer_collection_edit, name='designer_collection_edit'),
+    path('designer/collections/<str:slug>/delete/', views.designer_collection_delete, name='designer_collection_delete'),
+    path('designer/collections/<str:slug>/upload/', views.designer_asset_upload, name='designer_asset_upload'),
     path('designer/assets/<int:pk>/delete/', views.designer_asset_delete, name='designer_asset_delete'),
 
     # Collaboration — Peer Review
