@@ -1,0 +1,392 @@
+/* ==========================================================================
+   OnWebApp — Cookie Consent
+   Banner + preferences modal. Matches the site identity: white surfaces,
+   violet (#7C3AED) accents, Manrope typography, soft shadows, subtle motion.
+   Scoped entirely under .owc-* so it never touches existing components.
+   ========================================================================== */
+
+.owc-root {
+    --owc-violet: #7C3AED;
+    --owc-violet-dark: #6D28D9;
+    --owc-violet-soft: #F5F3FF;
+    --owc-violet-line: #EDE9FE;
+    --owc-ink: #0F172A;
+    --owc-muted: #64748B;
+    --owc-faint: #94A3B8;
+    --owc-border: #E8ECF3;
+    --owc-surface: #FFFFFF;
+    --owc-radius: 18px;
+    --owc-shadow: 0 24px 60px -24px rgba(15, 23, 42, .28), 0 8px 24px -16px rgba(15, 23, 42, .16);
+    --owc-font: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    font-family: var(--owc-font);
+}
+
+.owc-root [hidden] { display: none !important; }
+
+/* ---- Banner ------------------------------------------------------------- */
+.owc-banner {
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    transform: translate(-50%, 24px);
+    width: min(1120px, calc(100% - 32px));
+    z-index: 1080;
+    background: var(--owc-surface);
+    border: 1px solid var(--owc-border);
+    border-radius: var(--owc-radius);
+    box-shadow: var(--owc-shadow);
+    opacity: 0;
+    transition: transform .42s cubic-bezier(.22, 1, .36, 1), opacity .42s ease;
+    pointer-events: none;
+}
+
+.owc-banner.owc-visible {
+    transform: translate(-50%, 0);
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.owc-banner-inner {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    padding: 20px 24px;
+}
+
+.owc-banner-copy { flex: 1 1 auto; min-width: 0; }
+
+.owc-banner-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 4px;
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: -.01em;
+    color: var(--owc-ink);
+}
+
+.owc-banner-title i {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, rgba(124, 58, 237, .12), rgba(37, 99, 235, .14));
+    color: var(--owc-violet-dark);
+    font-size: .82rem;
+}
+
+.owc-banner-text {
+    margin: 0;
+    font-size: .9rem;
+    line-height: 1.55;
+    color: var(--owc-muted);
+}
+
+.owc-banner-text a {
+    color: var(--owc-violet-dark);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.owc-banner-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 0 0 auto;
+}
+
+/* ---- Buttons ------------------------------------------------------------ */
+.owc-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 18px;
+    border-radius: 11px;
+    border: 1px solid transparent;
+    font-family: inherit;
+    font-size: .875rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -.01em;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform .2s cubic-bezier(.22, 1, .36, 1), box-shadow .2s ease, background .2s ease, color .2s ease, border-color .2s ease;
+}
+
+.owc-btn:focus-visible { outline: 2px solid var(--owc-violet); outline-offset: 2px; }
+.owc-btn:active { transform: translateY(1px) scale(.99); }
+
+.owc-btn-primary {
+    background-image: linear-gradient(135deg, #7C3AED 0%, #6D28D9 45%, #2563EB 100%);
+    background-size: 170% 170%;
+    background-position: 0% 50%;
+    color: #fff;
+    box-shadow: 0 10px 24px -12px rgba(124, 58, 237, .72), inset 0 1px 0 rgba(255, 255, 255, .28);
+}
+.owc-btn-primary:hover {
+    background-position: 100% 50%;
+    box-shadow: 0 16px 34px -14px rgba(124, 58, 237, .8), inset 0 1px 0 rgba(255, 255, 255, .36);
+    transform: translateY(-1px);
+}
+
+.owc-btn-ghost {
+    background: #fff;
+    color: var(--owc-ink);
+    border-color: var(--owc-border);
+}
+.owc-btn-ghost:hover { border-color: #D6DCE8; background: #F8FAFC; color: var(--owc-ink); }
+
+.owc-btn-link {
+    background: none;
+    border: 0;
+    padding: 11px 8px;
+    color: var(--owc-violet-dark);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.owc-btn-link:hover { color: var(--owc-violet); }
+
+/* ---- Modal -------------------------------------------------------------- */
+.owc-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1085;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    opacity: 0;
+    transition: opacity .25s ease;
+}
+
+.owc-modal.owc-visible { opacity: 1; }
+
+.owc-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, .52);
+    backdrop-filter: blur(2px);
+}
+
+.owc-dialog {
+    position: relative;
+    width: min(680px, 100%);
+    max-height: min(86vh, 760px);
+    display: flex;
+    flex-direction: column;
+    background: var(--owc-surface);
+    border-radius: 20px;
+    box-shadow: var(--owc-shadow);
+    transform: translateY(18px) scale(.985);
+    transition: transform .3s cubic-bezier(.22, 1, .36, 1);
+    overflow: hidden;
+}
+
+.owc-modal.owc-visible .owc-dialog { transform: translateY(0) scale(1); }
+
+.owc-dialog-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 24px 26px 18px;
+    border-bottom: 1px solid var(--owc-border);
+}
+
+.owc-dialog-title {
+    margin: 0 0 4px;
+    font-size: 1.2rem;
+    font-weight: 800;
+    letter-spacing: -.02em;
+    color: var(--owc-ink);
+}
+
+.owc-dialog-sub {
+    margin: 0;
+    font-size: .86rem;
+    line-height: 1.55;
+    color: var(--owc-muted);
+    max-width: 52ch;
+}
+
+.owc-dialog-sub a { color: var(--owc-violet-dark); text-decoration: underline; }
+
+.owc-close {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--owc-border);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--owc-muted);
+    font-size: 1.05rem;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease, border-color .2s ease;
+}
+.owc-close:hover { background: #F8FAFC; color: var(--owc-ink); border-color: #D6DCE8; }
+.owc-close:focus-visible { outline: 2px solid var(--owc-violet); outline-offset: 2px; }
+
+.owc-dialog-body {
+    padding: 10px 26px 6px;
+    overflow-y: auto;
+    flex: 1 1 auto;
+}
+
+.owc-dialog-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 26px 22px;
+    border-top: 1px solid var(--owc-border);
+    background: #FCFCFE;
+    flex-wrap: wrap;
+}
+
+.owc-dialog-foot-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* ---- Category rows ------------------------------------------------------ */
+.owc-category {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 18px 4px;
+    border-bottom: 1px solid var(--owc-border);
+}
+.owc-category:last-child { border-bottom: 0; }
+
+.owc-category-info { flex: 1 1 auto; min-width: 0; }
+
+.owc-category-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.owc-category-name { font-size: .95rem; font-weight: 700; color: var(--owc-ink); }
+
+.owc-tag {
+    font-size: .62rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--owc-violet-soft);
+    color: var(--owc-violet-dark);
+}
+
+.owc-category-desc {
+    margin: 0;
+    font-size: .83rem;
+    line-height: 1.6;
+    color: var(--owc-muted);
+}
+
+/* ---- Switch ------------------------------------------------------------- */
+.owc-switch {
+    position: relative;
+    flex: 0 0 auto;
+    width: 46px;
+    height: 27px;
+    margin-top: 2px;
+    display: inline-block;
+}
+
+.owc-switch input {
+    position: absolute;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: pointer;
+}
+
+.owc-switch-track {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: #E2E8F0;
+    transition: background .22s ease;
+    pointer-events: none;
+}
+
+.owc-switch-track::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 21px;
+    height: 21px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, .25);
+    transition: transform .22s cubic-bezier(.22, 1, .36, 1);
+}
+
+.owc-switch input:checked + .owc-switch-track { background: var(--owc-violet); }
+.owc-switch input:checked + .owc-switch-track::after { transform: translateX(19px); }
+.owc-switch input:focus-visible + .owc-switch-track { outline: 2px solid var(--owc-violet); outline-offset: 2px; }
+.owc-switch input:disabled { cursor: not-allowed; }
+.owc-switch input:disabled + .owc-switch-track { background: #C4B5FD; opacity: .7; }
+
+/* Scroll lock while the modal is open. */
+body.owc-modal-open { overflow: hidden; }
+
+/* ---- Responsive --------------------------------------------------------- */
+@media (max-width: 860px) {
+    .owc-banner-inner {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 16px;
+        padding: 18px 18px 16px;
+    }
+    .owc-banner-actions { flex-wrap: wrap; }
+    .owc-banner-actions .owc-btn { flex: 1 1 auto; }
+}
+
+@media (max-width: 560px) {
+    .owc-banner {
+        left: 0;
+        bottom: 0;
+        width: 100%;
+        transform: translateY(24px);
+        border-radius: 18px 18px 0 0;
+        border-left: 0;
+        border-right: 0;
+        border-bottom: 0;
+    }
+    .owc-banner.owc-visible { transform: translateY(0); }
+    .owc-modal { padding: 0; align-items: flex-end; }
+    .owc-dialog {
+        width: 100%;
+        max-height: 92vh;
+        border-radius: 20px 20px 0 0;
+        transform: translateY(40px);
+    }
+    .owc-modal.owc-visible .owc-dialog { transform: translateY(0); }
+    .owc-dialog-foot {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .owc-dialog-foot-actions { width: 100%; }
+    .owc-dialog-foot-actions .owc-btn { flex: 1 1 auto; }
+}
+
+/* ---- Reduced motion ----------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+    .owc-banner,
+    .owc-modal,
+    .owc-dialog,
+    .owc-switch-track,
+    .owc-switch-track::after,
+    .owc-btn { transition-duration: .01ms !important; }
+}

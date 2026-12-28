@@ -4,55 +4,567 @@
 
 {% block title %}{% trans "Privacy Policy" %} | OnWebApp{% endblock %}
 
+{% block meta_description %}{% trans "How OnWebApp collects, uses, and protects your data — our processing purposes and lawful bases, cookies and consent choices, sub-processors, and your data-protection rights." %}{% endblock %}
+
 {% block content %}
-<div class="container py-5 mt-5">
-    <div class="row justify-content-center">
-        <div class="col-lg-10">
-            <h1 class="display-5 fw-bold mb-4">{% trans "Privacy Policy" %}</h1>
-            <p class="text-muted mb-5">{% trans "Last updated: April 8, 2026" %}</p>
+<div class="pp">
 
-            <div class="card border-0 shadow-sm p-4 holographic-panel">
-                <section class="mb-5">
-                    <h2 class="h4 mb-3">1. {% trans "Introduction" %}</h2>
-                    <p>{% trans "Welcome to OnWebApp. We respect your privacy and are committed to protecting your personal data. This privacy policy will inform you as to how we look after your personal data when you visit our website and tell you about your privacy rights." %}</p>
-                </section>
+    {# ---------------------------------------------------------------- Hero #}
+    <header class="pp-hero">
+        <div class="pp-wrap">
+            <span class="pp-eyebrow"><i class="fas fa-shield-halved" aria-hidden="true"></i> {% trans "Legal" %}</span>
+            <h1 class="pp-title">{% trans "Privacy Policy" %}</h1>
+            <p class="pp-lead">{% trans "Your privacy matters. This policy explains what data OnWebApp collects, why we collect it, the lawful bases we rely on, how we protect it, who we share it with, and the choices and rights you have — including full control over cookies and tracking." %}</p>
 
-                <section class="mb-5">
-                    <h2 class="h4 mb-3">2. {% trans "The Data We Collect" %}</h2>
-                    <p>{% trans "We may collect, use, store and transfer different kinds of personal data about you which we have grouped together as follows:" %}</p>
-                    <ul>
-                        <li><strong>{% trans "Identity Data" %}</strong>: {% trans "Includes first name, last name, username or similar identifier." %}</li>
-                        <li><strong>{% trans "Contact Data" %}</strong>: {% trans "Includes email address and telephone numbers." %}</li>
-                        <li><strong>{% trans "Technical Data" %}</strong>: {% trans "Includes internet protocol (IP) address, your login data, browser type and version." %}</li>
-                        <li><strong>{% trans "Usage Data" %}</strong>: {% trans "Includes information about how you use our website, products and services." %}</li>
-                    </ul>
-                </section>
-
-                <section class="mb-5">
-                    <h2 class="h4 mb-3">3. {% trans "How We Use Your Data" %}</h2>
-                    <p>{% trans "We will only use your personal data when the law allows us to. Most commonly, we will use your personal data in the following circumstances:" %}</p>
-                    <ul>
-                        <li>{% trans "To register you as a new customer." %}</li>
-                        <li>{% trans "To process and deliver your order including managing payments, fees and charges." %}</li>
-                        <li>{% trans "To manage our relationship with you." %}</li>
-                        <li>{% trans "To improve our website, products/services, marketing or customer relationships." %}</li>
-                    </ul>
-                </section>
-
-                <section class="mb-5">
-                    <h2 class="h4 mb-3">4. {% trans "Data Security" %}</h2>
-                    <p>{% trans "We have put in place appropriate security measures to prevent your personal data from being accidentally lost, used or accessed in an unauthorized way, altered or disclosed." %}</p>
-                </section>
-
-                <section>
-                    <h2 class="h4 mb-3">5. {% trans "Contact Us" %}</h2>
-                    <p>{% trans "If you have any questions about this privacy policy or our privacy practices, please contact us at support@onwebapp.com" %}</p>
-                </section>
+            <div class="pp-meta">
+                <span class="pp-pill"><i class="fas fa-calendar-day" aria-hidden="true"></i> {% trans "Last updated: December 27, 2026" %}</span>
+                <span class="pp-pill"><i class="fas fa-code-branch" aria-hidden="true"></i> {% trans "Policy version 2026.12.1" %}</span>
+                <span class="pp-pill"><i class="fas fa-scale-balanced" aria-hidden="true"></i> {% trans "GDPR · ePrivacy · Law 2004-63" %}</span>
             </div>
+
+            <nav class="pp-legal-nav" aria-label="{% trans 'Legal documents' %}">
+                <a class="pp-btn pp-btn--primary" href="{% url 'consent:preferences' %}" data-cookie-settings>
+                    <i class="fas fa-cookie-bite" aria-hidden="true"></i> {% trans "Manage Cookie Preferences" %}
+                </a>
+                <a class="pp-btn pp-btn--ghost" href="{% url 'home:terms' %}">{% trans "Terms of Service" %}</a>
+            </nav>
+        </div>
+    </header>
+
+    {# ------------------------------------------------------ TOC + content #}
+    <div class="pp-wrap">
+        <div class="pp-grid">
+
+            <aside class="pp-toc" aria-label="{% trans 'On this page' %}">
+                <p class="pp-toc-title">{% trans "On this page" %}</p>
+                <nav>
+                    <a href="#introduction">1. {% trans "Introduction" %}</a>
+                    <a href="#who-we-are">2. {% trans "Who We Are" %}</a>
+                    <a href="#data-we-collect">3. {% trans "Information We Collect" %}</a>
+                    <a href="#how-we-use">4. {% trans "How We Use Your Information" %}</a>
+                    <a href="#cookies">5. {% trans "Cookies & Tracking" %}</a>
+                    <a href="#sharing">6. {% trans "Sharing & Disclosure" %}</a>
+                    <a href="#retention">7. {% trans "Data Retention" %}</a>
+                    <a href="#security">8. {% trans "Data Security" %}</a>
+                    <a href="#transfers">9. {% trans "International Data Transfers" %}</a>
+                    <a href="#rights">10. {% trans "Your Privacy Rights" %}</a>
+                    <a href="#children">11. {% trans "Children's Privacy" %}</a>
+                    <a href="#changes">12. {% trans "Changes to This Policy" %}</a>
+                    <a href="#contact">13. {% trans "Contact Us" %}</a>
+                </nav>
+            </aside>
+
+            <main class="pp-body">
+
+                <section class="pp-section" id="introduction">
+                    <h2><span class="pp-num">1.</span> {% trans "Introduction" %}</h2>
+                    <p>{% trans "Welcome to OnWebApp. We respect your privacy and are committed to protecting your personal data. This privacy policy tells you how we look after your personal data when you visit our website, create an account, or use our platform and services, and it explains your privacy rights and how the law protects you." %}</p>
+                    <p>{% trans "This policy applies to the OnWebApp website and to the SaaS platform and services we provide. It does not apply to third-party websites or services that we do not control, even where we link to them." %}</p>
+                    <p>{% trans "We keep things simple: we collect only what we need, we are transparent about why, we rely on a clear lawful basis for every processing activity, and you decide what optional tracking you allow." %}</p>
+                </section>
+
+                <section class="pp-section" id="who-we-are">
+                    <h2><span class="pp-num">2.</span> {% trans "Who We Are" %}</h2>
+                    <p>{% trans "OnWebApp operates a technology and SaaS platform that helps businesses with digital infrastructure, system integration, workflow and intelligent automation, and digital experiences. For the purposes of data-protection law, OnWebApp is the data controller in respect of the personal data described in this policy." %}</p>
+                    <p>{% trans "OnWebApp may act as a data processor when it processes personal data that a business customer submits to the platform on its own behalf. Section 6 explains these roles in more detail." %}</p>
+                </section>
+
+                <section class="pp-section" id="data-we-collect">
+                    <h2><span class="pp-num">3.</span> {% trans "Information We Collect" %}</h2>
+                    <p>{% trans "We may collect, use, store, and transfer different kinds of personal data. We have grouped them as follows:" %}</p>
+
+                    <h3 class="pp-sub">{% trans "Information you provide to us" %}</h3>
+                    <ul>
+                        <li><strong>{% trans "Account & registration data" %}</strong> — {% trans "username, email address, password (stored only as a secure hash), display name, and email-verification status." %}</li>
+                        <li><strong>{% trans "Profile & business data" %}</strong> — {% trans "phone number, job title, company name, industry, company size, country, city, website, business address, and business description." %}</li>
+                        <li><strong>{% trans "Enquiries & requests" %}</strong> — {% trans "the content of contact forms, enquiry forms, service or branding requests, community submissions, and API access requests." %}</li>
+                        <li><strong>{% trans "Communications & preferences" %}</strong> — {% trans "your notification preferences (email, SMS, marketing), and the content of messages you send to our support channels." %}</li>
+                    </ul>
+
+                    <h3 class="pp-sub">{% trans "Information we collect automatically" %}</h3>
+                    <ul>
+                        <li><strong>{% trans "Technical & usage data" %}</strong> — {% trans "IP address, browser type and version, device and operating-system information, and pages or features you use." %}</li>
+                        <li><strong>{% trans "Activity & audit data" %}</strong> — {% trans "a record of important actions on your account (for security, support, and audit purposes), which may include your IP address." %}</li>
+                        <li><strong>{% trans "Cookies & tracking" %}</strong> — {% trans "see Section 5. Non-essential cookies and tracking scripts run only after your consent." %}</li>
+                    </ul>
+
+                    <h3 class="pp-sub">{% trans "Information we receive from other sources" %}</h3>
+                    <ul>
+                        <li><strong>{% trans "Payment data" %}</strong> — {% trans "we use a third-party payment processor (Stripe). We do not store your full card number; we receive limited billing details such as your plan, subscription status, and the last digits of a payment method." %}</li>
+                        <li><strong>{% trans "Email delivery data" %}</strong> — {% trans "our email provider (Resend) processes delivery, delivery status, and related records on our behalf." %}</li>
+                    </ul>
+
+                    <p class="pp-note">{% trans "We do not intentionally collect Special Categories of personal data (such as data revealing health, racial or ethnic origin, political opinions, or religious beliefs). Please do not submit such data to us." %}</p>
+                </section>
+
+                <section class="pp-section" id="how-we-use">
+                    <h2><span class="pp-num">4.</span> {% trans "How We Use Your Information" %}</h2>
+                    <p>{% trans "We will only use your personal data when the law allows us to. The table below sets out the main purposes for which we use your data and the lawful basis we rely on for each." %}</p>
+
+                    <div class="pp-table-wrap">
+                        <table class="pp-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">{% trans "Purpose" %}</th>
+                                    <th scope="col">{% trans "Data used" %}</th>
+                                    <th scope="col">{% trans "Lawful basis" %}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>{% trans "Create and manage your account; provide and operate the platform and services" %}</td>
+                                    <td>{% trans "Account, profile & business data" %}</td>
+                                    <td>{% trans "Performance of a contract" %}</td>
+                                </tr>
+                                <tr>
+                                    <td>{% trans "Authenticate you, verify your email, and secure your account (including optional two-factor authentication)" %}</td>
+                                    <td>{% trans "Account & technical data" %}</td>
+                                    <td>{% trans "Contract; legitimate interests (security)" %}</td>
+                                </tr>
+                                <tr>
+                                    <td>{% trans "Process payments and manage subscriptions, plans, and usage limits" %}</td>
+                                    <td>{% trans "Account, billing & usage data" %}</td>
+                                    <td>{% trans "Contract; legal obligation" %}</td>
+                                </tr>
+                                <tr>
+                                    <td>{% trans "Send transactional messages (email verification, password reset, receipts, service notices, API request updates)" %}</td>
+                                    <td>{% trans "Account & contact data" %}</td>
+                                    <td>{% trans "Contract; legitimate interests" %}</td>
+                                </tr>
+                                <tr>
+                                    <td>{% trans "Respond to enquiries and provide customer support" %}</td>
+                                    <td>{% trans "Enquiry, profile & communication data" %}</td>
+                                    <td>{% trans "Legitimate interests; contract" %}</td>
+                                </tr>
+                                <tr>
+                                    <td>{% trans "Send marketing and promotional communications (email campaigns), where permitted" %}</td>
+                                    <td>{% trans "Contact, profile & marketing-preference data" %}</td>
+                                    <td>{% trans "Consent (or soft opt-in where allowed); you can withdraw at any time" %}</td>
+                                </tr>
+                                <tr>
+                                    <td>{% trans "Measure and improve the website and platform (analytics)" %}</td>
+                                    <td>{% trans "Technical, usage & cookie data" %}</td>
+                                    <td>{% trans "Consent (analytics cookies)" %}</td>
+                                </tr>
+                                <tr>
+                                    <td>{% trans "Detect, prevent, and address security incidents, fraud, and abuse" %}</td>
+                                    <td>{% trans "Technical, activity & account data" %}</td>
+                                    <td>{% trans "Legitimate interests; legal obligation" %}</td>
+                                </tr>
+                                <tr>
+                                    <td>{% trans "Meet legal, tax, accounting, and regulatory obligations" %}</td>
+                                    <td>{% trans "Account & billing data" %}</td>
+                                    <td>{% trans "Legal obligation" %}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <p>{% trans "We do not sell your personal data, and we do not use solely automated decision-making that produces legal or similarly significant effects. Where we rely on legitimate interests, we have balanced those interests against your rights and freedoms." %}</p>
+                    <p>{% trans "You can withdraw consent at any time for any processing based on consent (for example, analytics cookies or marketing emails), without affecting processing carried out before the withdrawal." %}</p>
+                </section>
+
+                {# ------------------------------- Cookies & Tracking ------------------------------- #}
+                <section class="pp-section" id="cookies">
+                    <h2><span class="pp-num">5.</span> {% trans "Cookies & Tracking Technologies" %}</h2>
+                    <p>{% trans "We use cookies and similar technologies to operate the site and, with your consent, to understand how it is used and to improve it. Non-essential cookies and tracking scripts are blocked until you give explicit consent. Your choice is stored so we can respect it across pages and visits, and it expires after a set period, after which we ask again." %}</p>
+
+                    <h3 class="pp-sub">{% trans "Cookie categories" %}</h3>
+                    <div class="pp-cookie-grid">
+                        <article class="pp-cookie">
+                            <h3><i class="fas fa-shield-halved" aria-hidden="true"></i> {% trans "Strictly Necessary" %} <span class="pp-badge pp-badge--locked">{% trans "Always on" %}</span></h3>
+                            <p>{% trans "Required for the site to function — security, session management, and remembering your cookie choices. These cannot be switched off and do not require consent." %}</p>
+                        </article>
+                        <article class="pp-cookie">
+                            <h3><i class="fas fa-chart-line" aria-hidden="true"></i> {% trans "Analytics" %} <span class="pp-badge pp-badge--opt">{% trans "Optional" %}</span></h3>
+                            <p>{% trans "Help us measure traffic and understand which pages and features are used, so we can improve the experience. Loaded only after you allow them." %}</p>
+                        </article>
+                        <article class="pp-cookie">
+                            <h3><i class="fas fa-bullhorn" aria-hidden="true"></i> {% trans "Marketing & Advertising" %} <span class="pp-badge pp-badge--opt">{% trans "Optional" %}</span></h3>
+                            <p>{% trans "Used to deliver relevant advertising and measure campaign performance. Set only when you explicitly opt in." %}</p>
+                        </article>
+                        <article class="pp-cookie">
+                            <h3><i class="fas fa-sliders" aria-hidden="true"></i> {% trans "Functional / Preference" %} <span class="pp-badge pp-badge--opt">{% trans "Optional" %}</span></h3>
+                            <p>{% trans "Remember your settings and choices to provide enhanced, personalised features." %}</p>
+                        </article>
+                    </div>
+
+                    <h3 class="pp-sub">{% trans "Cookie inventory" %}</h3>
+                    <p>{% trans "The table below lists the cookies and tracking technologies currently used on this website. Cookies in the optional categories are set only after you grant the relevant consent." %}</p>
+                    <div class="pp-table-wrap">
+                        <table class="pp-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">{% trans "Cookie name" %}</th>
+                                    <th scope="col">{% trans "Provider" %}</th>
+                                    <th scope="col">{% trans "Purpose" %}</th>
+                                    <th scope="col">{% trans "Category" %}</th>
+                                    <th scope="col">{% trans "Duration" %}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><code>sessionid</code></td>
+                                    <td>{% trans "OnWebApp" %}</td>
+                                    <td>{% trans "Maintains your authenticated session." %}</td>
+                                    <td>{% trans "Strictly Necessary" %}</td>
+                                    <td>{% trans "2 weeks (session)" %}</td>
+                                </tr>
+                                <tr>
+                                    <td><code>csrftoken</code></td>
+                                    <td>{% trans "OnWebApp" %}</td>
+                                    <td>{% trans "Protects forms against cross-site request forgery." %}</td>
+                                    <td>{% trans "Strictly Necessary" %}</td>
+                                    <td>{% trans "1 year" %}</td>
+                                </tr>
+                                <tr>
+                                    <td><code>owc_consent</code></td>
+                                    <td>{% trans "OnWebApp" %}</td>
+                                    <td>{% trans "Stores your cookie-consent decision so it is respected on every page load. Contains no personal data." %}</td>
+                                    <td>{% trans "Strictly Necessary" %}</td>
+                                    <td>{% trans "180 days" %}</td>
+                                </tr>
+                                <tr>
+                                    <td><code>_ga</code> · <code>_ga_&lt;container&gt;</code></td>
+                                    <td>{% trans "Google Analytics" %}</td>
+                                    <td>{% trans "Distinguishes users for aggregate traffic statistics. IP anonymisation is enabled. Set only after analytics consent." %}</td>
+                                    <td>{% trans "Analytics" %}</td>
+                                    <td>{% trans "Up to 2 years" %}</td>
+                                </tr>
+                                <tr>
+                                    <td><code>_gid</code></td>
+                                    <td>{% trans "Google Analytics" %}</td>
+                                    <td>{% trans "Distinguishes users for the current day's statistics. Set only after analytics consent." %}</td>
+                                    <td>{% trans "Analytics" %}</td>
+                                    <td>{% trans "24 hours" %}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="pp-note">{% trans "Some third-party services may set their own cookies only when you actively use them — for example, our payment processor (Stripe) on a checkout page. We do not list those here because they are not set on general browsing; please see the relevant provider's policy." %}</p>
+
+                    <div class="pp-cookie-actions">
+                        <a class="pp-btn pp-btn--primary" href="{% url 'consent:preferences' %}" data-cookie-settings>
+                            <i class="fas fa-cookie-bite" aria-hidden="true"></i> {% trans "Manage Cookie Preferences" %}
+                        </a>
+                        <span class="pp-cookie-hint">{% trans "You can change or withdraw your choices at any time." %}</span>
+                    </div>
+                </section>
+
+                <section class="pp-section" id="sharing">
+                    <h2><span class="pp-num">6.</span> {% trans "Sharing & Disclosure" %}</h2>
+                    <p>{% trans "We do not sell your personal data. We share it only with trusted service providers (processors) who act on our instructions, or where we are legally required to do so. These providers are bound by contracts that require them to protect your data." %}</p>
+
+                    <h3 class="pp-sub">{% trans "Service providers we use" %}</h3>
+                    <ul>
+                        <li><strong>{% trans "Hosting & infrastructure" %}</strong> — {% trans "our platform is hosted on infrastructure operated by Hetzner." %}</li>
+                        <li><strong>{% trans "Email delivery" %}</strong> — {% trans "Resend is used to send transactional and platform emails on our behalf." %}</li>
+                        <li><strong>{% trans "Payments" %}</strong> — {% trans "Stripe processes payments and subscription billing. Card data is handled by Stripe, not stored by us." %}</li>
+                        <li><strong>{% trans "Analytics" %}</strong> — {% trans "Google Analytics is used to measure aggregate website usage, and only after you grant analytics consent." %}</li>
+                        <li><strong>{% trans "Error monitoring" %}</strong> — {% trans "where enabled, an error-monitoring service (Sentry) helps us diagnose faults; it is configured not to send personal data by default." %}</li>
+                        <li><strong>{% trans "Content delivery & libraries" %}</strong> — {% trans "our pages load fonts, icons, and front-end libraries from third-party content-delivery networks (for example, Google Fonts, jsDelivr, and cdnjs), which will see your IP address as part of serving those files." %}</li>
+                    </ul>
+
+                    <h3 class="pp-sub">{% trans "Our role for business customers (SaaS)" %}</h3>
+                    <p>{% trans "When your organisation uses our platform, we generally act as a data controller for account, billing, and usage data relating to your organisation, and as a data processor for any personal data your organisation submits to the platform about its own customers, employees, or contacts. In that case, your organisation is the controller and is responsible for having a lawful basis and providing notices to those individuals. We process such data only on your documented instructions and as described in our agreement. The terms governing this relationship are set out in our data-processing agreement." %}</p>
+
+                    <h3 class="pp-sub">{% trans "Other disclosures" %}</h3>
+                    <ul>
+                        <li>{% trans "to professional advisers, auditors, and insurers where necessary;" %}</li>
+                        <li>{% trans "to law-enforcement, regulators, or courts where required by law or to protect rights and safety;" %}</li>
+                        <li>{% trans "as part of a merger, acquisition, or sale of assets, in which case we will inform you of any change in control." %}</li>
+                    </ul>
+                </section>
+
+                <section class="pp-section" id="retention">
+                    <h2><span class="pp-num">7.</span> {% trans "Data Retention" %}</h2>
+                    <p>{% trans "We keep your personal data only for as long as necessary to fulfil the purposes we collected it for, including satisfying legal, accounting, or reporting requirements. When it is no longer needed, we securely delete or anonymise it." %}</p>
+                    <p>{% trans "In general, we retain your account and business data for as long as your account is active or as needed to provide services. Where specific periods are known, they include the following:" %}</p>
+                    <ul>
+                        <li>{% trans "your cookie-consent decision is retained for 180 days before you are asked again;" %}</li>
+                        <li>{% trans "billing and transaction records are kept for the period required by applicable tax and accounting law;" %}</li>
+                        <li>{% trans "security and audit logs are kept for a limited period consistent with our security needs." %}</li>
+                    </ul>
+                </section>
+
+                <section class="pp-section" id="security">
+                    <h2><span class="pp-num">8.</span> {% trans "Data Security" %}</h2>
+                    <p>{% trans "We have put in place appropriate technical and organisational measures to protect your personal data against accidental or unlawful loss, use, access, alteration, or disclosure. These include encryption of data in transit using TLS, hashing of passwords and API secrets, encryption of stored integration credentials, access controls that limit data to staff who need it, and logging and monitoring." %}</p>
+                    <p>{% trans "We also have procedures to deal with any suspected personal-data breach and will notify you and any applicable regulator where we are legally required to do so. No method of transmission or storage is completely secure, and we cannot guarantee absolute security." %}</p>
+                </section>
+
+                <section class="pp-section" id="transfers">
+                    <h2><span class="pp-num">9.</span> {% trans "International Data Transfers" %}</h2>
+                    <p>{% trans "OnWebApp serves customers internationally. Some of our service providers (for example, email, payment, and analytics providers) may process your personal data in countries outside your own, including outside the European Economic Area." %}</p>
+                    <p>{% trans "Where we transfer personal data internationally, we take steps to ensure a comparable level of protection — typically by using contractual safeguards such as the European Commission's Standard Contractual Clauses, and by assessing the local legal environment. You may contact us to obtain more information about the safeguards we use." %}</p>
+                </section>
+
+                <section class="pp-section" id="rights">
+                    <h2><span class="pp-num">10.</span> {% trans "Your Privacy Rights" %}</h2>
+                    <p>{% trans "Depending on your location and the applicable law, you have the following rights. We will always honour them in accordance with applicable law." %}</p>
+                    <ul>
+                        <li><strong>{% trans "Be informed" %}</strong> — {% trans "know how and why we use your data." %}</li>
+                        <li><strong>{% trans "Access" %}</strong> — {% trans "request a copy of the personal data we hold about you." %}</li>
+                        <li><strong>{% trans "Rectification" %}</strong> — {% trans "have inaccurate or incomplete data corrected." %}</li>
+                        <li><strong>{% trans "Erasure" %}</strong> — {% trans "request deletion of your data where there is no good reason for us to keep it." %}</li>
+                        <li><strong>{% trans "Restriction" %}</strong> — {% trans "ask us to pause processing of your data." %}</li>
+                        <li><strong>{% trans "Portability" %}</strong> — {% trans "receive your data in a structured, machine-readable format." %}</li>
+                        <li><strong>{% trans "Object" %}</strong> — {% trans "object to processing based on legitimate interests or to direct marketing." %}</li>
+                        <li><strong>{% trans "Withdraw consent" %}</strong> — {% trans "change your cookie and marketing choices at any time." %}</li>
+                        <li><strong>{% trans "Not to be subject to automated decisions" %}</strong> — {% trans "where a decision has legal or similarly significant effects." %}</li>
+                    </ul>
+
+                    <h3 class="pp-sub">{% trans "How to exercise your rights" %}</h3>
+                    <p>{% trans "To exercise any of these rights, email us at the address in Section 13. We may ask you to verify your identity before we act, and we will respond within the timeframe required by applicable law (generally within one month). Exercising your rights is free of charge; we may charge a reasonable fee or refuse a request only where the law allows." %}</p>
+
+                    <h3 class="pp-sub">{% trans "How to complain" %}</h3>
+                    <p>{% trans "If you have concerns about how we handle your data, please contact us first so we can resolve them. You also have the right to lodge a complaint with a data-protection supervisory authority — in particular the authority in your country of residence, place of work, or where the alleged infringement occurred. In Tunisia, this is the National Authority for the Protection of Personal Data (INPDP)." %}</p>
+                </section>
+
+                <section class="pp-section" id="children">
+                    <h2><span class="pp-num">11.</span> {% trans "Children's Privacy" %}</h2>
+                    <p>{% trans "Our website and platform are intended for businesses and professional users and are not directed to children. We do not knowingly collect personal data from children. If you believe a child has provided us with personal data, please contact us and we will take steps to delete it." %}</p>
+                </section>
+
+                <section class="pp-section" id="changes">
+                    <h2><span class="pp-num">12.</span> {% trans "Changes to This Policy" %}</h2>
+                    <p>{% trans "We may update this privacy policy from time to time to reflect changes in our practices, technology, or legal requirements. When we make material changes, we will update the date and version shown at the top of this page and, where appropriate, notify you by email or through the platform. We encourage you to review this page periodically." %}</p>
+                    <p>{% trans "If we change the categories of cookies we use or how consent is applied, we will ask you to renew your consent where required." %}</p>
+                </section>
+
+                <section class="pp-section" id="contact">
+                    <h2><span class="pp-num">13.</span> {% trans "Contact Us" %}</h2>
+                    <p>{% trans "If you have any questions about this privacy policy, or wish to exercise your data-protection rights, please contact us:" %}</p>
+                    <div class="pp-contact">
+                        <a class="pp-btn pp-btn--ghost" href="mailto:support@onwebapp.com">
+                            <i class="far fa-envelope" aria-hidden="true"></i> support@onwebapp.com
+                        </a>
+                        <a class="pp-btn pp-btn--ghost" href="{% url 'consent:preferences' %}" data-cookie-settings>
+                            <i class="fas fa-cookie-bite" aria-hidden="true"></i> {% trans "Cookie Preferences" %}
+                        </a>
+                    </div>
+                </section>
+
+            </main>
         </div>
     </div>
 </div>
 {% endblock %}
 
 {% block extra_css %}
+<style>
+  /* Scoped to the public privacy page only (body.pg-home-privacy-html). */
+  .pg-home-privacy-html { background: #FFFFFF; }
+
+  /* Smooth in-page scrolling, but never for users who prefer reduced motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    html:has(body.pg-home-privacy-html) { scroll-behavior: smooth; }
+  }
+
+  .pg-home-privacy-html .pp { color: #334155; }
+
+  .pg-home-privacy-html .pp-wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+
+  /* ---- Hero ---- */
+  .pg-home-privacy-html .pp-hero {
+    position: relative;
+    background:
+      radial-gradient(900px 320px at 50% -60px, #F3EEFF 0%, rgba(243,238,255,0) 70%),
+      #FFFFFF;
+    border-bottom: 1px solid #EEF0F4;
+    padding: 132px 0 56px;
+  }
+  .pg-home-privacy-html .pp-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: .72rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase;
+    color: #7C3AED; margin-bottom: 16px;
+  }
+  .pg-home-privacy-html .pp-title {
+    font-size: clamp(2.05rem, 5vw, 3.15rem);
+    font-weight: 800; letter-spacing: -.025em; line-height: 1.05;
+    color: #0F172A; margin: 0 0 16px;
+  }
+  .pg-home-privacy-html .pp-lead {
+    max-width: 720px; font-size: 1.05rem; line-height: 1.7; color: #5B6472; margin: 0 0 24px;
+  }
+  .pg-home-privacy-html .pp-meta { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 26px; }
+  .pg-home-privacy-html .pp-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: .78rem; font-weight: 600; color: #6D28D9;
+    background: #F5F0FF; border: 1px solid #EBE2FF;
+    padding: 7px 13px; border-radius: 999px;
+  }
+  .pg-home-privacy-html .pp-legal-nav { display: flex; flex-wrap: wrap; gap: 12px; }
+
+  /* ---- Buttons ---- */
+  .pg-home-privacy-html .pp-btn {
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 11px 20px; border-radius: 999px;
+    font-size: .9rem; font-weight: 600; line-height: 1; text-decoration: none;
+    transition: transform .16s ease, box-shadow .16s ease, background .16s ease, color .16s ease;
+  }
+  .pg-home-privacy-html .pp-btn--primary {
+    color: #FFFFFF;
+    background: linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%);
+    box-shadow: 0 10px 22px -10px rgba(124, 58, 237, .55);
+  }
+  .pg-home-privacy-html .pp-btn--primary:hover { color: #FFFFFF; transform: translateY(-1px); box-shadow: 0 14px 28px -12px rgba(124, 58, 237, .6); }
+  .pg-home-privacy-html .pp-btn--ghost { color: #0F172A; background: #FFFFFF; border: 1px solid #E3E8EF; }
+  .pg-home-privacy-html .pp-btn--ghost:hover { color: #6D28D9; border-color: #D9CCFA; background: #FBFAFF; }
+
+  /* ---- Grid: TOC + body ---- */
+  .pg-home-privacy-html .pp-grid {
+    display: grid; grid-template-columns: 268px minmax(0, 1fr);
+    gap: 56px; align-items: start;
+    padding: 52px 0 96px;
+  }
+
+  /* ---- Table of contents ---- */
+  .pg-home-privacy-html .pp-toc { position: sticky; top: 104px; }
+  .pg-home-privacy-html .pp-toc-title {
+    font-size: .68rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase;
+    color: #94A3B8; margin: 0 0 12px; padding-left: 15px;
+  }
+  .pg-home-privacy-html .pp-toc nav { border-left: 2px solid #EEE9FB; display: flex; flex-direction: column; }
+  .pg-home-privacy-html .pp-toc a {
+    position: relative; display: block; padding: 7px 0 7px 15px;
+    font-size: .86rem; font-weight: 500; line-height: 1.35; color: #64748B;
+    text-decoration: none; transition: color .15s ease;
+  }
+  .pg-home-privacy-html .pp-toc a:hover { color: #6D28D9; }
+  .pg-home-privacy-html .pp-toc a[aria-current="true"] { color: #6D28D9; font-weight: 700; }
+  .pg-home-privacy-html .pp-toc a[aria-current="true"]::before {
+    content: ""; position: absolute; left: -2px; top: 4px; bottom: 4px; width: 2px; background: #7C3AED; border-radius: 2px;
+  }
+
+  /* ---- Body sections ---- */
+  .pg-home-privacy-html .pp-body { max-width: 780px; }
+  .pg-home-privacy-html .pp-section { margin-bottom: 46px; scroll-margin-top: 108px; }
+  .pg-home-privacy-html .pp-section:last-child { margin-bottom: 0; }
+  .pg-home-privacy-html .pp-section h2 {
+    display: flex; align-items: baseline; gap: 10px;
+    font-size: 1.42rem; font-weight: 800; letter-spacing: -.015em;
+    color: #0F172A; margin: 0 0 14px;
+  }
+  .pg-home-privacy-html .pp-num { color: #7C3AED; font-variant-numeric: tabular-nums; }
+  .pg-home-privacy-html .pp-sub {
+    font-size: 1.02rem; font-weight: 700; color: #1E293B; margin: 22px 0 10px;
+  }
+  .pg-home-privacy-html .pp-section p { font-size: .965rem; line-height: 1.78; color: #475569; margin: 0 0 14px; }
+  .pg-home-privacy-html .pp-section ul { margin: 0 0 14px; padding-left: 1.15rem; }
+  .pg-home-privacy-html .pp-section li { font-size: .965rem; line-height: 1.78; color: #475569; margin-bottom: 8px; }
+  .pg-home-privacy-html .pp-section li strong { color: #1E293B; }
+  .pg-home-privacy-html .pp-note {
+    font-size: .875rem; color: #6D28D9; background: #F7F4FF;
+    border-left: 3px solid #7C3AED; border-radius: 0 10px 10px 0;
+    padding: 12px 16px; margin-top: 6px;
+  }
+
+  /* ---- Data tables (lawful bases + cookie inventory) ---- */
+  .pg-home-privacy-html .pp-table-wrap {
+    margin: 18px 0 10px; border: 1px solid #EDE8FA; border-radius: 14px; overflow-x: auto;
+  }
+  .pg-home-privacy-html .pp-table { width: 100%; border-collapse: collapse; min-width: 620px; }
+  .pg-home-privacy-html .pp-table th,
+  .pg-home-privacy-html .pp-table td {
+    padding: 11px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid #F1ECFB;
+  }
+  .pg-home-privacy-html .pp-table th {
+    background: #FBF9FF; font-size: .7rem; font-weight: 800; letter-spacing: .06em;
+    text-transform: uppercase; color: #6D28D9;
+  }
+  .pg-home-privacy-html .pp-table td { font-size: .875rem; line-height: 1.55; color: #475569; }
+  .pg-home-privacy-html .pp-table tr:last-child td { border-bottom: 0; }
+  .pg-home-privacy-html .pp-table code {
+    font-size: .8em; color: #6D28D9; background: #F5F0FF; padding: 2px 6px; border-radius: 6px;
+    white-space: nowrap;
+  }
+
+  /* ---- Cookie category grid ---- */
+  .pg-home-privacy-html .pp-cookie-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px; margin: 16px 0 24px;
+  }
+  .pg-home-privacy-html .pp-cookie {
+    border: 1px solid #EDE8FA; border-radius: 14px;
+    background: #FCFAFF; padding: 18px 18px 16px;
+  }
+  .pg-home-privacy-html .pp-cookie h3 {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    font-size: .95rem; font-weight: 700; color: #0F172A; margin: 0 0 8px;
+  }
+  .pg-home-privacy-html .pp-cookie h3 i { color: #7C3AED; width: 16px; text-align: center; }
+  .pg-home-privacy-html .pp-cookie p { font-size: .87rem; line-height: 1.6; color: #64748B; margin: 0; }
+  .pg-home-privacy-html .pp-badge {
+    font-size: .63rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase;
+    padding: 3px 8px; border-radius: 999px; margin-left: auto;
+  }
+  .pg-home-privacy-html .pp-badge--locked { background: #EDE7FC; color: #5B21B6; }
+  .pg-home-privacy-html .pp-badge--opt { background: #F1F5F9; color: #64748B; }
+
+  .pg-home-privacy-html .pp-cookie-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 8px; }
+  .pg-home-privacy-html .pp-cookie-hint { font-size: .82rem; color: #94A3B8; }
+
+  .pg-home-privacy-html .pp-contact { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+
+  /* ---- Responsive ---- */
+  @media (max-width: 992px) {
+    .pg-home-privacy-html .pp-grid { grid-template-columns: 1fr; gap: 20px; padding: 40px 0 72px; }
+    .pg-home-privacy-html .pp-toc { position: static; }
+    .pg-home-privacy-html .pp-toc nav { flex-direction: row; flex-wrap: wrap; gap: 6px; border-left: 0; }
+    .pg-home-privacy-html .pp-toc a { padding: 6px 12px; border: 1px solid #EEE9FB; border-radius: 999px; }
+    .pg-home-privacy-html .pp-toc a[aria-current="true"]::before { display: none; }
+    .pg-home-privacy-html .pp-toc a[aria-current="true"] { border-color: #D9CCFA; background: #F7F4FF; }
+  }
+  @media (max-width: 640px) {
+    .pg-home-privacy-html .pp-hero { padding: 120px 0 44px; }
+    .pg-home-privacy-html .pp-cookie-grid { grid-template-columns: 1fr; }
+    .pg-home-privacy-html .pp-btn { width: 100%; justify-content: center; }
+    .pg-home-privacy-html .pp-cookie-actions .pp-btn { width: auto; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pg-home-privacy-html .pp-btn { transition: none; }
+    .pg-home-privacy-html .pp-btn:hover { transform: none; }
+  }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  /* Scroll-spy for the table of contents. Enhances navigation; degrades
+     gracefully (plain anchors still work without JS or IntersectionObserver). */
+  (function () {
+    'use strict';
+    var toc = document.querySelector('.pg-home-privacy-html .pp-toc nav');
+    if (!toc || !('IntersectionObserver' in window)) return;
+
+    var links = Array.prototype.slice.call(toc.querySelectorAll('a[href^="#"]'));
+    var sections = [];
+    links.forEach(function (link) {
+      var id = link.getAttribute('href').slice(1);
+      var section = document.getElementById(id);
+      if (section) { sections.push(section); }
+    });
+    if (!sections.length) return;
+
+    function activate(id) {
+      links.forEach(function (link) {
+        if (link.getAttribute('href').slice(1) === id) {
+          link.setAttribute('aria-current', 'true');
+        } else {
+          link.removeAttribute('aria-current');
+        }
+      });
+    }
+
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) activate(entry.target.id);
+      });
+    }, { rootMargin: '-100px 0px -70% 0px', threshold: 0 });
+
+    sections.forEach(function (section) { observer.observe(section); });
+  })();
+</script>
 {% endblock %}

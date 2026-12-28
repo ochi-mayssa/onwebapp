@@ -45,6 +45,11 @@ urlpatterns = [
     path('payments/', include('payments.urls', namespace='payments')),
     path('seo/', include('seo_analyzer.urls', namespace='seo_analyzer')),
     path('projects/', include('projects.urls')),
+    path('consent/', include('consent.urls', namespace='consent')),
+    # Public cookie-settings page (no-JS fallback for the footer link).
+    path('cookies/', RedirectView.as_view(
+        pattern_name='consent:preferences', permanent=False,
+    ), name='cookie_settings'),
     path('platform/', include('platform_app.urls', namespace='platform')),
     path('platform-monitoring/', include('platform_monitoring.urls', namespace='platform_monitoring')),
     path('operations/', include('operations.urls')),

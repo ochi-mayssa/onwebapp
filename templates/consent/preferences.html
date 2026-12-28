@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% load i18n static %}
+
+{% block body_class %} class="owc-prefs-page"{% endblock %}
+
+{% block title %}{% trans "Cookie Preferences" %} | OnWebApp{% endblock %}
+{% block meta_description %}{% trans "Manage your cookie preferences for OnWebApp. Choose which analytics, marketing and functional cookies you allow." %}{% endblock %}
+
+{% block content %}
+<div class="owc-root">
+    <div class="container py-5 mt-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <h1 class="fw-800 mb-2" style="letter-spacing:-.02em;color:#0F172A;">{% trans "Cookie Preferences" %}</h1>
+                <p class="text-muted mb-4">
+                    {% trans "Control which cookies OnWebApp may use. Strictly necessary cookies are always active. You can change these settings at any time." %}
+                    <a href="{% url 'home:privacy' %}">{% trans "Read our Privacy Policy" %}</a>.
+                </p>
+
+                {% if saved %}
+                <div class="alert alert-success d-flex align-items-center gap-2" role="status">
+                    <i class="fas fa-check-circle" aria-hidden="true"></i>
+                    <span>{% trans "Your cookie preferences have been saved." %}</span>
+                </div>
+                {% endif %}
+
+                <form method="post" action="{% url 'consent:preferences' %}">
+                    {% csrf_token %}
+
+                    <div class="owc-dialog" style="max-height:none;box-shadow:none;border:1px solid var(--owc-border);">
+                        <div class="owc-dialog-body">
+
+                            <div class="owc-category owc-on">
+                                <div class="owc-category-info">
+                                    <div class="owc-category-head">
+                                        <span class="owc-category-name">{% trans "Strictly Necessary Cookies" %}</span>
+                                        <span class="owc-tag">{% trans "Always active" %}</span>
+                                    </div>
+                                    <p class="owc-category-desc">{% trans "Required for core site functions such as security, authentication and remembering your cookie choices. These cannot be turned off." %}</p>
+                                </div>
+                                <label class="owc-switch">
+                                    <input type="checkbox" checked disabled aria-label="{% trans 'Strictly necessary cookies are always active' %}">
+                                    <span class="owc-switch-track"></span>
+                                </label>
+                            </div>
+
+                            <div class="owc-category">
+                                <div class="owc-category-info">
+                                    <div class="owc-category-head"><span class="owc-category-name">{% trans "Analytics Cookies" %}</span></div>
+                                    <p class="owc-category-desc">{% trans "Help us understand how visitors use the site so we can improve performance and content (for example, Google Analytics)." %}</p>
+                                </div>
+                                <label class="owc-switch">
+                                    <input type="checkbox" name="analytics" {% if form.analytics.value %}checked{% endif %} aria-label="{% trans 'Allow analytics cookies' %}">
+                                    <span class="owc-switch-track"></span>
+                                </label>
+                            </div>
+
+                            <div class="owc-category">
+                                <div class="owc-category-info">
+                                    <div class="owc-category-head"><span class="owc-category-name">{% trans "Marketing & Advertising Cookies" %}</span></div>
+                                    <p class="owc-category-desc">{% trans "Used to deliver relevant advertising and measure campaign performance." %}</p>
+                                </div>
+                                <label class="owc-switch">
+                                    <input type="checkbox" name="marketing" {% if form.marketing.value %}checked{% endif %} aria-label="{% trans 'Allow marketing and advertising cookies' %}">
+                                    <span class="owc-switch-track"></span>
+                                </label>
+                            </div>
+
+                            <div class="owc-category">
+                                <div class="owc-category-info">
+                                    <div class="owc-category-head"><span class="owc-category-name">{% trans "Functional / Preference Cookies" %}</span></div>
+                                    <p class="owc-category-desc">{% trans "Remember your settings and preferences (such as language, region or display options)." %}</p>
+                                </div>
+                                <label class="owc-switch">
+                                    <input type="checkbox" name="functional" {% if form.functional.value %}checked{% endif %} aria-label="{% trans 'Allow functional and preference cookies' %}">
+                                    <span class="owc-switch-track"></span>
+                                </label>
+                            </div>
+
+                        </div>
+
+                        <div class="owc-dialog-foot">
+                            <a href="{% url 'home:home' %}" class="owc-btn owc-btn-link">{% trans "Back to site" %}</a>
+                            <div class="owc-dialog-foot-actions">
+                                <button type="submit" class="owc-btn owc-btn-primary">{% trans "Save Preferences" %}</button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+
+                <p class="text-muted small mt-3 mb-0">
+                    {% blocktrans %}Policy version: {{ consent_version }}. Your choice is stored for up to 180 days, after which we will ask you again.{% endblocktrans %}
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

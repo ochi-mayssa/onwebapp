@@ -131,6 +131,7 @@ INSTALLED_APPS = [
     'crm',
     'documents',
     'community',
+    'consent',
     'workload',
     # Third-party
     'rest_framework',
@@ -296,6 +297,9 @@ TEMPLATES = [
                 # The guide's opening line and questions for this page, so the
                 # chatbot renders page-aware even before its endpoint answers.
                 'chatbot.context_processors.chat_defaults',
+                # Cookie-consent contract (cookie name, policy version, endpoints)
+                # consumed by the client-side Consent Manager in base.html.
+                'consent.context_processors.consent_config',
             ],
         },
     },
@@ -466,6 +470,22 @@ PAGESPEED_API_KEY = os.environ.get('PAGESPEED_API_KEY', '')
 GA4_CLIENT_ID = os.environ.get('GA4_CLIENT_ID', '')
 GA4_CLIENT_SECRET = os.environ.get('GA4_CLIENT_SECRET', '')
 GA4_REDIRECT_URI = os.environ.get('GA4_REDIRECT_URI', f'{SITE_URL}/platform-monitoring/ga4/callback/')
+
+# ===== COOKIE CONSENT =====
+# Client-side measurement id. The GA4 script is only injected after the visitor
+# grants the "analytics" category, so no analytics runs before consent.
+GA_MEASUREMENT_ID = os.environ.get('GA_MEASUREMENT_ID', 'G-WY55PR801T')
+
+# First-party (non-HttpOnly) cookie that stores the visitor's consent decision
+# so scripts can be gated on every page load. It contains no personal data.
+CONSENT_COOKIE_NAME = os.environ.get('CONSENT_COOKIE_NAME', 'owc_consent')
+
+# Bump this when the cookie policy or category set changes: visitors holding an
+# older version are asked to consent again.
+CONSENT_VERSION = os.environ.get('CONSENT_VERSION', '2026.12.1')
+
+# How long a consent decision stays valid before the visitor is asked again.
+CONSENT_EXPIRY_DAYS = int(os.environ.get('CONSENT_EXPIRY_DAYS', '180'))
 
 # Celery configuration - default to local Redis broker if not provided.
 # To enable Celery usage in code, check USE_CELERY flag.

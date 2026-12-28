@@ -1,0 +1,146 @@
+{% load i18n %}
+{% comment %}
+Cookie consent surface: the first-visit banner and the granular preferences
+modal. Rendered on every page via base.html and driven by static/js/consent.js.
+All copy is translatable; the runtime contract is passed as JSON so Python
+and JavaScript never duplicate the cookie name, version or endpoints.
+{% endcomment %}
+{{ consent_config|json_script:"owc-consent-config" }}
+
+<div class="owc-root" id="owc-consent-root">
+    {% csrf_token %}
+
+    {# ---- First-visit banner -------------------------------------------- #}
+    <section class="owc-banner" data-owc-banner hidden
+             role="region" aria-label="{% trans 'Cookie consent' %}">
+        <div class="owc-banner-inner">
+            <div class="owc-banner-copy">
+                <h2 class="owc-banner-title">
+                    <i class="fas fa-cookie-bite" aria-hidden="true"></i>
+                    {% trans "We value your privacy" %}
+                </h2>
+                <p class="owc-banner-text">
+                    {% trans "We use cookies to run the site and, with your consent, to analyse traffic and improve your experience. You can accept all, reject non-essential cookies, or choose which categories to allow." %}
+                    <a href="{% url 'home:privacy' %}">{% trans "Privacy Policy" %}</a>
+                </p>
+            </div>
+            <div class="owc-banner-actions">
+                <button type="button" class="owc-btn owc-btn-ghost" data-owc-action="reject">
+                    {% trans "Reject Non-Essential" %}
+                </button>
+                <button type="button" class="owc-btn owc-btn-link" data-owc-action="customize">
+                    {% trans "Customize Preferences" %}
+                </button>
+                <button type="button" class="owc-btn owc-btn-primary" data-owc-action="accept-all">
+                    {% trans "Accept All" %}
+                </button>
+            </div>
+        </div>
+    </section>
+
+    {# ---- Preferences modal --------------------------------------------- #}
+    <div class="owc-modal" data-owc-modal hidden aria-hidden="true"
+         role="dialog" aria-modal="true" aria-labelledby="owc-modal-title">
+        <div class="owc-modal-backdrop" data-owc-action="close"></div>
+        <div class="owc-dialog" role="document">
+            <div class="owc-dialog-head">
+                <div>
+                    <h2 class="owc-dialog-title" id="owc-modal-title">{% trans "Cookie Preferences" %}</h2>
+                    <p class="owc-dialog-sub">
+                        {% trans "Choose which cookies OnWebApp may use. Strictly necessary cookies are always active because the site cannot work without them. Learn more in our" %}
+                        <a href="{% url 'home:privacy' %}">{% trans "Privacy Policy" %}</a>.
+                    </p>
+                </div>
+                <button type="button" class="owc-close" data-owc-action="close"
+                        aria-label="{% trans 'Close cookie preferences' %}">
+                    <i class="fas fa-times" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <div class="owc-dialog-body">
+                {# Strictly Necessary (locked) #}
+                <div class="owc-category owc-on">
+                    <div class="owc-category-info">
+                        <div class="owc-category-head">
+                            <span class="owc-category-name">{% trans "Strictly Necessary Cookies" %}</span>
+                            <span class="owc-tag">{% trans "Always active" %}</span>
+                        </div>
+                        <p class="owc-category-desc">
+                            {% trans "Required for core site functions such as security, authentication and remembering your cookie choices. These cannot be turned off." %}
+                        </p>
+                    </div>
+                    <label class="owc-switch">
+                        <input type="checkbox" data-owc-category="necessary" checked disabled
+                               aria-label="{% trans 'Strictly necessary cookies are always active' %}">
+                        <span class="owc-switch-track"></span>
+                    </label>
+                </div>
+
+                {# Analytics #}
+                <div class="owc-category">
+                    <div class="owc-category-info">
+                        <div class="owc-category-head">
+                            <span class="owc-category-name">{% trans "Analytics Cookies" %}</span>
+                        </div>
+                        <p class="owc-category-desc">
+                            {% trans "Help us understand how visitors use the site so we can improve performance and content. These are only loaded after you allow them (for example, Google Analytics)." %}
+                        </p>
+                    </div>
+                    <label class="owc-switch">
+                        <input type="checkbox" data-owc-category="analytics"
+                               aria-label="{% trans 'Allow analytics cookies' %}">
+                        <span class="owc-switch-track"></span>
+                    </label>
+                </div>
+
+                {# Marketing #}
+                <div class="owc-category">
+                    <div class="owc-category-info">
+                        <div class="owc-category-head">
+                            <span class="owc-category-name">{% trans "Marketing & Advertising Cookies" %}</span>
+                        </div>
+                        <p class="owc-category-desc">
+                            {% trans "Used to deliver relevant advertising and measure campaign performance. These are only set when you allow them." %}
+                        </p>
+                    </div>
+                    <label class="owc-switch">
+                        <input type="checkbox" data-owc-category="marketing"
+                               aria-label="{% trans 'Allow marketing and advertising cookies' %}">
+                        <span class="owc-switch-track"></span>
+                    </label>
+                </div>
+
+                {# Functional #}
+                <div class="owc-category">
+                    <div class="owc-category-info">
+                        <div class="owc-category-head">
+                            <span class="owc-category-name">{% trans "Functional / Preference Cookies" %}</span>
+                        </div>
+                        <p class="owc-category-desc">
+                            {% trans "Remember your settings and preferences (such as language, region or display options) to give you a more personalised experience." %}
+                        </p>
+                    </div>
+                    <label class="owc-switch">
+                        <input type="checkbox" data-owc-category="functional"
+                               aria-label="{% trans 'Allow functional and preference cookies' %}">
+                        <span class="owc-switch-track"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="owc-dialog-foot">
+                <button type="button" class="owc-btn owc-btn-ghost" data-owc-action="save">
+                    {% trans "Save Preferences" %}
+                </button>
+                <div class="owc-dialog-foot-actions">
+                    <button type="button" class="owc-btn owc-btn-ghost" data-owc-action="reject">
+                        {% trans "Reject Non-Essential" %}
+                    </button>
+                    <button type="button" class="owc-btn owc-btn-primary" data-owc-action="accept-all">
+                        {% trans "Accept All" %}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

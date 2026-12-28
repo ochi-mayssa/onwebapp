@@ -25,13 +25,13 @@
     <meta name="twitter:description" content="{% block twitter_description %}All-in-one platform for workflow automation, system integration, and brand identity design.{% endblock %}">
     <meta name="twitter:image" content="{% block twitter_image %}{% static 'img/logo.png' %}{% endblock %}">
 
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WY55PR801T"></script>
+    <!-- Google Analytics is consent-gated (GDPR / ePrivacy). Only a no-op stub
+         is defined here; the real gtag.js tag is injected by the loader near the
+         end of <body> once the visitor grants the "analytics" category.
+         See static/js/consent.js and consent/ context processor. -->
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-WY55PR801T');
     </script>
 
     <!-- Premium Typography: Manrope (unified site-wide) + Plus Jakarta Sans & Inter -->
@@ -52,6 +52,9 @@
     
     <!-- Master stylesheet: theme + landing + design system + shell + page styles -->
     <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+
+    <!-- Cookie consent (banner + preferences modal) -->
+    <link rel="stylesheet" href="{% static 'css/consent.css' %}">
 
     <!-- Unified typography: use the OnWebApp homepage's Manrope typeface across
          every page (headings + body). The Enterprise Automation and Automation
@@ -330,6 +333,8 @@
     {% block extra_head %}{% endblock %}
     {% block extra_css %}{% endblock %}
     <script src="{% static 'js/chatbot.js' %}" defer></script>
+    <!-- Cookie Consent Manager: must load before any consent-gated integration. -->
+    <script src="{% static 'js/consent.js' %}" defer></script>
 </head>
 <body{% block body_class %}{% endblock %}>
     <div class="bg-blob blob-1"></div>
@@ -547,7 +552,7 @@
           <div class="oh-footer-legal">
             <a href="{% url 'home:privacy' %}">{% trans "Privacy Policy" %}</a>
             <a href="{% url 'home:terms' %}">{% trans "Terms" %}</a>
-            <a href="#">{% trans "Cookie Preferences" %}</a>
+            <a href="{% url 'consent:preferences' %}" data-cookie-settings>{% trans "Cookie Preferences" %}</a>
           </div>
         </div>
       </div>
@@ -961,6 +966,43 @@
     </script>
 
     {% block extra_js %}{% endblock %}
+
+    <!-- Cookie consent banner + preferences modal (driven by consent.js) -->
+    {% include 'includes/cookie_consent.html' %}
+
+    <!-- Consent-gated integrations. Nothing here runs until the matching
+         category is granted; on later visits the stored consent triggers it
+         immediately, so navigation and reloads are respected. -->
+    <script>
+    (function () {
+        'use strict';
+        var GA_ID = "{{ consent_config.gaMeasurementId|default:''|escapejs }}";
+
+        function loadGoogleAnalytics() {
+            if (!GA_ID || window.__owcGaLoaded) { return; }
+            window.__owcGaLoaded = true;
+            var tag = document.createElement('script');
+            tag.async = true;
+            tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(GA_ID);
+            document.head.appendChild(tag);
+            window.dataLayer = window.dataLayer || [];
+            function gtag() { window.dataLayer.push(arguments); }
+            window.gtag = gtag;
+            gtag('js', new Date());
+            gtag('config', GA_ID, { anonymize_ip: true });
+        }
+
+        function register() {
+            if (!window.OnWebAppConsent) { return; }
+            // Analytics: only after explicit consent.
+            window.OnWebAppConsent.whenGranted('analytics', loadGoogleAnalytics);
+            // Marketing/functional integrations can register here in the same way.
+        }
+
+        if (document.readyState !== 'loading') { register(); }
+        else { document.addEventListener('DOMContentLoaded', register); }
+    })();
+    </script>
 
     <script>
         // DOM Ready Theme Handlers
